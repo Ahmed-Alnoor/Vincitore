@@ -316,8 +316,18 @@ html.still .pal-bar,html.no-js .pal-bar{display:none}
 .vita-list li{padding:34px 0 34px;border-top:1px solid var(--line);min-height:32vh;display:flex;flex-direction:column;justify-content:center;transition:opacity .6s}
 @media (min-width:900px){.vita-list li{min-height:44vh}}
 .vita-list li:last-child{border-bottom:1px solid var(--line)}
-html.js:not(.still) .vita-list li{opacity:.32}
-html.js:not(.still) .vita-list li.on{opacity:1}
+@media (min-width:900px){
+  html.js:not(.still) .vita-list li{opacity:.12;transition:opacity .8s var(--out)}
+  html.js:not(.still) .vita-list li.on{opacity:1}
+}
+/* Phones and small tablets: no pinned picture; each amenity has its own arch above its name */
+.vita-thumb{display:none}
+@media (max-width:899px){
+  .vita-media{display:none}
+  .vita-list li{min-height:0;padding:40px 0 38px}
+  .vita-thumb{display:block;height:min(66vw,420px);margin:11px 11px 26px}
+  .vita-thumb img{width:100%;height:100%;object-fit:cover}
+}
 .vita-list .n{font-size:11px;font-weight:600;letter-spacing:.26em;color:var(--gold-ink)}
 .vita-list h3{font-weight:200;font-size:clamp(30px,3.6vw,52px);line-height:1.1;letter-spacing:-.015em;margin:10px 0 10px}
 .vita-list h3 .it{font-size:.5em;display:block;margin-bottom:4px}
@@ -1353,6 +1363,17 @@ const PLACES = [
   const vio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) vitaShow(vItems.indexOf(en.target)); }), { rootMargin: "-48% 0px -48% 0px" });
   vItems.forEach(li => vio.observe(li));
   vitaShow(0);
+  // Phones: copy each picture into its own arch above the amenity
+  vItems.forEach((li, k) => {
+    const im = vImgs[k], fig = document.createElement("figure");
+    fig.className = "vita-thumb arch framed";
+    const c = document.createElement("img");
+    c.src = im.getAttribute("src"); c.srcset = im.getAttribute("srcset"); c.sizes = "100vw";
+    c.alt = im.alt; c.loading = "lazy"; c.decoding = "async"; c.width = im.width || 1920; c.height = im.height || 1080;
+    fig.appendChild(c);
+    li.insertBefore(fig, li.firstChild);
+    if (!still && !isDesk()) gsap.fromTo(c, { scale: 1.15 }, { scale: 1, ease: "none", scrollTrigger: { trigger: fig, start: "top bottom", end: "bottom 40%", scrub: true } });
+  });
   // Load the next pictures early so the swap is instant
   vImgs.forEach(im => im.loading = "eager");
 
