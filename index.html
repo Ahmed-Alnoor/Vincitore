@@ -179,7 +179,9 @@ html.is-intro .hdr{transform:translateY(-110%)}
 .hero-end > *{opacity:0;visibility:hidden}
 .hero-end .it{color:var(--gold-ink);font-weight:300;font-size:clamp(24px,2.6vw,36px);display:block}
 .hero-end .small{display:block;font-size:10px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-ink);margin-top:6px}
-.hero-end p{max-width:34em;margin:14px auto 26px;color:var(--midnight);font-weight:400;font-size:clamp(15px,1.3vw,18px)}
+.hero-end p{max-width:34em;margin:10px auto 28px;color:var(--midnight);font-weight:400;font-size:clamp(14px,1.1vw,16px);letter-spacing:.02em}
+.hero-end p.hd{margin:14px auto 0;font-weight:200;font-size:clamp(28px,3.4vw,48px);line-height:1.12;letter-spacing:-.01em;color:var(--navy)}
+.hero-end p.hd strong{font-weight:600;display:block}
 .hero-end .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;pointer-events:auto}
 .hero-end .ctas .btn{min-width:240px}
 /* Dark blue buttons on the light veil */
@@ -257,6 +259,15 @@ select.field option{color:#111}
 .f.bad .field{border-bottom-color:#b4503c}
 .f .msg{display:none;font-style:normal;font-size:12px;color:#b4503c;margin-top:6px}
 .f.bad .msg{display:block}
+.who{border:0;margin:0 0 24px;padding:0;min-width:0}
+.who legend{float:left;width:100%;font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.seg{clear:both;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line-2);border-radius:999px;padding:3px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:block;text-align:center;padding:11px 4px;border-radius:999px;font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--muted);transition:background .4s var(--out),color .4s}
+.seg input:checked+span{background:var(--navy);color:var(--ivory)}
+.seg input:focus-visible+span{outline:1px solid var(--gold);outline-offset:2px}
+.f-agency[hidden]{display:none}
 .consent{display:grid;grid-template-columns:20px 1fr;gap:12px;align-items:start;margin:22px 0 24px;font-size:12.5px;line-height:1.55;color:var(--muted);cursor:pointer}
 .consent input{width:18px;height:18px;margin-top:2px;accent-color:var(--gold)}
 .consent.bad{color:#b4503c}
@@ -316,17 +327,13 @@ html.still .pal-bar,html.no-js .pal-bar{display:none}
 .vita-list li{padding:34px 0 34px;border-top:1px solid var(--line);min-height:32vh;display:flex;flex-direction:column;justify-content:center;transition:opacity .6s}
 @media (min-width:900px){.vita-list li{min-height:44vh}}
 .vita-list li:last-child{border-bottom:1px solid var(--line)}
-@media (min-width:900px){
-  html.js:not(.still) .vita-list li{opacity:.12;transition:opacity .8s var(--out)}
-  html.js:not(.still) .vita-list li.on{opacity:1}
-}
-/* Phones and small tablets: no pinned picture; each amenity has its own arch above its name */
-.vita-thumb{display:none}
+html.js:not(.still) .vita-list li{opacity:.12;transition:opacity .8s var(--out)}
+html.js:not(.still) .vita-list li.on{opacity:1}
+/* Phones: the pinned picture sits on an ivory wall that runs from the header down,
+   so the names scrolling up behind it are hidden instead of showing through */
 @media (max-width:899px){
-  .vita-media{display:none}
-  .vita-list li{min-height:0;padding:40px 0 38px}
-  .vita-thumb{display:block;height:min(66vw,420px);margin:11px 11px 26px}
-  .vita-thumb img{width:100%;height:100%;object-fit:cover}
+  .vita-media::before{content:"";position:absolute;left:calc(-1 * var(--gut));right:calc(-1 * var(--gut));top:calc(-1 * var(--hdr) - 14px);bottom:-48px;background:linear-gradient(var(--ivory) calc(100% - 26px),rgba(244,239,230,0));pointer-events:none}
+  .vita-frame{z-index:1}
 }
 .vita-list .n{font-size:11px;font-weight:600;letter-spacing:.26em;color:var(--gold-ink)}
 .vita-list h3{font-weight:200;font-size:clamp(30px,3.6vw,52px);line-height:1.1;letter-spacing:-.015em;margin:10px 0 10px}
@@ -385,7 +392,9 @@ html.still .pal-bar,html.no-js .pal-bar{display:none}
 @media (min-width:1000px){.walk{grid-template-columns:1fr 1fr;gap:90px}}
 .walk-frame{position:relative;height:min(78svh,640px);max-width:520px;margin:11px auto 0;width:100%}
 .walk-frame .arch{position:absolute;inset:0}
-.walk-frame img{filter:saturate(.9) brightness(.62)}
+.walk-frame img{filter:saturate(.95) brightness(.7)}
+button.walk-badge{background:none;border:0;cursor:pointer;font:inherit}
+.walk-badge:hover .ring{background:rgba(229,211,168,.14)}
 .walk-badge{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--ivory);text-align:center;z-index:2}
 .walk-badge .ring{width:96px;height:96px;border-radius:50%;border:1px solid rgba(229,211,168,.7);display:grid;place-items:center;font-weight:200;font-size:24px;letter-spacing:.1em;position:relative}
 .walk-badge .ring::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px solid rgba(229,211,168,.3);animation:pulse 2.8s var(--out) infinite}
@@ -397,7 +406,11 @@ html.still .pal-bar,html.no-js .pal-bar{display:none}
 .walk-dlg{position:fixed;inset:0;z-index:80;background:var(--midnight);display:none}
 .walk-dlg.open{display:block}
 .walk-dlg iframe{width:100%;height:100%;border:0}
-.walk-dlg .x{position:absolute;top:14px;right:14px;z-index:2;background:rgba(20,24,38,.7);color:var(--ivory);padding:12px 16px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;border:1px solid rgba(244,239,230,.3)}
+/* Close sits at the top centre: the model keeps its logo on the left and its Day / Night switch on the right */
+.walk-dlg .x{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:9px;background:rgba(20,24,38,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ivory);padding:11px 18px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;border:1px solid rgba(229,211,168,.45)}
+.walk-dlg .x svg{width:11px;height:11px}
+@media (max-width:639px){.walk-dlg .x{top:calc(12px + env(safe-area-inset-top));left:12px;transform:none;padding:11px 16px;background:rgba(20,24,38,.92)}}
+.walk-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--champagne);font-size:10px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;pointer-events:none}
 
 /* =====================================================================
    VIII. IL QUARTIERE: location
@@ -409,15 +422,26 @@ html.still .pal-bar,html.no-js .pal-bar{display:none}
 .dest b{font-weight:200;font-size:28px;line-height:1}
 .dest b small{font-size:11px;font-weight:600;letter-spacing:.16em;margin-left:6px;color:var(--muted)}
 .dest-note{font-size:12px;color:var(--muted);margin-top:14px}
-.compass{width:100%;max-width:620px;margin:0 auto;display:block;overflow:visible}
-.compass .ring{fill:none;stroke:var(--line-2);stroke-width:1;stroke-dasharray:2 5}
-.compass .ring-l{font:600 9px var(--font);letter-spacing:.2em;fill:var(--muted)}
-.compass .ray{stroke:var(--gold);stroke-width:1;fill:none}
-.compass .dot{fill:var(--paper);stroke:var(--gold);stroke-width:1.2}
-.compass .lbl{font:500 12px var(--font);fill:var(--navy)}
-.compass .min{font:300 11px var(--font);fill:var(--gold-ink)}
-.compass .core{fill:var(--navy)}
-.compass .core-t{font:300 11px var(--font);letter-spacing:.34em;fill:var(--ivory)}
+.loc-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.map{margin:0;width:100%;max-width:640px;justify-self:center}
+.map-frame{position:relative;height:clamp(440px,118vw,560px);background:var(--ivory-2) var(--trav) center/640px repeat}
+@media (min-width:1000px){.map-frame{height:min(78vh,680px)}}
+/* The map is drawn a little taller than its arch so Google's place card sits above the curve;
+   its centre, where the pin is, stays 70px above the middle of the arch */
+.map-frame iframe{position:absolute;left:0;top:-140px;width:100%;height:calc(100% + 140px);border:0;filter:grayscale(1) sepia(.28) contrast(.92) brightness(1.04);pointer-events:none}
+.map.live .map-frame iframe{pointer-events:auto}
+.map-pin{position:absolute;left:50%;top:calc(50% - 70px);width:0;height:0;z-index:2;pointer-events:none;transition:opacity .4s}
+.map-pin i,.map-pin::before,.map-pin::after{content:"";position:absolute;border-radius:50%}
+.map-pin i{width:14px;height:14px;left:-7px;top:-7px;background:var(--gold);box-shadow:0 0 0 4px rgba(251,248,242,.85)}
+.map-pin::before{width:64px;height:64px;left:-32px;top:-32px;border:1px solid var(--gold);animation:pulse 2.8s var(--out) infinite}
+.map-pin::after{width:120px;height:120px;left:-60px;top:-60px;border:1px solid rgba(183,154,91,.35)}
+.map.live .map-pin{opacity:0}
+.map-veil{position:absolute;inset:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;background:transparent;cursor:pointer}
+.map-veil span{background:rgba(20,24,38,.82);color:var(--ivory);font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;padding:11px 18px;border-radius:999px;transition:background .3s}
+.map-veil:hover span{background:var(--navy)}
+.map.live .map-veil{display:none}
+.map-tag{margin-top:22px;text-align:center;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.map-tag b{display:block;font-weight:300;font-size:13px;letter-spacing:.34em;color:var(--navy);margin-bottom:4px}
 
 /* =====================================================================
    IX. CONTATTI: last form and contact details
@@ -452,9 +476,9 @@ html.still .pal-bar,html.no-js .pal-bar{display:none}
 /* =====================================================================
    PHONE BAR, DIALOGS
    ===================================================================== */
-.mbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:1fr 1.6fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(244,239,230,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1px 0 var(--line);transform:translateY(110%);transition:transform .6s var(--out)}
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:1fr 1.25fr 1.4fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(244,239,230,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -1px 0 var(--line);transform:translateY(110%);transition:transform .6s var(--out)}
 .mbar.show{transform:none}
-.mbar .btn{padding:15px 12px}
+.mbar .btn{padding:15px 8px;font-size:10px;letter-spacing:.16em}
 @media (min-width:900px){.mbar{display:none}}
 dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;color:inherit}
 dialog::backdrop{background:rgba(20,24,38,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -557,12 +581,11 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     </div>
 
     <div class="hero-end" id="heroEnd">
-      <span class="it">Aurora: the Italian word for dawn.</span>
-      <span class="small">An Italian palazzo in Arjan, Dubai</span>
-      <p>180 studios, one and two-bedroom homes wrapped around a private courtyard of palms, travertine and water.</p>
+      <span class="small">Arjan · Dubai</span>
+      <p class="hd">An Italian palazzo <strong>of 180 residences</strong></p>
+      <p>Studios, one and two bedrooms from AED&nbsp;720,000</p>
       <div class="ctas">
         <button class="btn" type="button" data-lead="Hero">Register your interest<svg class="arr"><use href="#arr"/></svg></button>
-        <a class="btn btn-ghost" href="#case">Explore the residences</a>
       </div>
     </div>
   </div>
@@ -576,7 +599,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <div>
       <span class="eyebrow rv"><span class="rn">II</span>La Residenza</span>
       <h2 class="h2 split"><span class="it">Benvenuti ad Aurora</span>An Italian palazzo, <strong>in the heart of Arjan.</strong></h2>
-      <p class="lead rv">Studios, one and two-bedroom homes for sale in Dubai, off-plan, freehold and open to all nationalities.</p>
+      <p class="lead rv">Studios, one and two-bedroom residences. Freehold, and open to buyers of every nationality.</p>
 
       <div class="offer" id="offer">
         <div class="of rv"><span class="k">Starting from</span><b><small>AED</small><span data-count="720000">720,000</span></b></div>
@@ -755,24 +778,23 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
       <div class="step"><i></i><b><span data-count="40">40</span><small>%</small></b><h3>On handover</h3><p>Q4 2028, when you collect your keys.</p></div>
     </div>
 
-    <!-- VII. The 3D walkthrough has its place here. It lives on its own branch for now:
-         when it goes live, set walkthroughUrl in CONFIG (in the script) and this
-         section opens it full screen. Until then it shows "Coming soon". -->
+    <!-- VII. The 3D walkthrough (3d-walkthrough/index.html) opens full screen from here.
+         Empty walkthroughUrl in CONFIG to show "Coming soon" instead. -->
     <div class="walk" id="passeggiata">
       <div class="walk-frame">
         <div class="arch framed">
-          <img src="images/hero-pool-dusk-900.webp" srcset="images/hero-pool-dusk-900.webp 900w, images/hero-pool-dusk.webp 1920w" sizes="(min-width:1000px) 40vw, 90vw" width="1920" height="1080" style="object-position:50% 50%" loading="lazy" decoding="async" alt="">
+          <img src="images/3d-aerial-night-700.webp" srcset="images/3d-aerial-night-700.webp 700w, images/3d-aerial-night.webp 1200w" sizes="(min-width:1000px) 520px, 90vw" width="1200" height="1166" style="object-position:50% 50%" loading="lazy" decoding="async" alt="The 3D model of AURORA at night, seen from above the boulevard">
         </div>
-        <div class="walk-badge"><span class="ring">3D</span><small id="walkBadge">Coming soon</small></div>
+        <button class="walk-badge" type="button" id="walkPoster" tabindex="-1"><span class="ring">3D</span><small id="walkBadge">Coming soon</small></button>
       </div>
       <div>
         <span class="eyebrow rv"><span class="rn">VII</span>La Passeggiata</span>
         <h2 class="h2 split">Walk the palazzo <strong>in 3D.</strong></h2>
-        <p class="lead rv">An interactive model of AURORA, built for your phone. Stroll the courtyard by day or night, then open any home to see its plan and payment schedule.</p>
+        <p class="lead rv">Fly over the palazzo, stroll the courtyard by day or night, then open any residence to see its plan, its size and its payment schedule.</p>
         <ul class="rv">
           <li>Day and night with one tap</li>
           <li>Every studio, one and two-bedroom highlighted on the facade</li>
-          <li>Floor plans, areas and payment plan for each home</li>
+          <li>Floor plans, areas and payment plan for each residence</li>
           <li>Pool, Sky Club, gym and gardens, pinned and explained</li>
         </ul>
         <button class="btn rv" type="button" id="walkBtn" data-lead="3D walkthrough">Notify me when it opens<svg class="arr"><use href="#arr"/></svg></button>
@@ -789,11 +811,22 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <div>
       <span class="eyebrow rv"><span class="rn">VIII</span>Il Quartiere</span>
       <h2 class="h2 split">Arjan, <strong>well connected.</strong></h2>
-      <p class="lead rv">A green, residential corner of Dubai beside the Miracle Garden, with Al Khail Road and Sheikh Mohammed Bin Zayed Road minutes away.</p>
+      <p class="lead rv">Off Hessa Street, beside the Miracle Garden, with Dubai's main roads minutes away.</p>
       <ul class="dest" id="dest"></ul>
       <p class="dest-note rv">Approximate drive times outside rush hour.</p>
+      <div class="loc-cta rv">
+        <a class="btn" id="mapDir" href="#" target="_blank" rel="noopener">Get directions<svg class="arr"><use href="#arr"/></svg></a>
+        <a class="btn btn-line" id="mapOpen" href="#" target="_blank" rel="noopener">Open in Google Maps</a>
+      </div>
     </div>
-    <svg class="compass" id="compass" viewBox="0 0 640 640" role="img" aria-label="Drive times from AURORA to nearby places"></svg>
+    <figure class="map rv" id="map">
+      <div class="map-frame arch framed">
+        <iframe id="mapFrame" title="Map showing the location of AURORA in Arjan, Dubai" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <span class="map-pin" aria-hidden="true"><i></i></span>
+        <button class="map-veil" type="button" id="mapVeil"><span>Explore the map</span></button>
+      </div>
+      <figcaption class="map-tag"><b>AURORA</b> Arjan, Al Barsha South, Dubai</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -805,12 +838,13 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
   <div class="wrap contact-grid">
     <div>
       <span class="eyebrow rv"><span class="rn">IX</span>Contatti</span>
-      <h2 class="h2 split"><span class="it">A presto</span>Your palazzo <strong>awaits.</strong></h2>
-      <p class="lead rv">Visit the sales gallery or leave your details and an AURORA advisor will send the brochure, floor plans and launch prices.</p>
+      <h2 class="h2 split"><span class="it">A presto</span>Arrange a <strong>private viewing.</strong></h2>
+      <p class="lead rv">Visit the sales gallery, or leave your details and a private advisor will send the brochure, floor plans and launch prices.</p>
       <div class="info rv">
         <div><span>Sales gallery</span>AURORA Sales Gallery<br>Arjan, Al Barsha South, Dubai</div>
         <div><span>Opening hours</span>Every day, 10:00 to 20:00<br>Private visits by appointment</div>
         <div><span>Telephone</span><a data-tel href="tel:+97145550123" data-tel-text>+971 4 555 0123</a></div>
+        <div><span>WhatsApp</span><a data-wa href="https://wa.me/971505550123" target="_blank" rel="noopener" data-wa-text>+971 50 555 0123</a></div>
         <div><span>Email</span><a data-mail href="mailto:sales@aurorabyvincitore.ae" data-mail-text>sales@aurorabyvincitore.ae</a></div>
       </div>
       <div class="contact-media rv" style="margin-top:56px">
@@ -848,6 +882,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
         <h4>Contact</h4>
         <ul>
           <li><a data-tel href="tel:+97145550123" data-tel-text>+971 4 555 0123</a></li>
+          <li><a data-wa href="https://wa.me/971505550123" target="_blank" rel="noopener">WhatsApp</a></li>
           <li><a data-mail href="mailto:sales@aurorabyvincitore.ae" data-mail-text>sales@aurorabyvincitore.ae</a></li>
           <li>Arjan, Al Barsha South, Dubai</li>
         </ul>
@@ -872,6 +907,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     </div>
     <div class="ftr-legal">
       <p>AURORA Residences is a fictional project created for a candidate assessment. Sizes, prices, dates, the address, telephone number and email are illustrative placeholders.</p>
+      <p>The RERA project number and escrow account details will be shown here at launch.</p>
       <p>Images are concept renders made for this project. © 2026 AURORA by Vincitore.</p>
     </div>
   </div>
@@ -879,7 +915,8 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
 
 <!-- Phone bar: Call and Enquire, shown after the hero -->
 <div class="mbar" id="mbar">
-  <a class="btn btn-line" data-tel href="tel:+97145550123"><svg aria-hidden="true" style="width:16px;height:16px"><use href="#tel"/></svg>Call</a>
+  <a class="btn btn-line" data-tel href="tel:+97145550123">Call</a>
+  <a class="btn btn-line" data-wa href="https://wa.me/971505550123" target="_blank" rel="noopener">WhatsApp</a>
   <button class="btn" type="button" data-lead="Phone bar">Enquire</button>
 </div>
 
@@ -903,8 +940,8 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
 </dialog>
 
 <!-- 3D walkthrough, full screen (used once walkthroughUrl is set) -->
-<div class="walk-dlg" id="walkDlg" role="dialog" aria-label="AURORA 3D walkthrough">
-  <button class="x" type="button" id="walkClose">Close</button>
+<div class="walk-dlg" id="walkDlg" role="dialog" aria-modal="true" aria-label="AURORA 3D walkthrough">
+  <button class="x" type="button" id="walkClose" aria-label="Close the 3D walkthrough"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor"/></svg>Close</button>
 </div>
 
 <!-- =====================================================================
@@ -914,15 +951,24 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
      ===================================================================== -->
 <template id="leadTpl">
   <form class="lead-form" novalidate>
+    <fieldset class="who"><legend>I am</legend>
+      <div class="seg">
+        <label><input type="radio" name="buyer_type" value="Home buyer" checked><span>Home buyer</span></label>
+        <label><input type="radio" name="buyer_type" value="Investor"><span>Investor</span></label>
+        <label><input type="radio" name="buyer_type" value="Broker"><span>Broker</span></label>
+      </div>
+    </fieldset>
     <label class="f"><span>Full name</span><input class="field" name="full_name" type="text" autocomplete="name" maxlength="80" required placeholder="Your name"><em class="msg">Please enter your name</em></label>
     <label class="f"><span>Phone / WhatsApp</span><input class="field" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required pattern="^\+?[0-9\s\-]{8,16}$" placeholder="+971 50 000 0000"><em class="msg">Please enter a valid phone number</em></label>
     <label class="f"><span>Email</span><input class="field" name="email" type="email" autocomplete="email" maxlength="120" required placeholder="you@email.com"><em class="msg">Please enter a valid email</em></label>
+    <label class="f f-agency" hidden><span>Agency and RERA BRN</span><input class="field" name="agency" type="text" autocomplete="organization" maxlength="120" required disabled placeholder="Agency name, BRN 12345"><em class="msg">Please enter your agency</em></label>
     <label class="f"><span>Interested in</span>
       <select class="field" name="unit_interest" required>
         <option value="" disabled selected>Select a home type</option>
         <option value="Studio">Studio</option>
         <option value="1 Bedroom">1 Bedroom</option>
         <option value="2 Bedroom">2 Bedroom</option>
+        <option value="All home types">All home types</option>
       </select><em class="msg">Please choose a home type</em></label>
     <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>I agree to be contacted about AURORA by phone, WhatsApp and email. I can opt out at any time.</span></label>
     <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term"><input type="hidden" name="fbclid"><input type="hidden" name="gclid"><input type="hidden" name="page_url"><input type="hidden" name="form_location">
@@ -933,7 +979,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
   <div class="thanks" role="status">
     <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1"><path d="M6 62V30a26 26 0 0 1 52 0v32" /><path d="M22 38l8 8 14-16"/></svg>
     <h3>Grazie.</h3>
-    <p>Your enquiry is with us. An AURORA advisor will contact you shortly on WhatsApp.</p>
+    <p data-thanks>Your enquiry is with us. An AURORA advisor will contact you shortly on WhatsApp.</p>
   </div>
 </template>
 
@@ -953,10 +999,14 @@ const SHEET_WEBHOOK_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
 const CONFIG = {
   phone: "+97145550123",          // click-to-call number (placeholder)
   phoneDisplay: "+971 4 555 0123", // how it is shown
+  whatsapp: "+971505550123",       // WhatsApp number (placeholder)
+  whatsappDisplay: "+971 50 555 0123",
   email: "sales@aurorabyvincitore.ae", // placeholder email
-  // The 3D walkthrough. Leave empty while it is on its own branch.
-  // When it is live, set the address, e.g. "3d-walkthrough/index.html"
-  walkthroughUrl: ""
+  // Where the pin goes on the map: approximate, in Al Barsha South beside Arjan. Replace with the plot's exact point.
+  mapLat: 25.0646,
+  mapLng: 55.2292,
+  // The 3D walkthrough (one self-contained file). Leave empty to show "Coming soon" instead.
+  walkthroughUrl: "3d-walkthrough/index.html"
 };
 
 /* Residences: types, layouts, sizes and prices. Plans are in images/plans.
@@ -997,16 +1047,16 @@ const HOMES = {
   ]}
 };
 
-/* Location: minutes by car (illustrative) and where each sits on the compass (degrees, 0 = east, -90 = north) */
+/* Location: approximate drive times in minutes, outside rush hour */
 const PLACES = [
-  { name: "Al Khail Road", min: 2, ang: -12 },
-  { name: "Dubai Miracle Garden", min: 3, ang: 40 },
-  { name: "My City Centre Al Barsha", min: 5, ang: -128 },
-  { name: "Dubai Hills Mall", min: 10, ang: -38 },
-  { name: "Mall of the Emirates", min: 15, ang: -78 },
-  { name: "Dubai Marina", min: 20, ang: -150 },
-  { name: "Downtown Dubai", min: 25, ang: -55 },
-  { name: "Al Maktoum Airport", min: 25, ang: 140 }
+  { name: "Al Khail Road", min: 3 },
+  { name: "Sheikh Mohammed Bin Zayed Road", min: 4 },
+  { name: "Dubai Miracle Garden", min: 5 },
+  { name: "Mall of the Emirates", min: 12 },
+  { name: "Dubai Hills Mall", min: 12 },
+  { name: "Dubai Marina", min: 18 },
+  { name: "Downtown Dubai", min: 22 },
+  { name: "Dubai International Airport", min: 28 }
 ];
 
 (function () {
@@ -1024,6 +1074,8 @@ const PLACES = [
   $$("[data-tel-text]").forEach(a => a.textContent = CONFIG.phoneDisplay);
   $$("[data-mail]").forEach(a => a.href = "mailto:" + CONFIG.email);
   $$("[data-mail-text]").forEach(a => a.textContent = CONFIG.email);
+  $$("[data-wa]").forEach(a => a.href = "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello, I would like to know more about AURORA by Vincitore."));
+  $$("[data-wa-text]").forEach(a => a.textContent = CONFIG.whatsappDisplay);
 
   /* =====================================================================
      STEP 2. FORMS: copy the template into each slot, fill the UTM values,
@@ -1041,7 +1093,18 @@ const PLACES = [
     form.addEventListener("submit", e => { e.preventDefault(); send(form); });
     $$(".field", form).forEach(f => f.addEventListener("input", () => f.closest(".f").classList.remove("bad")));
     form.elements.consent.addEventListener("change", e => e.target.closest(".consent").classList.remove("bad"));
+    // Brokers also give their agency; the field is switched off for everyone else
+    $$("[name=buyer_type]", form).forEach(r => r.addEventListener("change", () => setWho(form)));
+    setWho(form);
   });
+  function setWho(form) {
+    const broker = form.elements.buyer_type.value === "Broker", ag = $(".f-agency", form);
+    ag.hidden = !broker; form.elements.agency.disabled = !broker;
+    if (!broker) ag.classList.remove("bad");
+    $("[data-thanks]", form.parentNode).textContent = broker
+      ? "Your details are with us. Our broker relations team will send the agent kit and commission terms."
+      : "Your enquiry is with us. An AURORA advisor will contact you shortly on WhatsApp.";
+  }
 
   function check(form) {
     let ok = true;
@@ -1071,7 +1134,7 @@ const PLACES = [
       if (out.status !== "success") throw new Error(out.message || "Unknown error");
       // Event for Google Tag Manager / GA4 / Meta Pixel to count as a conversion
       window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: "lead_submitted", unit_interest: form.elements.unit_interest.value, form_location: form.elements.form_location.value, utm_source: form.elements.utm_source.value, utm_campaign: form.elements.utm_campaign.value });
+      window.dataLayer.push({ event: "lead_submitted", buyer_type: form.elements.buyer_type.value, unit_interest: form.elements.unit_interest.value, form_location: form.elements.form_location.value, utm_source: form.elements.utm_source.value, utm_campaign: form.elements.utm_campaign.value });
       form.closest("[data-lead-box]").classList.add("sent");
     } catch (err) {
       msg.textContent = "Sorry, something went wrong. Please try again or call us.";
@@ -1088,7 +1151,7 @@ const PLACES = [
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-lead]");
     if (!b) return;
-    if (b.id === "walkBtn" && CONFIG.walkthroughUrl) return; // the 3D button opens the model instead
+    if ((b.id === "walkBtn" || b.id === "walkPoster") && CONFIG.walkthroughUrl) return; // the 3D button opens the model instead
     e.preventDefault();
     const box = dlg.querySelector("[data-lead-box]");
     box.classList.remove("sent");
@@ -1366,20 +1429,18 @@ const PLACES = [
     vCount.textContent = String(i + 1).padStart(2, "0") + " / " + String(vImgs.length).padStart(2, "0");
     vOn = i;
   }
-  const vio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) vitaShow(vItems.indexOf(en.target)); }), { rootMargin: "-48% 0px -48% 0px" });
-  vItems.forEach(li => vio.observe(li));
+  // The amenity that crosses a thin line lights up. On computers the line is the middle of
+  // the screen; on phones it sits just under the pinned picture, where the names come into view.
+  let vio = null;
+  function vitaWatch() {
+    if (vio) vio.disconnect();
+    vio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) vitaShow(vItems.indexOf(en.target)); }),
+      { rootMargin: isDesk() ? "-48% 0px -48% 0px" : "-66% 0px -32% 0px" });
+    vItems.forEach(li => vio.observe(li));
+  }
+  vitaWatch();
+  matchMedia("(min-width: 900px)").addEventListener("change", vitaWatch);
   vitaShow(0);
-  // Phones: copy each picture into its own arch above the amenity
-  vItems.forEach((li, k) => {
-    const im = vImgs[k], fig = document.createElement("figure");
-    fig.className = "vita-thumb arch framed";
-    const c = document.createElement("img");
-    c.src = im.getAttribute("src"); c.srcset = im.getAttribute("srcset"); c.sizes = "100vw";
-    c.alt = im.alt; c.loading = "lazy"; c.decoding = "async"; c.width = im.width || 1920; c.height = im.height || 1080;
-    fig.appendChild(c);
-    li.insertBefore(fig, li.firstChild);
-    if (!still && !isDesk()) gsap.fromTo(c, { scale: 1.15 }, { scale: 1, ease: "none", scrollTrigger: { trigger: fig, start: "top bottom", end: "bottom 40%", scrub: true } });
-  });
   // Load the next pictures early so the swap is instant
   vImgs.forEach(im => im.loading = "eager");
 
@@ -1452,52 +1513,73 @@ const PLACES = [
      ===================================================================== */
   const walkBtn = $("#walkBtn"), walkDlg = $("#walkDlg");
   if (CONFIG.walkthroughUrl) {
-    $("#walkBadge").textContent = "Now open";
-    walkBtn.firstChild.textContent = "Open the 3D walkthrough";
-    walkBtn.addEventListener("click", () => {
-      if (!$("iframe", walkDlg)) {
-        const f = document.createElement("iframe");
-        f.src = CONFIG.walkthroughUrl; f.title = "AURORA 3D walkthrough"; f.allow = "fullscreen";
-        walkDlg.appendChild(f);
+    $("#walkBadge").textContent = "Explore";
+    walkBtn.firstChild.textContent = "Enter the 3D palazzo";
+    let frame = null, lastFocus = null;
+    // Payment plan shown on each residence card inside the model (prices stay "on request")
+    const send3D = () => frame && frame.contentWindow.postMessage({
+      type: "aurora:config", currency: "AED",
+      paymentPlan: [
+        { pct: 20, label: "On booking", when: "Reservation and sale agreement" },
+        { pct: 40, label: "During construction", when: "In instalments as the palazzo rises" },
+        { pct: 40, label: "On handover", when: "Q4 2028" }
+      ],
+      planNote: "Launch prices and availability are shared by an AURORA advisor."
+    }, "*");
+    const open3D = () => {
+      if (!frame) {
+        walkDlg.insertAdjacentHTML("beforeend", '<span class="walk-load">Opening the palazzo</span>');
+        frame = document.createElement("iframe");
+        frame.src = CONFIG.walkthroughUrl; frame.title = "AURORA 3D walkthrough"; frame.allow = "fullscreen"; frame.setAttribute("allowfullscreen", "");
+        frame.addEventListener("load", () => { send3D(); const l = $(".walk-load", walkDlg); l && l.remove(); });
+        walkDlg.appendChild(frame);
       }
+      lastFocus = document.activeElement;
       walkDlg.classList.add("open"); lenis && lenis.stop(); root.style.overflow = "hidden";
-    });
-    $("#walkClose").addEventListener("click", () => { walkDlg.classList.remove("open"); lenis && lenis.start(); root.style.overflow = ""; });
-    // The 3D model can ask the page to open the enquiry form for one home
+      $("#walkClose").focus();
+    };
+    const close3D = () => {
+      if (!walkDlg.classList.contains("open")) return;
+      walkDlg.classList.remove("open"); lenis && lenis.start(); root.style.overflow = "";
+      lastFocus && lastFocus.focus && lastFocus.focus();
+    };
+    walkBtn.addEventListener("click", open3D);
+    $("#walkPoster").addEventListener("click", open3D);
+    $("#walkClose").addEventListener("click", close3D);
+    addEventListener("keydown", e => { if (e.key === "Escape") close3D(); });
+    // "Enquire" on a residence card inside the model opens the enquiry form for that residence
+    const CAT = { Studio: "Studio", "One bedroom": "1 Bedroom", "Two bedrooms": "2 Bedroom" };
     addEventListener("message", e => {
-      if (e.data && e.data.type === "aurora:enquire") { $("#walkClose").click(); walkBtn.dataset.lead = "3D: " + (e.data.unit || ""); }
+      if (!frame || e.source !== frame.contentWindow || !e.data || e.data.type !== "aurora:enquire") return;
+      const u = e.data.unit || {}, cat = Object.keys(CAT).find(k => String(u.type || "").indexOf(k) === 0);
+      close3D();
+      const b = document.createElement("button");
+      b.dataset.lead = "3D walkthrough: residence " + (u.no || "");
+      if (cat) b.dataset.unit = CAT[cat];
+      b.dataset.title = "Residence " + (u.no || "");
+      // "Two bedrooms B" and "Shared balcony" become "Two bedrooms, option B: shared balcony."
+      const kind = String(u.type || "").replace(/ ([A-C])$/, ", option $1"), plan = String(u.title || "").toLowerCase();
+      b.dataset.text = (kind ? kind + (plan ? ": " + plan : "") + ". " : "") + "Receive its price, floor plan and payment schedule.";
+      b.hidden = true; document.body.appendChild(b); b.click(); b.remove();
     });
   } else {
+    $("#walkPoster").addEventListener("click", () => walkBtn.click());
     walkBtn.dataset.title = "The 3D walkthrough";
     walkBtn.dataset.text = "Leave your details and we will send you the link the day it opens.";
   }
 
   /* =====================================================================
-     STEP 8. IL QUARTIERE: list and compass of drive times
+     STEP 8. IL QUARTIERE: drive times and the map
      ===================================================================== */
   $("#dest").innerHTML = PLACES.map(p => '<li class="rv"><span>' + p.name + '</span><b><span data-count="' + p.min + '">' + p.min + "</span><small>min</small></b></li>").join("");
-  (function compass() {
-    const svg = $("#compass"), C = 320, R = m => 46 + m * 9.4;
-    let s = "";
-    [5, 10, 15, 20, 25].forEach(m => { s += '<circle class="ring" cx="' + C + '" cy="' + C + '" r="' + R(m) + '"/><text class="ring-l" text-anchor="middle" x="' + C + '" y="' + (C + R(m) - 5) + '">' + m + " MIN</text>"; });
-    PLACES.forEach(p => {
-      const a = p.ang * Math.PI / 180, r = R(p.min), x = C + Math.cos(a) * r, y = C + Math.sin(a) * r;
-      const right = Math.cos(a) >= 0, tx = x + (right ? 12 : -12);
-      s += '<g class="pt"><path class="ray" pathLength="1" d="M' + C + " " + C + "L" + x.toFixed(1) + " " + y.toFixed(1) + '"/><circle class="dot" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5"/>' +
-        '<text class="lbl" x="' + tx.toFixed(1) + '" y="' + (y - 2).toFixed(1) + '" text-anchor="' + (right ? "start" : "end") + '">' + p.name + "</text>" +
-        '<text class="min" x="' + tx.toFixed(1) + '" y="' + (y + 13).toFixed(1) + '" text-anchor="' + (right ? "start" : "end") + '">' + p.min + " min</text></g>";
-    });
-    s += '<circle class="core" cx="' + C + '" cy="' + C + '" r="36"/><text class="core-t" x="' + (C + 2) + '" y="' + (C + 4) + '" text-anchor="middle">AURORA</text>';
-    svg.innerHTML = s;
-    if (still) return;
-    gsap.set("#compass .ray", { strokeDasharray: 1, strokeDashoffset: 1 });
-    gsap.set(["#compass .dot", "#compass .lbl", "#compass .min"], { opacity: 0 });
-    gsap.set("#compass .ring", { scale: .6, opacity: 0, svgOrigin: "320 320" });
-    const t = gsap.timeline({ scrollTrigger: { trigger: svg, start: "top 75%", once: true } });
-    t.to("#compass .ring", { scale: 1, opacity: 1, duration: 1.4, stagger: .1, ease: "power3.out" })
-     .to("#compass .ray", { strokeDashoffset: 0, duration: .9, stagger: .08, ease: "power2.out" }, .4)
-     .to("#compass .dot", { opacity: 1, duration: .4, stagger: .08 }, .9)
-     .to(["#compass .lbl", "#compass .min"], { opacity: 1, duration: .6, stagger: .04 }, 1);
+  (function map() {
+    const ll = CONFIG.mapLat + "," + CONFIG.mapLng, m = $("#map");
+    $("#mapFrame").src = "https://maps.google.com/maps?q=" + ll + "&z=14&hl=en&output=embed";
+    $("#mapDir").href = "https://www.google.com/maps/dir/?api=1&destination=" + ll;
+    $("#mapOpen").href = "https://www.google.com/maps/search/?api=1&query=" + ll;
+    // The map ignores the mouse and fingers until it is asked for, so scrolling the page never gets stuck in it
+    $("#mapVeil").addEventListener("click", () => m.classList.add("live"));
+    m.addEventListener("mouseleave", () => m.classList.remove("live"));
   })();
 
   /* Footer arcade: a row of arches in gold line */
