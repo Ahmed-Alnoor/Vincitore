@@ -6,6 +6,8 @@
   <title>Aurora Residences | Boutique Living in Arjan, Dubai</title>
   <meta name="description" content="Aurora Residences: a boutique collection of 180 studios, one and two-bedroom homes in Arjan, Dubai. Register your interest.">
   <meta name="theme-color" content="#141826">
+  <link rel="icon" href="brand/aurora-icon-midnight.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="brand/aurora-icon-midnight.png">
 
   <!-- Images come from Unsplash; connecting early makes the hero appear faster -->
   <link rel="preconnect" href="https://images.unsplash.com">
@@ -128,13 +130,7 @@
       top: 32px; left: 0; right: 0;
       text-align: center;
     }
-    .brand strong {
-      display: block;
-      font: 500 22px/1 var(--serif);
-      letter-spacing: 0.5em;
-      padding-left: 0.5em; /* balances the letter spacing so it looks centred */
-    }
-    .brand span { font-size: 10px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--champagne); }
+    .brand img { display: inline-block; height: 34px; width: auto; }
 
     .hero h1 { font-size: clamp(44px, 12vw, 72px); margin: 14px 0 18px; }
     .hero p.lead { color: #d9d3c8; font-size: 17px; margin-bottom: 32px; max-width: 30em; }
@@ -257,7 +253,7 @@
        7. FOOTER and sticky mobile button
        ========================================================= */
     footer { border-top: 1px solid var(--line); padding: 40px 0 120px; text-align: center; font-size: 12px; color: #7d808c; }
-    footer strong { display: block; font: 500 16px var(--serif); letter-spacing: .4em; color: var(--muted); margin-bottom: 10px; }
+    .footer-logo { display: block; height: 28px; width: auto; margin: 0 auto 16px; opacity: .85; }
     footer p + p { margin-top: 10px; }
     footer a { color: var(--muted); }
 
@@ -298,9 +294,9 @@
                  https://images.unsplash.com/photo-1624204386084-dd8c05e32226?w=1600&q=70&auto=format&fit=crop 1600w"
          sizes="100vw" alt="Residential building with glass balconies at sunset" fetchpriority="high">
 
+    <!-- Logo: kept small on purpose. Files are in the brand folder -->
     <div class="brand">
-      <strong>AURORA</strong>
-      <span>Residences</span>
+      <img src="brand/aurora-logo-horizontal-dark.svg" alt="Aurora Residences" width="129" height="34">
     </div>
 
     <div class="wrap">
@@ -522,7 +518,7 @@
 
   <footer>
     <div class="wrap">
-      <strong>AURORA</strong>
+      <img class="footer-logo" src="brand/aurora-logo-horizontal-dark.svg" alt="Aurora Residences" width="106" height="28" loading="lazy">
       <p>Aurora Residences is a fictional project created for a candidate assessment. Sizes, prices and dates are illustrative.</p>
       <p>Photos from Unsplash by Tobias Wilden, Aalo Lens, Melrose By The Lake, Spacejoy, Akira Ishii, eran design, Fabien Bellanger and Ali Raoufian.</p>
     </div>

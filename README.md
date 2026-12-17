@@ -79,3 +79,7 @@ If you edit `Code.gs` later, always redeploy as a new version of the same deploy
 - **Conversion tracking:** Google Tag Manager with GA4, Meta Pixel and the Meta Conversions API, using the `lead_submitted` event the page already sends.
 - **Attribution:** keep first-touch UTM values in the browser so a buyer who comes back later is still credited to the first ad.
 - **Lead quality:** duplicate check on phone and email, phone number formatting by country, and a spam check such as Cloudflare Turnstile.
+
+## Brand
+
+The `brand` folder holds the Aurora Residences logo (horizontal and stacked, dark and light, SVG and PNG), a square icon, and the one-page brand board (PNG, PDF, SVG). `make_logo.py` and `make_board.py` rebuild them from the Cormorant Garamond and Jost font files.
