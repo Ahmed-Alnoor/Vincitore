@@ -82,6 +82,8 @@ If you edit `Code.gs` later, always redeploy as a new version of the same deploy
 
 ## Brand
 
+The `images/plans` folder holds the nine floor plans (studio, 1 bedroom and 2 bedroom, options A to C) in black and white, as lossless WebP.
+
 The `images` folder holds the project renders as WebP, each in full size (up to 1920 px wide) and a 900 px version for phones.
 
 The `brand` folder holds the text-only logo, AURORA by Vincitore (horizontal and stacked, dark and light, SVG and PNG), and the one-page brand board (PNG, PDF, SVG). `make_logo.py` and `make_board.py` rebuild them from the Montserrat font files. Arabic text uses Tajawal.
