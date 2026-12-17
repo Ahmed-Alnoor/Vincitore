@@ -19,7 +19,7 @@ const EXT = 700; // half length of roads
 
 export function buildSite({ B, P, glows, M, scene }) {
   // ground
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), M.grass);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000).rotateX(-Math.PI / 2), M.grass); // far edge fully fogged
   ground.receiveShadow = true; ground.matrixAutoUpdate = false;
   scene.add(ground);
 

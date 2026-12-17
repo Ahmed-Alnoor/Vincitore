@@ -7,6 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { makeMaterials, U } from './materials.js';
 import { Buckets } from './geo.js';
 import { buildProps } from './props.js';
@@ -17,7 +18,7 @@ import { glowTexture } from './textures.js';
 
 // ------------------------------------------------------------------ settings
 // URL options for embedding: ?time=0..1  ?view=aerial|boulevard|courtyard|rooftop|arrival|plan
-//                            ?life=1 (people & cars)  ?quality=low|medium|high  ?ui=0 (hide controls)  ?tour=1
+//                            ?life=1 (traffic)  ?quality=low|medium|high  ?ui=0 (hide controls)  ?tour=1
 const T0 = performance.now();
 const Q = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -58,8 +59,8 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false; // the scene is static; re-render shadows only when the sun moves
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xb8c4cf, 0.0008);
-const camera = new THREE.PerspectiveCamera(42, 1, 0.8, 6000);
+scene.fog = new THREE.FogExp2(0xb8c4cf, 0.0006);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.8, 9000);
 
 // ------------------------------------------------------------------ build the world
 const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), CFG.aniso);
@@ -80,7 +81,11 @@ B.build(M, world, {
   curb: { cast: false }, poolTile: { cast: false }, tunnel: { cast: false, receive: false }, lamp: { cast: false },
 });
 P.build(M, world);
-world.traverse((o) => { if (o.name === 'water') o.renderOrder = 2; });
+world.traverse((o) => {
+  if (o.name === 'water') o.renderOrder = 2;
+  // keep alpha-tested foliage and see-through things out of the AO depth pass
+  if (o.material && (M.leaves.includes(o.material) || o.material.transparent || o.material === M.railing)) o.userData.noAO = true;
+});
 
 // glow sprites (lamps, lanterns, pool lights, crest): one draw call
 const glowMat = new THREE.ShaderMaterial({
@@ -115,7 +120,7 @@ const glowMat = new THREE.ShaderMaterial({
   scene.add(pts);
 }
 
-// people & cars
+// traffic (optional)
 const life = buildLife(M, scene);
 {
   const g = life.glowGeo;
@@ -163,6 +168,7 @@ const nightMat = new THREE.ShaderMaterial({
 });
 const nightDome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), nightMat);
 nightDome.renderOrder = -1;
+sky.userData.noAO = nightDome.userData.noAO = true;
 scene.add(nightDome);
 
 // lights
@@ -196,11 +202,19 @@ function updateEnv() {
 }
 
 // ------------------------------------------------------------------ post-processing (desktop)
-let composer = null, bloom = null;
+let composer = null, bloom = null, gtao = null;
 if (CFG.bloom) {
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
+  // ambient occlusion: contact shading in corners, under balconies and furniture
+  gtao = new GTAOPass(scene, camera, 1, 1);
+  gtao.blendIntensity = 0.9;
+  gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.6, thickness: 2.0, scale: 1.25, samples: 12, distanceFallOff: 1.0, screenSpaceRadius: false });
+  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, radiusExponent: 1, rings: 2, samples: 12 });
+  const ov = gtao.overrideVisibility.bind(gtao);
+  gtao.overrideVisibility = function () { ov(); this.scene.traverse((o) => { if (o.userData.noAO) o.visible = false; }); };
+  composer.addPass(gtao);
   bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.55, 0.92);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -262,7 +276,7 @@ function setTime(t, { env = 'throttle' } = {}) {
   M.gold.emissive.setRGB(1, 0.6, 0.25).multiplyScalar(night * 0.35);
   M.groundGlow.opacity = 0.5 * night;
   // courtyard and promenade planting is uplit at night; street and garden trees stay dark
-  for (const m of M.leaves) m.emissiveIntensity = 0.22 * (1 - night) + (m === M.leafBroad || m === M.leafHedge ? 0.03 : 0.22) * night;
+  for (const m of M.leaves) m.emissiveIntensity = 0.4 * (1 - night) + (m === M.leafBroad ? 0.03 : m === M.leafHedge ? 0.26 : 0.42) * night;
   if (bloom) bloom.strength = 0.18 + 0.55 * night;
 
   // labels
@@ -291,8 +305,8 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 const VIEWS = {
   aerial: { pos: [74, 66, 148], tgt: [0, 13, 2], fov: 40 },
   boulevard: { pos: [-31, 1.7, 69.5], tgt: [2, 12, 34], fov: 55 },
-  courtyard: { pos: [17.5, 9.65, 26], tgt: [-5, 15, -14], fov: 58 },
-  rooftop: { pos: [-18, 46.5, -27], tgt: [4, 25, 22], fov: 58 },
+  courtyard: { pos: [0, 11.0, 33.6], tgt: [0, 13.5, -14], fov: 62 },
+  rooftop: { pos: [-21, 53, -42], tgt: [-37.5, 41, -4], fov: 58 },
   arrival: { pos: [22, 1.75, -87], tgt: [0, 16, -40], fov: 52 },
   plan: { pos: [0, 300, 40], tgt: [0, 0, -4], fov: 40 },
 };
@@ -376,7 +390,7 @@ const btnLife = $('btnLife');
 function setLife(on) {
   life.group.visible = on;
   btnLife.setAttribute('aria-pressed', String(on));
-  btnLife.setAttribute('aria-label', on ? 'Hide people and cars' : 'Show people and cars');
+  btnLife.setAttribute('aria-label', on ? 'Hide traffic' : 'Show traffic');
 }
 btnLife.addEventListener('click', () => setLife(!life.group.visible));
 const btnFull = $('btnFull');
@@ -476,7 +490,7 @@ async function start() {
 start();
 
 // expose for debugging and for host pages (postMessage API)
-window.aurora = { setTime: (t) => { slider.value = String(t * 1000); setTime(t, { env: "now" }); }, flyTo, jumpTo, setLife, renderer, scene, camera, tier, D, buildMs };
+window.aurora = { setTime: (t) => { slider.value = String(t * 1000); setTime(t, { env: "now" }); }, flyTo, jumpTo, setLife, renderer, scene, camera, controls, tier, D, buildMs };
 addEventListener('message', (e) => {
   const m = e.data || {};
   if (m.type === 'aurora:setTime' && typeof m.value === 'number') window.aurora.setTime(THREE.MathUtils.clamp(m.value, 0, 1));

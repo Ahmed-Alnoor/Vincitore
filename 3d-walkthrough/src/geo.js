@@ -31,7 +31,12 @@ export function mtxW(x, y, z, ry = 0, sx = 1, sy = sx, sz = sx) {
 }
 
 // Box centred at (u, y, n) in face coordinates; w along the wall, d outward
-export const boxF = (f, u, y, n, w, h, d) => place(new THREE.BoxGeometry(w, h, d), f, u, y, n);
+// The face toward the wall (local -z) is never seen, so it is dropped.
+export function boxF(f, u, y, n, w, h, d) {
+  const g = new THREE.BoxGeometry(w, h, d);
+  g.setIndex(Array.from(g.index.array).slice(0, 30));
+  return place(g, f, u, y, n);
+}
 // World-space axis-aligned box by min/max
 export function boxW(x0, y0, z0, x1, y1, z1) {
   const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);

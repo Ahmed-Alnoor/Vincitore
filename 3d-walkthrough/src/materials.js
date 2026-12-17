@@ -11,7 +11,7 @@ export const U = {
   uTime: { value: 0 },
 };
 
-function triplanar(mat, scale, { glow = null } = {}) {
+function triplanar(mat, scale, { glow = null, ao = '' } = {}) {
   mat.onBeforeCompile = (s) => {
     s.uniforms.uTri = { value: scale };
     s.uniforms.uNight = U.uNight;
@@ -38,11 +38,12 @@ function triplanar(mat, scale, { glow = null } = {}) {
         diffuseColor.rgb *= texel.rgb * (1.0 + 0.05 * lv);
         // soft grounding: slightly darker near street level
         diffuseColor.rgb *= mix(0.82, 1.0, smoothstep(0.0, 2.5, vWP.y));
+        ${ao}
       `)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         ${glow || ''}`);
   };
-  mat.customProgramCacheKey = () => 'tri' + scale + (glow ? glow.length : 0);
+  mat.customProgramCacheKey = () => 'tri' + scale + (glow ? glow.length : 0) + '_' + ao.length;
   return mat;
 }
 
@@ -55,8 +56,10 @@ export function makeMaterials(maxAniso = 8) {
   const rusticMap = T.stoneTexture(true, true);
   const paveMap = T.pavingTexture();
   const walkMap = T.pavingTexture('#cfc6b6', 3, 'rgba(90,84,74,0.5)');
-  const roofMap = T.pavingTexture('#cbbfaa', 5, 'rgba(110,96,76,0.35)');
-  [stoneMap, smoothStone, rusticMap, paveMap, walkMap, roofMap].forEach((t) => (t.anisotropy = maxAniso));
+  const roofMap = T.pavingTexture('#d6c8ae', 5, 'rgba(110,96,76,0.4)');
+  const inlayMap = T.inlayTexture();
+  const deckMap = T.deckTexture();
+  [stoneMap, smoothStone, rusticMap, paveMap, walkMap, roofMap, inlayMap, deckMap].forEach((t) => (t.anisotropy = maxAniso));
 
   const M = {};
 
@@ -73,10 +76,14 @@ export function makeMaterials(maxAniso = 8) {
       totalEmissiveRadiance += ${WARM} * uNight * (0.04 + 0.30 * up) * diffuseColor.rgb;`,
   });
   // Residential wall behind balconies: warm band under each balcony soffit at night
-  M.wall = triplanar(new THREE.MeshStandardMaterial({ map: smoothStone, roughness: 0.78, color: 0xf6efe2 }), 1 / 2.4, {
+  M.wall = triplanar(new THREE.MeshStandardMaterial({ map: stoneMap, roughness: 0.8, color: 0xfff8ee }), 1 / 2.4, {
+    ao: `float flA = fract((vWP.y - 8.0) / 3.5);
+      float inRes = step(8.2, vWP.y) * step(vWP.y, 39.3);
+      // contact shading just under each balcony slab and in the corner above it
+      diffuseColor.rgb *= 1.0 - inRes * (0.22 * smoothstep(0.80, 1.0, flA) + 0.12 * (1.0 - smoothstep(0.0, 0.08, flA)));`,
     glow: `float fl = fract((vWP.y - 7.5) / 3.5);
       float band = smoothstep(0.45, 0.98, fl) * step(7.5, vWP.y) * step(vWP.y, 39.0);
-      totalEmissiveRadiance += ${WARM} * uNight * (0.035 + 0.2 * band) * diffuseColor.rgb;`,
+      totalEmissiveRadiance += ${WARM} * uNight * (0.075 + 0.3 * band) * diffuseColor.rgb;`,
   });
   // Pilasters and columns: grazing uplights from their base (as in the night render)
   M.pier = triplanar(new THREE.MeshStandardMaterial({ map: smoothStone, roughness: 0.66, color: 0xfaf3e6 }), 1 / 2.4, {
@@ -90,9 +97,20 @@ export function makeMaterials(maxAniso = 8) {
     glow: `float under = clamp(-vWN.y, 0.0, 1.0);
       totalEmissiveRadiance += ${WARM} * uNight * (0.12 + 0.4 * under) * diffuseColor.rgb;`,
   });
-  M.paving = triplanar(new THREE.MeshStandardMaterial({ map: paveMap, roughness: 0.75 }), 1 / 4);
+  M.paving = triplanar(new THREE.MeshStandardMaterial({ map: paveMap, roughness: 0.6 }), 1 / 4, {
+    glow: `totalEmissiveRadiance += ${WARM} * uNight * 0.05 * diffuseColor.rgb;`,
+  });
   M.walk = triplanar(new THREE.MeshStandardMaterial({ map: walkMap, roughness: 0.85 }), 1 / 3);
-  M.roofDeck = triplanar(new THREE.MeshStandardMaterial({ map: roofMap, roughness: 0.8 }), 1 / 5);
+  M.roofDeck = triplanar(new THREE.MeshStandardMaterial({ map: roofMap, roughness: 0.78 }), 1 / 5, {
+    glow: `totalEmissiveRadiance += ${WARM} * uNight * 0.06 * diffuseColor.rgb;`,
+  });
+  M.inlay = triplanar(new THREE.MeshStandardMaterial({ map: inlayMap, roughness: 0.45 }), 1 / 2.2, {
+    glow: `totalEmissiveRadiance += ${WARM} * uNight * 0.07 * diffuseColor.rgb;`,
+  });
+  M.deck = triplanar(new THREE.MeshStandardMaterial({ map: deckMap, roughness: 0.7 }), 1 / 2.4, {
+    glow: `totalEmissiveRadiance += ${WARM} * uNight * 0.05 * diffuseColor.rgb;`,
+  });
+  M.rug = new THREE.MeshStandardMaterial({ map: T.rugTexture(), roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 });
 
   M.balconySoffit = new THREE.MeshStandardMaterial({ color: 0xf3ecdf, roughness: 0.7 });
   M.balconySoffit.onBeforeCompile = (s) => {
@@ -106,7 +124,11 @@ export function makeMaterials(maxAniso = 8) {
   M.balconySoffit.customProgramCacheKey = () => 'soffit';
 
   M.dark = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.45, metalness: 0.6 }); // window frames, iron
-  M.bronze = new THREE.MeshStandardMaterial({ color: 0x3a3024, roughness: 0.4, metalness: 0.8 });
+  M.bronze = new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 0.38, metalness: 0.85 }); // window frames
+  M.walnut = new THREE.MeshStandardMaterial({ color: 0x5a4230, roughness: 0.62 });
+  M.brass = new THREE.MeshStandardMaterial({ color: 0xb08a4a, roughness: 0.32, metalness: 1.0 });
+  M.linen = new THREE.MeshStandardMaterial({ color: 0xe9e0cf, roughness: 0.95 });
+  M.accent = new THREE.MeshStandardMaterial({ color: 0x6f7c63, roughness: 0.9 }); // sage cushions
   M.gold = new THREE.MeshStandardMaterial({ color: 0xc9a14f, roughness: 0.3, metalness: 1.0, emissive: 0x000000 });
   M.zinc = new THREE.MeshStandardMaterial({ color: 0x8c949a, roughness: 0.45, metalness: 0.7 });
   M.white = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.6 });
@@ -123,9 +145,10 @@ export function makeMaterials(maxAniso = 8) {
 
   // Glass with fake interiors: reflective by day, warm lit rooms at night.
   // Per-instance attribute aSeed (x: lit?, y: warmth, z: curtains, w: brightness)
-  M.glass = makeGlass({ litChance: 0.82, gain: 0.62 });
-  M.shopGlass = makeGlass({ litChance: 1.0, gain: 0.95, day: 0.12 });
-  M.atrium = makeGlass({ litChance: 1.0, gain: 0.75, day: 0.1, chandelier: true });
+  M.glass = makeGlass({ litChance: 0.9, gain: 0.7 });
+  M.shopGlass = makeGlass({ litChance: 1.0, gain: 0.85, day: 0.16, chandelier: 1 });
+  M.atrium = makeGlass({ litChance: 1.0, gain: 0.7, day: 0.12, chandelier: 6 });
+  M.pavGlass = makeGlass({ litChance: 1.0, gain: 0.34, day: 0.07, interior: true });
 
   M.water = makeWater();
   M.poolTile = new THREE.MeshStandardMaterial({ map: T.poolTileTexture(), roughness: 0.25 });
@@ -164,6 +187,7 @@ export function makeMaterials(maxAniso = 8) {
   M.leafBroad = new THREE.MeshStandardMaterial({ map: T.foliageTexture('broad'), ...leafOpts });
   M.leafOlive = new THREE.MeshStandardMaterial({ map: T.foliageTexture('olive'), ...leafOpts });
   M.leafCypress = new THREE.MeshStandardMaterial({ map: T.foliageTexture('cypress'), ...leafOpts });
+  M.leafPine = new THREE.MeshStandardMaterial({ map: T.foliageTexture('pine'), ...leafOpts });
   M.leafBloom = new THREE.MeshStandardMaterial({ map: T.foliageTexture('bloom'), ...leafOpts });
   M.leafHedge = new THREE.MeshStandardMaterial({ map: T.foliageTexture('hedge'), ...leafOpts });
   M.palmFrond = new THREE.MeshStandardMaterial({ map: T.palmFrondTexture(), ...leafOpts, alphaTest: 0.35 });
@@ -173,7 +197,7 @@ export function makeMaterials(maxAniso = 8) {
   M.hedge = new THREE.MeshStandardMaterial({ map: hedgeTex, roughness: 0.9, color: 0xd8e8c8 });
   // Leaves get a gentle sway and a touch of light passing through
   M.leaves = [];
-  for (const k of ['leafBroad', 'leafOlive', 'leafCypress', 'leafBloom', 'leafHedge', 'palmFrond']) {
+  for (const k of ['leafBroad', 'leafOlive', 'leafCypress', 'leafPine', 'leafBloom', 'leafHedge', 'palmFrond']) {
     const m = M[k];
     m.color.setRGB(1.45, 1.5, 1.3);
     m.emissiveMap = m.map; m.emissive.setRGB(0.5, 0.55, 0.35); m.emissiveIntensity = 0.2;
@@ -235,8 +259,8 @@ function addSway(mat, amount) {
   mat.customProgramCacheKey = () => 'sway' + amount;
 }
 
-function makeGlass({ litChance, gain, day = 0.05, chandelier = false }) {
-  const m = new THREE.MeshStandardMaterial({ color: 0x55606a, roughness: 0.04, metalness: 0.75, envMapIntensity: 4.5 });
+function makeGlass({ litChance, gain, day = 0.05, chandelier = 0, interior = false }) {
+  const m = new THREE.MeshStandardMaterial({ color: 0x4f5860, roughness: 0.05, metalness: 0.75, envMapIntensity: 4.0 });
   m.onBeforeCompile = (s) => {
     s.uniforms.uNight = U.uNight; s.uniforms.uDusk = U.uDusk;
     s.vertexShader = s.vertexShader
@@ -246,20 +270,26 @@ function makeGlass({ litChance, gain, day = 0.05, chandelier = false }) {
       .replace('#include <common>', '#include <common>\nvarying vec4 vSeed; varying vec2 vGU; uniform float uNight; uniform float uDusk;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float lit = step(1.0 - ${litChance.toFixed(3)}, vSeed.x);
-        vec3 warm = mix(vec3(1.0, 0.60, 0.30), vec3(1.0, 0.80, 0.55), vSeed.y);
-        float ceil = smoothstep(0.15, 1.0, vGU.y);
+        vec3 warm = mix(vec3(1.0, 0.56, 0.26), vec3(1.0, 0.74, 0.46), vSeed.y);
+        float ceil = smoothstep(0.1, 1.0, vGU.y);
         float side = abs(vGU.x - 0.5);
-        float curtain = 1.0 - 0.6 * smoothstep(0.28, 0.42, side) * step(0.4, vSeed.z);
-        float room = (0.30 + 0.95 * ceil) * curtain * (0.55 + 0.6 * vSeed.w);
+        // sheer curtains drawn to the sides, a darker floor band, a pendant light glow
+        float curtain = 1.0 - 0.55 * smoothstep(0.26, 0.42, side) * step(0.35, vSeed.z);
+        float floorBand = 0.55 + 0.45 * smoothstep(0.0, 0.28, vGU.y);
+        float pend = exp(-pow((vGU.x - 0.5) * 5.0, 2.0) - pow((vGU.y - 0.82) * 7.0, 2.0)) * step(0.5, vSeed.w);
+        float room = (0.32 + 0.8 * ceil) * curtain * floorBand * (0.5 + 0.6 * vSeed.w) + pend * 0.9;
+        ${interior ? `
+        // lounge interior: lit ceiling slats and the warm backs of furniture
+        room *= 0.75 + 0.25 * step(0.5, fract(vGU.x * 9.0));
+        room += 0.5 * smoothstep(0.15, 0.0, abs(vGU.y - 0.22));` : ''}
         ${chandelier ? `
-        // chandeliers: bright points stacked up the atrium
-        float cy = fract(vGU.y * 6.0);
-        float ch = exp(-pow((vGU.x - 0.5) * 7.0, 2.0) - pow((cy - 0.45) * 6.0, 2.0));
+        float cy = fract(vGU.y * ${chandelier.toFixed(1)});
+        float ch = exp(-pow((vGU.x - 0.5) * 7.0, 2.0) - pow((cy - 0.55) * 6.0, 2.0));
         room += ch * 1.6;` : ''}
         float onAmt = max(uNight, uDusk * vSeed.w);
         totalEmissiveRadiance += warm * lit * room * (onAmt * ${gain.toFixed(2)} + ${day.toFixed(2)});`);
   };
-  m.customProgramCacheKey = () => 'glass' + litChance + gain + day + chandelier;
+  m.customProgramCacheKey = () => 'glass' + litChance + gain + day + chandelier + interior;
   return m;
 }
 

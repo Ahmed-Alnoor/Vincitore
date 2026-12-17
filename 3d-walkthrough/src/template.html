@@ -23,6 +23,7 @@
     #app { position: fixed; inset: 0; }
     canvas#scene { display: block; width: 100%; height: 100%; touch-action: none; outline: none; cursor: grab; }
     canvas#scene:active { cursor: grabbing; }
+    .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 46%, rgba(0,0,0,0) 55%, rgba(8,10,18,.32) 100%); }
     button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
     .panel { background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); border: 1px solid var(--line); }
@@ -104,14 +105,15 @@
 <body>
   <div id="app">
     <canvas id="scene" aria-label="3D model of Aurora by Vincitore. Drag to orbit, pinch or scroll to zoom."></canvas>
+    <div class="vignette" aria-hidden="true"></div>
 
     <header class="top">
       <div class="brand" aria-label="Aurora by Vincitore">
         <span class="word">AURORA</span><span class="bar"></span><span class="by">by Vincitore</span>
       </div>
       <div class="tools">
-        <button class="icon-btn panel" id="btnLife" aria-pressed="false" title="People and cars" aria-label="Show people and cars">
-          <svg viewBox="0 0 24 24"><circle cx="8" cy="5" r="2"/><path d="M8 8v6m0 0-2 5m2-5 2 5M5 10.5h6"/><path d="M13 16h8l-1.2-3.2a1.5 1.5 0 0 0-1.4-.8h-2.8a1.5 1.5 0 0 0-1.4.8L13 16zm0 0v2.5h8V16"/><circle cx="15" cy="19" r=".6"/><circle cx="19" cy="19" r=".6"/></svg>
+        <button class="icon-btn panel" id="btnLife" aria-pressed="false" title="Traffic" aria-label="Show traffic">
+          <svg viewBox="0 0 24 24"><path d="M4 15h16l-1.8-4.6a2 2 0 0 0-1.9-1.3H7.7a2 2 0 0 0-1.9 1.3L4 15zm0 0v3.5h16V15"/><circle cx="7.5" cy="18.5" r="1"/><circle cx="16.5" cy="18.5" r="1"/></svg>
         </button>
         <button class="icon-btn panel" id="btnFull" title="Full screen" aria-label="Full screen">
           <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>

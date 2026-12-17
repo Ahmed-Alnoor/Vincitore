@@ -90,8 +90,8 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
     if (o.kind === 'rect') {
       if (o.glass) {
         B.add(o.glass, glassSeed(planeF(f, o.u, sill + o.h / 2, -0.45, o.w, o.h), 1, rand(), 0, rr(0.6, 1)));
-        B.add('dark', boxF(f, o.u, sill + o.h * 0.72, -0.4, o.w, 0.07, 0.08));
-        B.add('dark', boxF(f, o.u, sill + o.h / 2, -0.4, 0.07, o.h, 0.08));
+        B.add('bronze', boxF(f, o.u, sill + o.h * 0.72, -0.4, o.w, 0.07, 0.08));
+        B.add('bronze', boxF(f, o.u, sill + o.h / 2, -0.4, 0.07, o.h, 0.08));
       }
       // stone surround + small cornice
       B.add('smooth', boxF(f, o.u - o.w / 2 - 0.12, sill + o.h / 2, 0.03, 0.24, o.h, 0.1));
@@ -105,15 +105,15 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
       const gg = shapeGeo(archShape(o.w, o.h));
       B.add(o.glass, glassSeed(place(gg, f, o.u, sill, -0.5), 1, rand(), 0, rr(0.55, 1)));
       // mullions: transom at the spring line, centre post, two radial bars
-      B.add('dark', boxF(f, o.u, spring, -0.45, o.w, 0.09, 0.1));
-      B.add('dark', boxF(f, o.u, sill + (o.h - r) / 2, -0.45, 0.08, o.h - r, 0.1));
+      B.add('bronze', boxF(f, o.u, spring, -0.45, o.w, 0.09, 0.1));
+      B.add('bronze', boxF(f, o.u, sill + (o.h - r) / 2, -0.45, 0.08, o.h - r, 0.1));
       for (const a of [Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4]) {
         const bar = new THREE.BoxGeometry(0.07, r, 0.1);
         bar.translate(0, r / 2, 0); bar.rotateZ(a - Math.PI / 2);
-        B.add('dark', place(bar, f, o.u, spring, -0.45));
+        B.add('bronze', place(bar, f, o.u, spring, -0.45));
       }
-      B.add('dark', boxF(f, o.u - o.w / 2 + 0.04, sill + (o.h - r) / 2, -0.45, 0.08, o.h - r, 0.1));
-      B.add('dark', boxF(f, o.u + o.w / 2 - 0.04, sill + (o.h - r) / 2, -0.45, 0.08, o.h - r, 0.1));
+      B.add('bronze', boxF(f, o.u - o.w / 2 + 0.04, sill + (o.h - r) / 2, -0.45, 0.08, o.h - r, 0.1));
+      B.add('bronze', boxF(f, o.u + o.w / 2 - 0.04, sill + (o.h - r) / 2, -0.45, 0.08, o.h - r, 0.1));
     }
     // archivolt moulding and keystone
     const R = r + 0.32;
@@ -254,17 +254,20 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
     { f: face([X, ZW], [1, 0, 0], ZW - ZB), segs: [[0, ZW - ZB, true, true]], outer: true },
     { f: face([-X, ZW], [0, 0, 1], X - CX), segs: [[0, X - CX, true, true]], terrace: true },
     { f: face([CX, ZW], [0, 0, 1], X - CX), segs: [[0, X - CX, true, true]], terrace: true },
-    { f: face([-CX, ZW], [1, 0, 0], ZW - CZ), segs: [[0, ZW - CZ, true, false]], terrace: true },
-    { f: face([CX, CZ], [-1, 0, 0], ZW - CZ), segs: [[0, ZW - CZ, false, true]], terrace: true },
+    { f: face([-CX, ZW], [1, 0, 0], ZW - CZ), segs: [[0, ZW - CZ, true, false]], terrace: true, colonnade: true },
+    { f: face([CX, CZ], [-1, 0, 0], ZW - CZ), segs: [[0, ZW - CZ, false, true]], terrace: true, colonnade: true },
     { f: face([-CX, CZ], [0, 0, 1], 2 * CX), segs: [[0, CX - 6, false, false], [CX + 6, 2 * CX, false, false]], terrace: true },
   ];
   const topCornice = corniceProfile(1.2, 1.05);
+  const belt = corniceProfile(0.32, 0.2);
   for (const F of outer) {
     for (const [u0, u1, sc, ec] of F.segs) {
       for (const tk of pattern(u1 - u0, sc, ec)) bay(F.f, u0 + tk.u0, tk.w, tk.t, F);
     }
     B.add('cornice', extrudeAlong(topCornice, F.f, -1.05, F.f.L + 1.05, TOP - 0.2));
-    balustrade(F.f, 0.3, F.f.L - 0.3, TOP + 1.0, -0.25, { piers: 6 });
+    for (let u = 0.5; u < F.f.L - 0.3; u += detail === 'high' ? 0.95 : 1.9) P.add('modillion', mtx(F.f, u, TOP + 0.3, 0.12));
+    for (const yb of [Y0 + 2 * FH - 0.12, TOP - FH - 0.12]) B.add('cornice', extrudeAlong(belt, F.f, -0.2, F.f.L + 0.2, yb));
+    balustrade(F.f, 0.3, F.f.L - 0.3, TOP + 1.0, -0.25, { piers: 6, urns: true });
   }
 
   function bay(f, u0, w, t, F) {
@@ -279,67 +282,106 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
       return;
     }
     if (t === 'A') {
-      B.add('dark', boxF(f, uc, Y0 + H / 2, 0.03, w - 0.25, H, 0.06));
-      const ww = w * 0.64;
+      // single French window per floor: stone architrave, alternating pediments,
+      // Juliet balcony; arched on the top floor
+      const ww = Math.min(1.45, w * 0.56), hh = 2.7;
       for (let i = 0; i < N; i++) {
-        const base = Y0 + i * FH;
-        const top = i === N - 1;
-        const hh = FH * 0.74;
-        let g;
-        if (top) g = place(shapeGeo(archShape(ww, hh + ww * 0.25)), f, uc, base + 0.45, 0.075);
-        else g = planeF(f, uc, base + 0.45 + hh / 2, 0.075, ww, hh);
-        B.add('glass', glassSeed(g));
-        B.add('dark', boxF(f, uc, base + 0.45 + hh * 0.7, 0.1, ww, 0.06, 0.06));
-        B.add('dark', boxF(f, uc, base + 0.45 + hh / 2, 0.1, 0.06, hh, 0.06));
-        if (i > 0) {
-          B.add('railing', planeF(f, uc, base + 0.62, 0.32, ww + 0.2, 0.95, (ww + 0.2) / 1.2, 1));
-          B.add('dark', boxF(f, uc, base + 1.1, 0.32, ww + 0.25, 0.05, 0.07));
-        }
+        const base = Y0 + i * FH, sill = base + 0.2;
+        window1(f, uc, sill, ww, i === N - 1 ? hh + 0.3 : hh, { arched: i === N - 1, pediment: i === 1 ? 'tri' : i % 2 ? 'seg' : 'hood' });
+        if (i === 0 && F.terrace) continue;
+        B.add('smooth', boxF(f, uc, base + 0.1, 0.24, ww + 0.55, 0.16, 0.48));
+        for (const sg of [-1, 1]) B.add('smooth', boxF(f, uc + sg * (ww / 2 + 0.1), base - 0.12, 0.2, 0.16, 0.3, 0.36));
+        B.add('railing', planeF(f, uc, base + 0.66, 0.44, ww + 0.4, 0.95, (ww + 0.4) / 1.2, 1));
+        B.add('bronze', boxF(f, uc, base + 1.15, 0.44, ww + 0.45, 0.05, 0.07));
+        if (rand() < 0.45) P.add(rand() < 0.3 ? 'troughBloom' : 'trough', mtx(f, uc, base + 0.18, 0.2, (ww + 0.2) / 1.5, 1, 0.9));
       }
       return;
     }
     // balcony bays
     const k = t === 'B3' ? 3 : 2;
     const dw = Math.min(1.75, (w - 0.6) / k - 0.5);
-    const dh = 2.6;
+    const dh = 2.7;
     for (let i = 0; i < N; i++) {
       const base = Y0 + i * FH;
-      const lit = rand(), warm = rand(), cur = rand(), br = rand(); // one apartment, one mood
+      const mood = [rand(), rand(), rand(), rand()]; // one apartment, one mood
       for (let j = 0; j < k; j++) {
         const u = u0 + (w * (j + 0.5)) / k;
-        B.add('glass', glassSeed(planeF(f, u, base + 0.12 + dh / 2, 0.05, dw, dh), lit, warm, cur, br));
-        // frame
-        B.add('dark', boxF(f, u - dw / 2, base + 0.12 + dh / 2, 0.08, 0.08, dh, 0.08));
-        B.add('dark', boxF(f, u + dw / 2, base + 0.12 + dh / 2, 0.08, 0.08, dh, 0.08));
-        B.add('dark', boxF(f, u, base + 0.12 + dh, 0.08, dw + 0.08, 0.08, 0.08));
-        B.add('dark', boxF(f, u, base + 0.12 + dh / 2, 0.08, 0.05, dh, 0.07));
-        B.add('dark', boxF(f, u, base + 0.12 + dh * 0.78, 0.08, dw, 0.05, 0.07));
-        // stone architrave with a small cornice
-        B.add('smooth', boxF(f, u - dw / 2 - 0.1, base + 0.12 + dh / 2, 0.04, 0.18, dh + 0.1, 0.08));
-        B.add('smooth', boxF(f, u + dw / 2 + 0.1, base + 0.12 + dh / 2, 0.04, 0.18, dh + 0.1, 0.08));
-        B.add('smooth', boxF(f, u, base + dh + 0.32, 0.08, dw + 0.55, 0.2, 0.16));
+        window1(f, u, base + 0.12, dw, i === N - 1 ? dh + 0.35 : dh, { arched: i === N - 1, pediment: i === 1 ? (j % 2 ? 'seg' : 'tri') : 'hood', mood });
       }
       const noBalcony = i === 0 && F.terrace;
       if (!noBalcony) {
         const bw = w - 0.3, bd = 1.45;
         B.add('balconySoffit', boxF(f, uc, base - 0.1, bd / 2, bw, 0.2, bd));
         B.add('smooth', boxF(f, uc, base + 0.02, bd + 0.02, bw + 0.06, 0.08, 0.08));
-        for (const s of [-1, 1]) B.add('smooth', boxF(f, uc + s * (bw / 2 - 0.25), base - 0.4, 0.3, 0.22, 0.4, 0.6)); // corbels
+        B.add('smooth', boxF(f, uc, base - 0.22, bd + 0.03, bw + 0.1, 0.1, 0.12)); // drip moulding
+        for (const s of [-1, 1]) B.add('smooth', boxF(f, uc + s * (bw / 2 - 0.25), base - 0.45, 0.3, 0.22, 0.5, 0.6)); // corbels
         B.add('railing', planeF(f, uc, base + 0.53, bd - 0.04, bw - 0.1, 1.0, (bw - 0.1) / 1.2, 1));
-        B.add('dark', boxF(f, uc, base + 1.04, bd - 0.04, bw - 0.05, 0.05, 0.07));
+        B.add('bronze', boxF(f, uc, base + 1.04, bd - 0.04, bw - 0.05, 0.05, 0.07));
         for (const s of [-1, 1]) {
           const side = new THREE.PlaneGeometry(bd - 0.1, 1.0);
           const uv = side.getAttribute('uv'); for (let q = 0; q < uv.count; q++) uv.setX(q, uv.getX(q) * (bd / 1.2));
           side.rotateY(Math.PI / 2); side.translate(s * (bw / 2 - 0.06), 0, (bd - 0.1) / 2);
           B.add('railing', place(side, f, uc, base + 0.53, 0));
         }
-        if (rand() < 0.75) P.add('potShrub', mtx(f, uc - bw / 2 + 0.45, base, 0.45, rr(0.9, 1.2), rr(0.9, 1.3), rr(0.9, 1.2)));
-        if (rand() < 0.55) P.add('potShrub', mtx(f, uc + bw / 2 - 0.45, base, 0.45, rr(0.9, 1.2), rr(0.9, 1.3), rr(0.9, 1.2)));
+        // planters with greenery spilling over the railing, and soffit downlights
+        const nT = Math.max(1, Math.floor((bw - 0.6) / 2.2));
+        for (let q = 0; q < nT; q++) {
+          if (rand() < 0.22) continue;
+          const uu = uc - bw / 2 + 0.95 + (q * (bw - 1.9)) / Math.max(1, nT - 1);
+          P.add(rand() < 0.28 ? 'troughBloom' : 'trough', mtx(f, nT === 1 ? uc : uu, base, bd - 0.42));
+        }
+        if (rand() < 0.5) P.add('potShrub', mtx(f, uc + (rand() < 0.5 ? -1 : 1) * (bw / 2 - 0.4), base, 0.5, 1.1, 1.3, 1.1));
+        for (const s of [-1, 1]) glows.push([at(f, uc + s * bw / 4, base - 0.32, bd * 0.6), 0.55]);
       } else {
         // terrace homes at deck level: planters for privacy
-        B.add('planter', boxF(f, uc, Y0 + 0.35, 1.9, w - 0.6, 0.7, 0.8));
-        B.add('hedge', boxF(f, uc, Y0 + 0.95, 1.9, w - 0.8, 0.6, 0.6));
+        if (!F.colonnade) {
+          B.add('planter', boxF(f, uc, Y0 + 0.35, 1.9, w - 0.6, 0.7, 0.8));
+          B.add('hedge', boxF(f, uc, Y0 + 0.95, 1.9, w - 0.8, 0.6, 0.6));
+        }
       }
+    }
+  }
+
+  // One window: glass with a lit interior, bronze frame, stone architrave and head
+  function window1(f, u, sill, w, h, { arched = false, pediment = 'hood', mood = null } = {}) {
+    const [lit, warm, cur, br] = mood || [rand(), rand(), rand(), rand()];
+    const r = w / 2, spring = sill + h - r;
+    if (arched) {
+      B.add('glass', glassSeed(place(shapeGeo(archShape(w, h)), f, u, sill, 0.05), lit, warm, cur, br));
+      for (const s of [-1, 1]) B.add('bronze', boxF(f, u + s * (r - 0.04), (sill + spring) / 2, 0.08, 0.08, spring - sill, 0.08));
+      B.add('bronze', boxF(f, u, spring, 0.08, w, 0.07, 0.07));
+      B.add('bronze', boxF(f, u, (sill + spring) / 2, 0.08, 0.05, spring - sill, 0.07));
+      const R = r + 0.2;
+      const ring = new THREE.Shape();
+      ring.moveTo(R, 0); ring.absarc(0, 0, R, 0, Math.PI, false); ring.lineTo(-r, 0); ring.absarc(0, 0, r, Math.PI, 0, true); ring.lineTo(R, 0);
+      B.add('smooth', place(new THREE.ExtrudeGeometry(ring, { depth: 0.12, bevelEnabled: false, curveSegments: detail === 'high' ? 10 : 7 }), f, u, spring, 0));
+      B.add('smooth', boxF(f, u, spring + r + 0.1, 0.1, 0.3, 0.45, 0.2)); // keystone
+      for (const s of [-1, 1]) B.add('smooth', boxF(f, u + s * (r + 0.1), (sill + spring) / 2, 0.05, 0.2, spring - sill, 0.1));
+      B.add('smooth', boxF(f, u, sill - 0.06, 0.07, w + 0.45, 0.12, 0.16));
+      return;
+    }
+    B.add('glass', glassSeed(planeF(f, u, sill + h / 2, 0.05, w, h), lit, warm, cur, br));
+    for (const s of [-1, 1]) B.add('bronze', boxF(f, u + s * (w / 2), sill + h / 2, 0.08, 0.08, h, 0.08));
+    B.add('bronze', boxF(f, u, sill + h, 0.08, w + 0.08, 0.08, 0.08));
+    B.add('bronze', boxF(f, u, sill + h / 2, 0.08, 0.05, h, 0.07));
+    B.add('bronze', boxF(f, u, sill + h * 0.78, 0.08, w, 0.05, 0.07));
+    // architrave
+    for (const s of [-1, 1]) B.add('smooth', boxF(f, u + s * (w / 2 + 0.11), sill + h / 2, 0.04, 0.2, h + 0.12, 0.09));
+    B.add('smooth', boxF(f, u, sill + h + 0.12, 0.04, w + 0.42, 0.16, 0.09));
+    // head: flat hood on consoles, triangular or segmental pediment
+    const y = sill + h + 0.28;
+    B.add('smooth', boxF(f, u, y, 0.1, w + 0.7, 0.14, 0.24));
+    if (detail === 'high') for (const s of [-1, 1]) B.add('smooth', boxF(f, u + s * (w / 2 + 0.22), y - 0.2, 0.1, 0.14, 0.3, 0.2));
+    if (pediment === 'tri') {
+      const tri = new THREE.Shape();
+      tri.moveTo(-w / 2 - 0.35, 0); tri.lineTo(w / 2 + 0.35, 0); tri.lineTo(0, 0.42); tri.lineTo(-w / 2 - 0.35, 0);
+      B.add('cornice', place(new THREE.ExtrudeGeometry(tri, { depth: 0.2, bevelEnabled: false }), f, u, y + 0.07, 0.0));
+    } else if (pediment === 'seg') {
+      const half = w / 2 + 0.35, sag = 0.34, rad = (half * half + sag * sag) / (2 * sag);
+      const seg = new THREE.Shape();
+      seg.moveTo(-half, 0); seg.lineTo(half, 0);
+      seg.absarc(0, sag - rad, rad, Math.atan2(rad - sag, half), Math.PI - Math.atan2(rad - sag, half), false);
+      B.add('cornice', place(new THREE.ExtrudeGeometry(seg, { depth: 0.2, bevelEnabled: false, curveSegments: 8 }), f, u, y + 0.07, 0.0));
     }
   }
 
@@ -355,13 +397,13 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
     const gw = 5.2, gy0 = Y0 + 0.15, gh = 27.4;
     B.add('atrium', glassSeed(place(shapeGeo(archShape(gw, gh), 20), f, uc, gy0, pd + 0.03), 1, 0.7, 0, 1));
     const spring = gy0 + gh - gw / 2;
-    for (const du of [-gw / 4, 0, gw / 4]) B.add('dark', boxF(f, uc + du, (gy0 + spring) / 2, pd + 0.07, 0.09, spring - gy0, 0.1));
-    for (let y = gy0 + FH - 0.15; y < spring; y += FH) B.add('dark', boxF(f, uc, y, pd + 0.07, gw, 0.22, 0.12));
+    for (const du of [-gw / 4, 0, gw / 4]) B.add('bronze', boxF(f, uc + du, (gy0 + spring) / 2, pd + 0.07, 0.09, spring - gy0, 0.1));
+    for (let y = gy0 + FH - 0.15; y < spring; y += FH) B.add('bronze', boxF(f, uc, y, pd + 0.07, gw, 0.22, 0.12));
     for (const a of [0.35, 0.8, 1.25, 1.57, 1.89, 2.34, 2.79]) {
       const bar = new THREE.BoxGeometry(0.08, gw / 2, 0.1); bar.translate(0, gw / 4, 0); bar.rotateZ(a - Math.PI / 2);
-      B.add('dark', place(bar, f, uc, spring, pd + 0.07));
+      B.add('bronze', place(bar, f, uc, spring, pd + 0.07));
     }
-    B.add('dark', boxF(f, uc, spring, pd + 0.07, gw, 0.1, 0.1));
+    B.add('bronze', boxF(f, uc, spring, pd + 0.07, gw, 0.1, 0.1));
     // moulded surround
     const R = gw / 2 + 0.55, r = gw / 2;
     const ring = new THREE.Shape();
@@ -425,7 +467,7 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
   }
 
   // ---------------------------------------------------------------- balustrades
-  function balustrade(f, u0, u1, y, n, { piers = 5 } = {}) {
+  function balustrade(f, u0, u1, y, n, { piers = 5, urns = false } = {}) {
     const len = u1 - u0;
     B.add('smooth', boxF(f, (u0 + u1) / 2, y + 0.08, n, len, 0.16, 0.42));
     B.add('smooth', boxF(f, (u0 + u1) / 2, y + 1.02, n, len, 0.14, 0.38));
@@ -439,6 +481,7 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
     for (let i = 0; i < np; i++) {
       const u = u0 + (i * len) / (np - 1);
       B.add('smooth', boxF(f, u, y + 0.55, n, 0.46, 1.1, 0.46));
+      if (urns && i % 2 === 0) P.add('urn', mtx(f, u, y + 1.1, n, 1.1, 1.1, 1.1));
     }
   }
 
@@ -447,65 +490,177 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
   for (const f of [fWestP, fEastP]) balustrade(f, f === fWestP ? 68.3 : 0.8, f === fWestP ? 75.2 : 7.7, Y0, -0.3, { piers: 3 });
 
   // ---------------------------------------------------------------- courtyard landscape (Level 1)
-  // pergola + lounge between pool and atrium
+  const lightAt = (x, y, z, size = 1.4, decal = 0) => {
+    glows.push([new THREE.Vector3(x, y, z), size]);
+    if (decal) B.add('groundGlow', new THREE.PlaneGeometry(decal, decal).rotateX(-Math.PI / 2).translate(x, Y0 + 0.03, z));
+  };
+  const tree = (kind, x, z, sc = 1, y = Y0) => {
+    P.add('bigPlanter', mtxW(x, y, z, 0));
+    P.add(kind, mtxW(x, y + 0.95, z, rand() * 6, sc * rr(0.92, 1.08)));
+    glows.push([new THREE.Vector3(x, y + 1.15, z), 0.9]); // uplight in the planter
+  };
+  const lounge = (x, z, ry, y = Y0) => {
+    P.add('loungeSet', mtxW(x, y, z, ry));
+    P.add('lantern', mtxW(x + Math.sin(ry) * 1.2 + Math.cos(ry) * 0.25, y + 0.36, z + Math.cos(ry) * 1.2 - Math.sin(ry) * 0.25, 0, 0.55));
+    glows.push([new THREE.Vector3(x + Math.sin(ry) * 1.2 + Math.cos(ry) * 0.25, y + 0.6, z + Math.cos(ry) * 1.2 - Math.sin(ry) * 0.25), 0.7]);
+  };
+
+  // central pergola lounge between the pool and the atrium doors
   pergola(-7, Y0, -11.5, 7, Y0, -5.5, 3.2);
-  P.add('sofaSet', mtxW(0, Y0, -8.4, 0));
-  for (const x of [-6.2, -2, 2, 6.2]) P.add('bloomTall', mtxW(x, Y0 + 3.0, rr(-11, -6), rand() * 6, 0.7, 0.45, 0.7));
-  // loungers
+  lounge(-3.4, -9.6, 0); lounge(3.4, -9.6, 0);
+  for (const x of [-6.2, -2, 2, 6.2]) P.add('bloomTall', mtxW(x, Y0 + 3.05, rr(-11, -6), rand() * 6, 0.75, 0.42, 0.75));
+  for (const x of [-4.5, 0, 4.5]) { P.add('hangLantern', mtxW(x, Y0 + 3.2, -8.5)); lightAt(x, Y0 + 2.6, -8.5, 1.3, 5); }
+
+  // pool terrace: teak loungers with umbrellas on three sides
   for (const s of [-1, 1]) {
     for (let i = 0; i < 5; i++) P.add('lounger', mtxW(s * (4.2 + i * 1.9), Y0, PZ0 - 2.6, 0));
     for (let i = 0; i < 6; i++) P.add('lounger', mtxW(s * (PX + 2.4), Y0, PZ0 + 0.4 + i * 1.95, s > 0 ? -Math.PI / 2 : Math.PI / 2));
-    for (const z of [PZ0 + 1.4, PZ0 + 5.3, PZ0 + 9.2]) P.add('umbrella', mtxW(s * (PX + 4.4), Y0, z, 0));
-    P.add('cabana', mtxW(s * 20.5, Y0, -6, s > 0 ? -Math.PI / 2 : Math.PI / 2));
-    P.add('cabana', mtxW(s * 20.5, Y0, 13, s > 0 ? -Math.PI / 2 : Math.PI / 2));
+    for (const z of [PZ0 + 1.4, PZ0 + 5.3, PZ0 + 9.2]) P.add('umbrella', mtxW(s * (PX + 4.2), Y0, z, 0));
     P.add('umbrella', mtxW(s * 9, Y0, PZ0 - 4.2, 0));
-    // dining terrace toward the boulevard
-    for (const x of [8.5, 13.5, 18.5]) for (const z of [17, 21.5]) P.add('tableSet', mtxW(s * x, Y0, z, rand()));
-    for (const x of [11, 18.5]) P.add('umbrella', mtxW(s * x, Y0, 19.2, 0));
-    // olive trees in stone planters
-    for (const [x, z] of [[6, 14], [20, 26], [21.5, 2.5], [11, -14.5], [22, -17]]) {
-      P.add('treePlanter', mtxW(s * x, Y0, z, 0));
-      P.add('olive', mtxW(s * x, Y0 + 0.65, z, rand() * 6, rr(0.95, 1.25)));
+    for (const x of [6, 12]) P.add('lantern', mtxW(s * x, Y0, PZ0 - 1.0, 0, 0.8));
+    for (const x of [6, 12]) lightAt(s * x, Y0 + 0.45, PZ0 - 1.0, 0.9, 3.5);
+  }
+
+  // ---- colonnade walks along both wings: stone columns, walnut beams, climbing
+  //      bougainvillea, hanging lanterns, marble inlay floor and lounge niches
+  const CW0 = -20, CW1 = 24, CI = 19.6, CO = 24.2, CH = 3.0;
+  const nCol = 11, step = (CW1 - CW0) / (nCol - 1);
+  for (const s of [-1, 1]) {
+    const xi = s * CI, xo = s * CO, xm = s * (CI + CO) / 2;
+    for (let i = 0; i < nCol; i++) {
+      const z = CW0 + i * step;
+      P.add('colCol', mtxW(xi, Y0, z)); P.add('colCol', mtxW(xo, Y0, z));
     }
-    // cypress pairs on the central axis
-    for (const z of [13.5, 27]) P.add('cypress', mtxW(s * 2.6, Y0, z, rand() * 6, 0.9, rr(0.85, 1.0), 0.9));
-    // privacy hedges along the wing facades
-    B.add('planter', boxW(s > 0 ? CX - 3.4 : -CX + 0.2, Y0, -22, s > 0 ? CX - 0.2 : -CX + 3.4, Y0 + 0.5, -19));
+    // beams along each row and rafters across
+    for (const x of [xi, xo]) B.add('walnut', boxW(x - 0.16, Y0 + CH, CW0 - 0.4, x + 0.16, Y0 + CH + 0.32, CW1 + 0.4));
+    for (let z = CW0 - 0.2; z <= CW1 + 0.2; z += 0.62) B.add('walnut', boxW(Math.min(xi, xo) - 0.5, Y0 + CH + 0.32, z - 0.05, Math.max(xi, xo) + 0.5, Y0 + CH + 0.5, z + 0.05));
+    // floor: marble inlay runner with travertine borders
+    B.add('inlay', boxW(Math.min(xi, xo) - 0.3, Y0, CW0 - 0.6, Math.max(xi, xo) + 0.3, Y0 + 0.02, CW1 + 0.6));
+    for (const x of [xi - s * 0.45, xo + s * 0.45]) B.add('smooth', boxW(x - 0.12, Y0, CW0 - 0.6, x + 0.12, Y0 + 0.03, CW1 + 0.6));
+    for (let i = 0; i < nCol - 1; i++) {
+      const z = CW0 + (i + 0.5) * step;
+      // lounge niches facing the pool, alternating with canopy daybeds
+      if (i % 3 === 1) P.add('daybed', mtxW(s * (CO - 1.35), Y0, z, s > 0 ? -Math.PI / 2 : Math.PI / 2));
+      else lounge(s * (CO - 1.0), z, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+      P.add('hangLantern', mtxW(xm, Y0 + CH, z));
+      lightAt(xm, Y0 + CH - 0.6, z, 1.2, 4.5);
+      if (rand() < 0.6) P.add('bloomTall', mtxW(xm + rr(-1, 1), Y0 + CH + 0.4, z + rr(-1, 1), rand() * 6, 0.85, 0.35, 0.9));
+    }
+    // bougainvillea climbing the outer columns
+    for (let i = 0; i < nCol; i += 2) P.add('bloomTall', mtxW(xo, Y0 + 1.2, CW0 + i * step, rand() * 6, 0.35, 1.1, 0.35));
+    // tree row between the colonnade and the pool terrace
+    for (const [z, kind] of [[-17.5, 'stonePine'], [-11.2, 'olive'], [-5.2, 'olive'], [13.2, 'olive'], [19.2, 'stonePine']]) tree(kind, s * 17.6, z, kind === 'stonePine' ? 0.82 : 1.25);
+    for (const z of [-3.0, 11.0]) { P.add('cypress', mtxW(s * 17.6, Y0, z, rand() * 6, 0.85, 0.95, 0.85)); }
+  }
+
+  // ---- rear terrace before the atrium: trees, lounges, topiaries
+  for (const s of [-1, 1]) {
+    tree('olive', s * 10.5, -19.2, 1.3);
+    tree('stonePine', s * 15.2, -21.0, 0.78);
+    lounge(s * 12.8, -16.2, 0);
+    P.add('topiary', mtxW(s * 7.9, Y0, -21.0, 0, 1.1));
+    lightAt(s * 7.9, Y0 + 0.4, -20.2, 0.8, 4);
+  }
+
+  // ---- front garden: tiered fountain on the axis, dining under olive trees, lounges by the balustrade
+  fountain(0, 20.2);
+  for (const s of [-1, 1]) {
+    for (const x of [8.5, 13.5]) for (const z of [17, 21.5]) { P.add('tableSet', mtxW(s * x, Y0, z, rand())); glows.push([new THREE.Vector3(s * x, Y0 + 0.85, z), 0.45]); }
+    P.add('umbrella', mtxW(s * 11, Y0, 19.2, 0));
+    tree('olive', s * 6.2, 13.6, 1.25);
+    tree('olive', s * 17.4, 25.6, 1.3);
+    tree('stonePine', s * 11.2, 27.6, 0.85);
+    P.add('cypress', mtxW(s * 2.9, Y0, 13.5, rand() * 6, 0.9, rr(0.9, 1.0), 0.9));
+    P.add('topiary', mtxW(s * 3.2, Y0, 27.2, 0, 1.0));
+    lounge(s * 6.6, 29.4, Math.PI);
+    lounge(s * 18.2, 30.0, Math.PI);
+    for (const x of [4.4, 9.4, 14.4, 22.4]) { P.add('lantern', mtxW(s * x, Y0, 24.2, 0, 0.8)); lightAt(s * x, Y0 + 0.45, 24.2, 0.9, 3.5); }
   }
   // planting bed behind the front balustrade
   for (const s of [-1, 1]) {
     B.add('planter', boxW(s > 0 ? 4 : -CX, Y0, ZF - 3.6, s > 0 ? CX : -4, Y0 + 0.55, ZF - 1.4));
     B.add('hedge', boxW(s > 0 ? 4.2 : -CX + 0.2, Y0 + 0.55, ZF - 3.4, s > 0 ? CX - 0.2 : -4.2, Y0 + 1.25, ZF - 1.6));
-    for (let x = 6; x < CX; x += 4.2) P.add('bloom', mtxW(s * x, Y0 + 0.9, ZF - 2.5, rand() * 6, 0.8, 0.7, 0.8));
+    for (let x = 6; x < CX; x += 3.4) P.add('bloom', mtxW(s * x, Y0 + 0.9, ZF - 2.5, rand() * 6, 0.85, 0.75, 0.85));
     // terrace in front of the wings
     for (const x of [30, 36, 42]) { P.add('tableSet', mtxW(s * x, Y0, ZW + 3.2, rand())); P.add('potShrub', mtxW(s * (x + 3), Y0, ZW + 1.2, 0, 1.6, 1.8, 1.6)); }
     P.add('umbrella', mtxW(s * 33, Y0, ZW + 3.4, 0)); P.add('umbrella', mtxW(s * 39, Y0, ZW + 3.4, 0));
+    tree('olive', s * 45.2, ZW + 3.6, 1.1);
+  }
+
+  function fountain(x, z) {
+    const y = Y0;
+    const basin = new THREE.LatheGeometry([[0, 0], [3.3, 0], [3.3, 0.5], [3.45, 0.55], [3.45, 0.68], [3.0, 0.68], [3.0, 0.2], [0, 0.2]].map(([a, b]) => new THREE.Vector2(a, b)), 40);
+    B.add('smooth', basin.translate(x, y, z));
+    const water = new THREE.CircleGeometry(3.0, 40).rotateX(-Math.PI / 2).translate(x, y + 0.5, z);
+    B.add('water', water);
+    const tier = new THREE.LatheGeometry([[0, 0], [0.42, 0], [0.32, 0.3], [0.28, 1.2], [0.4, 1.35], [1.35, 1.45], [1.45, 1.62], [1.25, 1.62], [0.3, 1.55], [0.22, 2.1], [0.32, 2.25], [0.75, 2.32], [0.8, 2.44], [0.6, 2.44], [0.16, 2.4], [0.1, 2.9], [0.2, 3.0], [0.0, 3.2]].map(([a, b]) => new THREE.Vector2(a, b)), 28);
+    B.add('smooth', tier.translate(x, y + 0.2, z));
+    B.add('water', new THREE.CircleGeometry(1.27, 28).rotateX(-Math.PI / 2).translate(x, y + 1.78, z));
+    B.add('water', new THREE.CircleGeometry(0.62, 20).rotateX(-Math.PI / 2).translate(x, y + 2.6, z));
+    for (let a = 0; a < 6; a++) glows.push([new THREE.Vector3(x + Math.cos(a) * 2.4, y + 0.35, z + Math.sin(a) * 2.4), 1.4, 'pool']);
+    glows.push([new THREE.Vector3(x, y + 1.9, z), 1.6]);
   }
 
   // ---------------------------------------------------------------- roof: sky club
   const R = ROOF;
+  const roofLight = (x, z, size = 1.0) => {
+    glows.push([new THREE.Vector3(x, R + 0.45, z), size]);
+    B.add('groundGlow', new THREE.PlaneGeometry(3.2, 3.2).rotateX(-Math.PI / 2).translate(x, R + 0.03, z));
+  };
+  const edgePlanter = (x0, z0, x1, z1) => {
+    B.add('planter', boxW(x0, R, z0, x1, R + 0.62, z1));
+    B.add('hedge', boxW(x0 + 0.12, R + 0.62, z0 + 0.12, x1 - 0.12, R + 1.1, z1 - 0.12));
+    const along = x1 - x0 > z1 - z0;
+    const len = along ? x1 - x0 : z1 - z0;
+    for (let t = 1.2; t < len - 0.8; t += 2.6) {
+      const x = along ? x0 + t : (x0 + x1) / 2, z = along ? (z0 + z1) / 2 : z0 + t;
+      P.add(rand() < 0.55 ? 'bloom' : 'potShrub', rand() < 0.55 ? mtxW(x, R + 0.9, z, rand() * 6, 0.7, 0.6, 0.7) : mtxW(x, R + 0.6, z, 0, 1.3, 1.2, 1.3));
+    }
+  };
   for (const s of [-1, 1]) {
     // glass pavilion at the front of each wing (restaurant west, gym east)
     const x0 = s < 0 ? -46.5 : 27.5, x1 = s < 0 ? -27.5 : 46.5, z0 = 11, z1 = 26.5;
     pavilion(x0, z0, x1, z1, 4.0);
     if (s < 0) { for (let x = x0 + 2; x < x1 - 1; x += 3) for (let z = z0 + 2.5; z < z1 - 1; z += 3.5) P.add('tableSet', mtxW(x, R, z, rand())); }
     else { for (let x = x0 + 2; x < x1 - 1; x += 2.2) P.add('fitness', mtxW(x, R, z1 - 3, 0)); for (let x = x0 + 2.5; x < x1 - 1; x += 3) P.add('fitness', mtxW(x, R, z0 + 4, Math.PI)); }
-    // lounge terraces along the wing
-    const cx = s * (X + CX) / 2;
-    pergola(cx - 6.5, R, -19, cx + 6.5, R, -11, 3.0);
-    P.add('sofaSet', mtxW(cx - 3, R, -15, 0)); P.add('sofaSet', mtxW(cx + 3.4, R, -15, 0));
-    for (const z of [-4, 3]) { P.add('sofaSet', mtxW(cx, R, z, s > 0 ? -Math.PI / 2 : Math.PI / 2)); }
-    for (const z of [-6, 0, 6]) { P.add('umbrella', mtxW(cx + s * 4.5, R, z, 0)); P.add('tableSet', mtxW(cx + s * 4.5, R, z, rand())); }
-    for (const z of [-8.5, 8.5, -22]) { P.add('treePlanter', mtxW(cx - s * 6.5, R, z, 0)); P.add('olive', mtxW(cx - s * 6.5, R + 0.65, z, rand() * 6, 1.1)); }
-    // service corner: AC condensers and bougainvillea
+    const cx = s * (X + CX) / 2; // 37
+    const xin = s * (CX + 0.6), xout = s * (X - 0.6);
+    // teak deck over the lounge zone, travertine walk around it
+    B.add('deck', boxW(cx - 8.2, R, -25, cx + 8.2, R + 0.05, 8.5));
+    // planted edges along the courtyard side and the outer side
+    edgePlanter(Math.min(xin, xin + s * 0.9), -36, Math.max(xin, xin + s * 0.9), 9.5);
+    edgePlanter(Math.min(xout, xout - s * 0.9), -33, Math.max(xout, xout - s * 0.9), 9.5);
+    edgePlanter(cx - 9, 9.6, cx - 3.5, 10.4); edgePlanter(cx + 3.5, 9.6, cx + 9, 10.4);
+    // pergola lounge with string lights
+    pergola(cx - 6.5, R, -21, cx + 6.5, R, -12, 3.1);
+    lounge(cx - 3.3, -17.6, 0, R); lounge(cx + 3.3, -17.6, 0, R);
+    for (let k = 0; k < 4; k++) {
+      const z = -20.4 + k * 2.75;
+      for (let t = 0; t <= 12; t++) {
+        const x = cx - 6.3 + (12.6 * t) / 12;
+        glows.push([new THREE.Vector3(x, R + 2.95 - 0.45 * Math.sin((Math.PI * t) / 12), z), 0.55]);
+      }
+    }
+    B.add('groundGlow', new THREE.PlaneGeometry(13, 9).rotateX(-Math.PI / 2).translate(cx, R + 0.07, -16.5));
+    for (const dx of [-3.3, 3.3]) glows.push([new THREE.Vector3(cx + dx, R + 2.2, -16.5), 2.2]);
+    // daybeds and loungers facing the view
+    for (const z of [-7.5, -3.3, 0.9]) P.add('daybed', mtxW(cx + s * 5.4, R, z, s > 0 ? -Math.PI / 2 : Math.PI / 2));
+    for (let i = 0; i < 6; i++) P.add('lounger', mtxW(cx - s * 2.0 + (i % 2) * 0.0, R, -8.4 + i * 2.1, s > 0 ? Math.PI / 2 : -Math.PI / 2));
+    for (const z of [-6.3, -0.0, 6.3]) P.add('umbrella', mtxW(cx - s * 4.2, R, z, 0));
+    lounge(cx, 5.6, Math.PI, R);
+    // date palms and olives in big planters
+    for (const [dx, z] of [[-7.2, -24], [7.2, -24], [-7.2, 7.6], [7.2, 7.6]]) tree('datePalm', cx + dx, z, 0.85, R);
+    for (const z of [-30, -9.5]) tree('olive', cx - s * 6.8, z, 1.15, R);
+    // walkway lights
+    for (let z = -34; z <= 6; z += 6) { roofLight(cx + s * 7.9, z, 0.8); }
+    // service corner: AC condensers screened by hedges
     for (let i = 0; i < 4; i++) P.add('ac', mtxW(s * (44.5 - (i % 2) * 1.6), R, -37.5 + Math.floor(i / 2) * 1.6, 0));
+    B.add('hedge', boxW(Math.min(s * 41.8, s * 46.8), R, -35.4, Math.max(s * 41.8, s * 46.8), R + 1.4, -34.6));
     P.add('bloomTall', mtxW(s * 38.5, R, -36.5, rand() * 6, 1.1));
-    P.add('bloomTall', mtxW(s * 46, R, 8.5, rand() * 6, 0.9));
-    P.add('bloomTall', mtxW(s * 28, R, 8.5, rand() * 6, 0.9));
   }
   // rear block: hip-roofed sky lounge over the portico, flanking lounges
   B.add('smooth', boxW(-8.5, R, -39, 8.5, R + 4.6, -27.5));
-  B.add('atrium', glassSeed(planeF(face([-CX, -27.5], [0, 0, 1], 2 * CX), CX, R + 2.2, 0.02, 13, 3.6), 1, 0.6, 0, 0.9));
+  B.add('pavGlass', glassSeed(planeF(face([-CX, -27.5], [0, 0, 1], 2 * CX), CX, R + 2.2, 0.02, 13, 3.6), 1, 0.6, 0, 0.9));
   const hip = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1); hip.rotateY(Math.PI / 4); hip.scale(18.4, 3.4, 13.0); hip.translate(0, R + 4.6 + 1.7, -33.25);
   B.add('zinc', hip);
   B.add('cornice', boxW(-9.2, R + 4.5, -39.6, 9.2, R + 4.75, -26.9));
@@ -513,35 +668,38 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
     const x0 = s < 0 ? -23.5 : 9.8, x1 = s < 0 ? -9.8 : 23.5;
     B.add('smooth', boxW(x0, R, -39, x1, R + 3.6, -31));
     B.add('zinc', boxW(x0 - 0.4, R + 3.6, -39.4, x1 + 0.4, R + 3.9, -30.4));
-    B.add('shopGlass', glassSeed(planeF(face([-CX, -31], [0, 0, 1], 2 * CX), (x0 + x1) / 2 + CX, R + 1.7, 0.02, x1 - x0 - 1, 3.0), 1, 0.4, 0, 0.8));
-    for (const x of [s * 12.5, s * 17, s * 21.5]) { P.add('umbrella', mtxW(x, R, -28, 0)); P.add('tableSet', mtxW(x, R, -28, rand())); }
-    P.add('bloomTall', mtxW(s * 24.5, R, -26.5, rand() * 6, 0.9));
+    B.add('pavGlass', glassSeed(planeF(face([-CX, -31], [0, 0, 1], 2 * CX), (x0 + x1) / 2 + CX, R + 1.7, 0.02, x1 - x0 - 1, 3.0), 1, 0.4, 0, 0.8));
+    B.add('deck', boxW(Math.min(s * 9.8, s * 23.5), R, -31, Math.max(s * 9.8, s * 23.5), R + 0.05, -25.2));
+    for (const x of [s * 12.5, s * 17, s * 21.5]) { P.add('umbrella', mtxW(x, R, -28, 0)); P.add('tableSet', mtxW(x, R, -28, rand())); glows.push([new THREE.Vector3(x, R + 0.85, -28), 0.45]); }
+    edgePlanter(Math.min(s * 9.6, s * 25.4), -25.2, Math.max(s * 9.6, s * 25.4), -24.4);
+    tree('datePalm', s * 24.2, -27.8, 0.75, R);
   }
 
   function pergola(x0, y, z0, x1, _y, z1, h) {
     for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1], [(x0 + x1) / 2, z0], [(x0 + x1) / 2, z1]]) {
-      B.add('white', boxW(x - 0.14, y, z - 0.14, x + 0.14, y + h, z + 0.14));
+      B.add('smooth', boxW(x - 0.2, y, z - 0.2, x + 0.2, y + 0.3, z + 0.2));
+      B.add('smooth', boxW(x - 0.15, y, z - 0.15, x + 0.15, y + h, z + 0.15));
     }
-    B.add('white', boxW(x0 - 0.3, y + h, z0 - 0.15, x1 + 0.3, y + h + 0.3, z0 + 0.15));
-    B.add('white', boxW(x0 - 0.3, y + h, z1 - 0.15, x1 + 0.3, y + h + 0.3, z1 + 0.15));
-    for (let x = x0; x <= x1 + 0.01; x += 0.6) B.add('white', boxW(x - 0.05, y + h + 0.3, z0 - 0.6, x + 0.05, y + h + 0.5, z1 + 0.6));
+    B.add('walnut', boxW(x0 - 0.3, y + h, z0 - 0.15, x1 + 0.3, y + h + 0.3, z0 + 0.15));
+    B.add('walnut', boxW(x0 - 0.3, y + h, z1 - 0.15, x1 + 0.3, y + h + 0.3, z1 + 0.15));
+    for (let x = x0; x <= x1 + 0.01; x += 0.6) B.add('walnut', boxW(x - 0.05, y + h + 0.3, z0 - 0.6, x + 0.05, y + h + 0.48, z1 + 0.6));
   }
   function pavilion(x0, z0, x1, z1, h) {
     const y = R;
     const fs = [face([x0, z1], [0, 0, 1], x1 - x0), face([x1, z0], [0, 0, -1], x1 - x0), face([x0, z0], [-1, 0, 0], z1 - z0), face([x1, z1], [1, 0, 0], z1 - z0)];
     for (const f of fs) {
-      B.add('shopGlass', glassSeed(planeF(f, f.L / 2, y + h / 2, 0, f.L, h), 1, 0.5, 0, 0.75));
+      B.add('pavGlass', glassSeed(planeF(f, f.L / 2, y + h / 2, 0, f.L, h), 1, 0.5, 0, 0.75));
       const nPost = Math.round(f.L / 3);
-      for (let i = 0; i <= nPost; i++) B.add('dark', boxF(f, (i * f.L) / nPost, y + h / 2, 0.02, 0.14, h, 0.14));
-      B.add('dark', boxF(f, f.L / 2, y + 0.06, 0.02, f.L, 0.12, 0.16));
+      for (let i = 0; i <= nPost; i++) B.add('bronze', boxF(f, (i * f.L) / nPost, y + h / 2, 0.02, 0.14, h, 0.14));
+      B.add('bronze', boxF(f, f.L / 2, y + 0.06, 0.02, f.L, 0.12, 0.16));
     }
     // roof frame with louvres (pergola style)
-    B.add('dark', boxW(x0 - 0.6, y + h, z0 - 0.6, x1 + 0.6, y + h + 0.45, z0 - 0.2));
-    B.add('dark', boxW(x0 - 0.6, y + h, z1 + 0.2, x1 + 0.6, y + h + 0.45, z1 + 0.6));
-    B.add('dark', boxW(x0 - 0.6, y + h, z0 - 0.6, x0 - 0.2, y + h + 0.45, z1 + 0.6));
-    B.add('dark', boxW(x1 + 0.2, y + h, z0 - 0.6, x1 + 0.6, y + h + 0.45, z1 + 0.6));
-    for (let x = x0; x <= x1; x += 0.55) B.add('white', boxW(x - 0.06, y + h + 0.05, z0 - 0.2, x + 0.06, y + h + 0.4, z1 + 0.2));
-    B.add('roofDeck', boxW(x0, y, z0, x1, y + 0.04, z1));
+    B.add('bronze', boxW(x0 - 0.6, y + h, z0 - 0.6, x1 + 0.6, y + h + 0.45, z0 - 0.2));
+    B.add('bronze', boxW(x0 - 0.6, y + h, z1 + 0.2, x1 + 0.6, y + h + 0.45, z1 + 0.6));
+    B.add('bronze', boxW(x0 - 0.6, y + h, z0 - 0.6, x0 - 0.2, y + h + 0.45, z1 + 0.6));
+    B.add('bronze', boxW(x1 + 0.2, y + h, z0 - 0.6, x1 + 0.6, y + h + 0.45, z1 + 0.6));
+    for (let x = x0; x <= x1; x += 0.55) B.add('walnut', boxW(x - 0.06, y + h + 0.05, z0 - 0.2, x + 0.06, y + h + 0.4, z1 + 0.2));
+    B.add('deck', boxW(x0, y, z0, x1, y + 0.04, z1));
     for (let x = x0 + 3; x < x1; x += 5) glows.push([new THREE.Vector3(x, y + h - 0.3, (z0 + z1) / 2), 2.5]);
   }
 }

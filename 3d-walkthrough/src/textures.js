@@ -51,9 +51,18 @@ function noise(ctx, w, h, { base, dots = 9000, dotAlpha = 0.05, blotches = 40, b
 export function stoneTexture(joints = true, rustic = false) {
   const S = 512;
   const [c, x] = canvas(S);
-  noise(x, S, S, { base: '#e9dfcb', dots: 14000, dotAlpha: 0.07, blotches: 60, blotchAlpha: 0.05, light: 255, dark: 120 });
+  noise(x, S, S, { base: '#e8d9bd', dots: 16000, dotAlpha: 0.08, blotches: 70, blotchAlpha: 0.07, light: 255, dark: 120 });
+  // per-block tone shifts so ashlar reads as individual stones
+  if (joints) {
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 2; k++) {
+      const off = r % 2 ? S / 4 : 0, v = rr(-12, 12);
+      x.fillStyle = v > 0 ? `rgba(255,248,232,${v / 150})` : `rgba(120,96,64,${-v / 150})`;
+      x.fillRect((off + (k * S) / 2) % S, (r * S) / 4, S / 2, S / 4);
+      if (off) x.fillRect(off + (k * S) / 2 - S, (r * S) / 4, S / 2, S / 4);
+    }
+  }
   // travertine veins: thin horizontal streaks
-  for (let i = 0; i < 140; i++) {
+  for (let i = 0; i < 180; i++) {
     const y = rand() * S, x0 = rand() * S, len = rr(20, 140);
     x.strokeStyle = `rgba(150,128,96,${rr(0.04, 0.12)})`;
     x.lineWidth = rr(0.5, 1.6);
@@ -180,6 +189,7 @@ export function foliageTexture(kind = 'broad') {
     broad: [[52, 78, 34], [70, 98, 42], [88, 118, 52], [40, 62, 30]],
     olive: [[96, 112, 78], [120, 134, 96], [78, 94, 64], [138, 148, 112]],
     cypress: [[34, 56, 32], [44, 70, 38], [28, 46, 28], [56, 82, 44]],
+    pine: [[46, 70, 36], [60, 88, 44], [36, 56, 30], [74, 100, 52]],
     bloom: [[196, 52, 120], [222, 84, 150], [168, 40, 98], [60, 92, 44], [238, 120, 170]],
     hedge: [[48, 80, 36], [66, 100, 44], [36, 64, 30], [84, 118, 54]],
   };
@@ -190,11 +200,11 @@ export function foliageTexture(kind = 'broad') {
     const a = rand() * Math.PI * 2, r = Math.pow(rand(), 0.6) * S * 0.46;
     const px = S / 2 + Math.cos(a) * r, py = S / 2 + Math.sin(a) * r;
     const col = pal[(rand() * pal.length) | 0];
-    const sh = rr(0.75, 1.15);
+    const sh = rr(0.75, 1.15) * (1.08 - 0.3 * (py / S));
     x.fillStyle = `rgb(${col[0] * sh | 0},${col[1] * sh | 0},${col[2] * sh | 0})`;
     x.save(); x.translate(px, py); x.rotate(rand() * Math.PI);
-    const L = kind === 'olive' ? rr(7, 12) : kind === 'cypress' ? rr(4, 7) : rr(6, 11);
-    const Wd = kind === 'olive' ? L * 0.28 : L * 0.55;
+    const L = kind === 'olive' ? rr(7, 12) : kind === 'cypress' ? rr(4, 7) : kind === 'pine' ? rr(8, 14) : rr(6, 11);
+    const Wd = kind === 'olive' ? L * 0.28 : kind === 'pine' ? L * 0.14 : L * 0.55;
     x.beginPath(); x.ellipse(0, 0, L, Wd, 0, 0, Math.PI * 2); x.fill();
     x.restore();
   }
@@ -306,4 +316,53 @@ export function houseTextures() {
     if (rand() < 0.45) { xe.fillStyle = `rgb(255,${190 + rand() * 30 | 0},${120 + rand() * 40 | 0})`; xe.fillRect(wx + 2, wy + 2, 24, 48); }
   }
   return [tex(c), tex(ce)];
+}
+
+// Marble inlay for the colonnade walk: travertine field with a darker diamond pattern and border
+export function inlayTexture() {
+  const S = 512;
+  const [c, x] = canvas(S);
+  noise(x, S, S, { base: '#e7dac2', dots: 9000, dotAlpha: 0.06, blotches: 30, blotchAlpha: 0.05, dark: 110 });
+  x.fillStyle = 'rgba(150,118,84,0.55)';
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    const cx = (i + 0.5) * S / 2, cy = (j + 0.5) * S / 2, r = S / 4 - 18;
+    x.beginPath(); x.moveTo(cx, cy - r); x.lineTo(cx + r, cy); x.lineTo(cx, cy + r); x.lineTo(cx - r, cy); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(238,228,206,0.9)';
+    x.beginPath(); x.arc(cx, cy, r * 0.28, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(150,118,84,0.55)';
+  }
+  x.strokeStyle = 'rgba(120,96,70,0.5)'; x.lineWidth = 3;
+  for (let i = 0; i <= 2; i++) { x.beginPath(); x.moveTo(i * S / 2, 0); x.lineTo(i * S / 2, S); x.stroke(); x.beginPath(); x.moveTo(0, i * S / 2); x.lineTo(S, i * S / 2); x.stroke(); }
+  return tex(c);
+}
+
+// Teak decking planks (u across planks)
+export function deckTexture() {
+  const S = 512;
+  const [c, x] = canvas(S);
+  x.fillStyle = '#8a6646'; x.fillRect(0, 0, S, S);
+  const n = 8, w = S / n;
+  for (let i = 0; i < n; i++) {
+    const v = rr(-18, 18);
+    x.fillStyle = `rgb(${138 + v},${102 + v * 0.8},${70 + v * 0.6})`;
+    x.fillRect(i * w + 2, 0, w - 4, S);
+    for (let k = 0; k < 40; k++) {
+      x.strokeStyle = `rgba(70,46,28,${rr(0.05, 0.16)})`; x.lineWidth = rr(0.5, 1.5);
+      const px = i * w + rr(4, w - 4);
+      x.beginPath(); x.moveTo(px, 0); x.bezierCurveTo(px + rr(-3, 3), S / 3, px + rr(-3, 3), S * 2 / 3, px + rr(-2, 2), S); x.stroke();
+    }
+    x.fillStyle = 'rgba(40,28,18,0.6)'; x.fillRect(i * w + 2, rr(0, S), w - 4, 2);
+  }
+  return tex(c);
+}
+
+// Outdoor rug: woven border pattern
+export function rugTexture() {
+  const S = 256;
+  const [c, x] = canvas(S);
+  x.fillStyle = '#d8cbb3'; x.fillRect(0, 0, S, S);
+  x.strokeStyle = '#8c7556'; x.lineWidth = 10; x.strokeRect(16, 16, S - 32, S - 32);
+  x.strokeStyle = '#b9a383'; x.lineWidth = 3; x.strokeRect(34, 34, S - 68, S - 68);
+  for (let i = 0; i < 5000; i++) { x.fillStyle = `rgba(90,70,50,${rand() * 0.08})`; x.fillRect(rand() * S, rand() * S, 1, 1); }
+  return tex(c, { repeat: false });
 }

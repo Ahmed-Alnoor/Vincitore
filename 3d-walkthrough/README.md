@@ -4,19 +4,20 @@ An interactive 3D model of the AURORA residences (U-shaped G+9 Italian palazzo, 
 
 **`index.html` is the whole thing.** It is one self-contained file of about 650 KB: three.js, every texture and the UI are inside it, with no images or scripts to load. The only external request is the Montserrat font from Google Fonts. If that is blocked, the page falls back to a system font and still works.
 
-![Aerial, golden hour](previews/01-aerial-golden-hour.jpg)
+![Aerial at night](previews/02-aerial-night.jpg)
 
 | | |
 |---|---|
-| ![Boulevard at dusk](previews/02-boulevard-dusk.jpg) | ![Pool courtyard, blue hour](previews/03-pool-courtyard-blue-hour.jpg) |
-| ![Aerial at night](previews/04-aerial-night.jpg) | ![Sky club](previews/05-sky-club.jpg) |
+| ![Aerial, golden hour](previews/01-aerial-golden-hour.jpg) | ![Pool courtyard](previews/03-pool-courtyard.jpg) |
+| ![Colonnade walk at night](previews/04-colonnade-walk-night.jpg) | ![Sky club at night](previews/05-sky-club-night.jpg) |
+| ![Boulevard, golden hour](previews/06-boulevard-golden-hour.jpg) | ![Arrival at night](previews/07-arrival-night.jpg) |
 
 ## Controls
 
 - **Drag** with one finger or the mouse to orbit. **Pinch** or scroll to zoom. **Two fingers** or right-drag to pan.
 - **Time slider** (bottom right): drag from night (left) to midday (right). The sun position, sky, shadows, window lights, street lamps and facade lighting all follow it.
 - **View chips**: Tour (an automatic flight that any touch stops), Aerial, Boulevard, Pool Courtyard, Sky Club, Arrival (rear entrance and parking ramps) and Site Plan.
-- **People & cars** button (top right): turns on animated traffic and pedestrians. It is **off by default**.
+- **Traffic** button (top right, car icon): turns on moving cars on the surrounding roads. It is **off by default**. There are no people in the scene.
 - **Fullscreen** button: shown only where the browser allows fullscreen.
 
 ## Putting it on the website
@@ -40,7 +41,7 @@ On phones a taller box works better, for example `aspect-ratio: 4/5`. The scene 
 |---|---|---|
 | `time` | `0` (night) to `1` (midday) | `0.42` (golden hour) |
 | `view` | `aerial`, `boulevard`, `courtyard`, `rooftop`, `arrival`, `plan` | `aerial` |
-| `life` | `1` turns people & cars on | off |
+| `life` | `1` turns traffic on | off |
 | `tour` | `1` starts the automatic tour after loading | off |
 | `quality` | `low`, `medium`, `high` | `high` on desktop, `medium` on phones and tablets |
 | `ui` | `0` hides the controls (for a clean background or hero video) | shown |
@@ -56,13 +57,13 @@ f.postMessage({ type: 'aurora:life', value: true }, '*');
 ```
 
 ## Performance notes
-- About 80 draw calls. Shadows are rendered once and only re-rendered when the sun moves.
-- On phones it renders at a capped pixel ratio without post-processing, and lowers resolution automatically if frames get slow.
-- On desktop it adds anti-aliasing and bloom.
+- About 100 draw calls and roughly 450k triangles on phones. Shadows are rendered once and only re-rendered when the sun moves.
+- On phones it renders at a capped pixel ratio without post-processing, drops the smallest ornaments, and lowers resolution automatically if frames get slow.
+- On desktop it adds anti-aliasing, ambient occlusion (soft contact shadows) and bloom.
 - If the browser drops the WebGL context (this can happen on phones low on memory), it shows a "tap to reload" message instead of a blank frame.
 
 ## Editing / rebuilding
-The source is in `src/`: `building.js` for the palazzo, `site.js` for roads and landscape, `life.js` for people and cars, `materials.js`, `textures.js`, `props.js` and `main.js`.
+The source is in `src/`: `building.js` for the palazzo, courtyard and sky club, `site.js` for roads and landscape, `life.js` for traffic, `materials.js`, `textures.js`, `props.js` and `main.js`.
 ```bash
 cd 3d-walkthrough
 npm install
