@@ -691,11 +691,20 @@ function updatePins() {
 }
 
 // ------------------------------------------------------------------ sizing, visibility, adaptive quality
-let dpr = CFG.dpr;
-function resize() {
+// Changing a WebGL canvas's size wipes it. If that happens between frames the screen shows a
+// black flash (iOS sends resize events often), so resizes only mark the size dirty and are
+// applied at the start of the next frame, right before it is drawn, and only when the size changed.
+let dpr = CFG.dpr, sizeDirty = true, lastSize = '';
+function resize() { sizeDirty = true; }
+function applySize() {
+  sizeDirty = false;
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+  const key = `${w}x${h}@${dpr}`;
+  if (key === lastSize) return;
+  lastSize = key;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
   renderer.setSize(w, h, false);
   if (composer) { composer.setPixelRatio(dpr); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); }
   glowMat.uniforms.uScale.value = (h * dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
@@ -717,20 +726,28 @@ canvas.addEventListener('webglcontextlost', (e) => {
   loader.addEventListener('click', () => location.reload(), { once: true });
 });
 
-let frames = 0, acc = 0, cooldown = 0;
+// adaptive resolution: lower it when frames are slow. Once a raise has had to be undone it is
+// not raised again, so the resolution cannot keep switching up and down.
+let frames = 0, acc = 0, cooldown = 0, lastStep = '', noRaise = false;
 function adapt(dtMs) {
+  if (dtMs > 250) return; // a stall (tab switch, alert), not a slow frame
   frames++; acc += dtMs;
-  if (frames < 60) return;
+  if (frames < 90) return;
   const avg = acc / frames; frames = 0; acc = 0;
   if (cooldown > 0) { cooldown--; return; }
-  if (avg > 24 && dpr > CFG.minDpr) { dpr = Math.max(CFG.minDpr, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); cooldown = 2; }
-  else if (avg < 13 && dpr < CFG.dpr) { dpr = Math.min(CFG.dpr, dpr + 0.25); renderer.setPixelRatio(dpr); resize(); cooldown = 4; }
+  if (avg > 26 && dpr > CFG.minDpr) {
+    if (lastStep === 'up') noRaise = true;
+    dpr = Math.max(CFG.minDpr, dpr - 0.25); lastStep = 'down'; sizeDirty = true; cooldown = 2;
+  } else if (!noRaise && avg < 12 && dpr < CFG.dpr) {
+    dpr = Math.min(CFG.dpr, dpr + 0.25); lastStep = 'up'; sizeDirty = true; cooldown = 4;
+  }
 }
 
 // ------------------------------------------------------------------ main loop
 const clock = new THREE.Clock();
 let last = performance.now();
 function frame(now) {
+  if (sizeDirty) applySize();
   const dt = Math.min(0.05, clock.getDelta());
   U.uTime.value += dt;
   stepAnim(now);
@@ -759,7 +776,7 @@ else setMode(Q.get('mode') === 'night' ? 'night' : 'day', false);
 if (Q.has('time')) document.querySelectorAll('#dn [data-mode]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.mode === 'night') === (state.t < 0.35))));
 if (['studio', 'one', 'two', 'all'].includes(Q.get('filter'))) setFilter(Q.get('filter'));
 setLife(Q.get('life') === '1');
-resize();
+applySize();
 jumpTo(VIEWS[Q.get('view')] ? Q.get('view') : 'aerial');
 
 async function start() {
