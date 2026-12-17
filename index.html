@@ -132,7 +132,9 @@ html.is-intro .hdr{transform:translateY(-110%)}
 .hero-media img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .hero-dawn{position:absolute;left:0;right:0;top:-40%;height:180%;background:linear-gradient(0deg,rgba(247,242,234,0) 0%,rgba(247,242,234,.85) 14%,#F7F2EA 24%,#F7F2EA 100%);will-change:transform}
 .hero-dawn::before{content:"";position:absolute;left:10%;right:10%;top:20%;height:20%;background:radial-gradient(50% 50% at 50% 50%,rgba(229,211,168,.65),transparent 70%);filter:blur(10px)}
-.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,24,38,.45) 0%,rgba(20,24,38,.08) 38%,rgba(20,24,38,.55) 72%,rgba(20,24,38,.82) 100%);opacity:0}
+/* A light ivory veil rising from the bottom, so the text reads in dark and the hero flows into the next section */
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(244,239,230,0) 0%,rgba(244,239,230,0) 40%,rgba(244,239,230,.72) 58%,rgba(244,239,230,.94) 72%,#F4EFE6 100%);opacity:0}
+@media (max-width:899px){.hero-shade{background:linear-gradient(180deg,rgba(244,239,230,0) 0%,rgba(244,239,230,0) 16%,rgba(244,239,230,.8) 34%,rgba(244,239,230,.95) 48%,#F4EFE6 100%)}}
 .hero-glow{position:absolute;inset:-20% -30% auto;height:70%;background:radial-gradient(38% 50% at 30% 45%,rgba(78,140,130,.32),transparent 70%),radial-gradient(30% 40% at 66% 55%,rgba(183,154,91,.26),transparent 70%);filter:blur(30px);opacity:0;mix-blend-mode:screen;animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate3d(6%,4%,0) scale(1.08)}}
 /* Aurora: soft curtains of light (teal and gold) drifting over the courtyard sky */
@@ -173,13 +175,20 @@ html.is-intro .hdr{transform:translateY(-110%)}
 .hero-meta .loc{display:none}
 @media (min-width:760px){.hero-meta .loc{display:block}}
 @media (max-width:759px){.hero-meta{justify-content:center}.hero-meta .side{display:none}}
-.hero-end{position:absolute;left:0;right:0;bottom:0;padding:0 var(--gut) calc(54px + env(safe-area-inset-bottom));color:var(--ivory);text-align:center;pointer-events:none}
+.hero-end{position:absolute;left:0;right:0;bottom:0;padding:0 var(--gut) calc(48px + env(safe-area-inset-bottom));color:var(--navy);text-align:center;pointer-events:none}
 .hero-end > *{opacity:0;visibility:hidden}
-.hero-end .it{color:var(--champagne);font-size:clamp(22px,2.6vw,34px);display:block}
-.hero-end p{max-width:34em;margin:14px auto 26px;color:rgba(244,239,230,.86);font-size:clamp(15px,1.3vw,18px)}
+.hero-end .it{color:var(--gold-ink);font-weight:300;font-size:clamp(24px,2.6vw,36px);display:block}
+.hero-end .small{display:block;font-size:10px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-ink);margin-top:6px}
+.hero-end p{max-width:34em;margin:14px auto 26px;color:var(--midnight);font-weight:400;font-size:clamp(15px,1.3vw,18px)}
 .hero-end .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;pointer-events:auto}
 .hero-end .ctas .btn{min-width:240px}
-.hero-end .small{display:block;font-size:10px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--champagne);margin-top:4px}
+/* Dark blue buttons on the light veil */
+.hero-end .btn{background:var(--navy);border-color:var(--navy);color:var(--ivory)}
+.hero-end .btn::before{background:var(--gold)}
+.hero-end .btn:hover{color:var(--midnight);border-color:var(--gold)}
+.hero-end .btn-ghost{background:transparent;color:var(--navy);border-color:var(--navy);-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero-end .btn-ghost::before{background:var(--navy)}
+.hero-end .btn-ghost:hover{color:var(--ivory);border-color:var(--navy)}
 /* Without JavaScript or with reduced motion the hero is a still: the render in its arch */
 html.no-js .hero-dawn,html.no-js .hero-title,html.no-js .hero-logo,html.no-js .hero-lines,html.no-js .hero-meta,
 html.still .hero-dawn,html.still .hero-title,html.still .hero-logo,html.still .hero-lines,html.still .hero-meta{display:none}
@@ -1112,7 +1121,8 @@ const PLACES = [
   function onScroll() {
     const y = window.scrollY, h = innerHeight;
     hdr.classList.toggle("solid", y > 30);
-    mbar.classList.toggle("show", y > h * 1.6 && !formsOnScreen.size);
+    const heroGone = $("#residenza").getBoundingClientRect().top < h * 0.35;
+    mbar.classList.toggle("show", heroGone && !formsOnScreen.size);
     const max = document.documentElement.scrollHeight - h;
     prog.style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
   }
