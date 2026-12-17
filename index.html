@@ -7,13 +7,9 @@
   <meta name="description" content="Aurora Residences: a boutique collection of 180 studios, one and two-bedroom homes in Arjan, Dubai. Register your interest.">
   <meta name="theme-color" content="#141826">
 
-  <!-- Images come from Unsplash; connecting early makes the hero appear faster -->
-  <link rel="preconnect" href="https://images.unsplash.com">
-  <link rel="preload" as="image"
-        href="https://images.unsplash.com/photo-1624204386084-dd8c05e32226?w=900&q=70&auto=format&fit=crop"
-        imagesrcset="https://images.unsplash.com/photo-1624204386084-dd8c05e32226?w=900&q=70&auto=format&fit=crop 900w,
-                     https://images.unsplash.com/photo-1624204386084-dd8c05e32226?w=1600&q=70&auto=format&fit=crop 1600w"
-        imagesizes="100vw">
+  <!-- Images are the project's own renders, saved as WebP in the images folder. Preloading the hero makes it appear faster -->
+  <link rel="preload" as="image" href="images/hero-pool-dusk-900.webp"
+        imagesrcset="images/hero-pool-dusk-900.webp 900w, images/hero-pool-dusk.webp 1920w" imagesizes="100vw">
 
   <!-- Montserrat for all English text (thin to bold), Tajawal for Arabic. "swap" shows text instantly -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -289,10 +285,9 @@
        ========================================================= -->
   <header class="hero">
     <img class="hero-img"
-         src="https://images.unsplash.com/photo-1624204386084-dd8c05e32226?w=900&q=70&auto=format&fit=crop"
-         srcset="https://images.unsplash.com/photo-1624204386084-dd8c05e32226?w=900&q=70&auto=format&fit=crop 900w,
-                 https://images.unsplash.com/photo-1624204386084-dd8c05e32226?w=1600&q=70&auto=format&fit=crop 1600w"
-         sizes="100vw" alt="Residential building with glass balconies at sunset" fetchpriority="high">
+         src="images/hero-pool-dusk-900.webp"
+         srcset="images/hero-pool-dusk-900.webp 900w, images/hero-pool-dusk.webp 1920w"
+         sizes="100vw" alt="Aurora Residences around its courtyard pool at golden hour" fetchpriority="high" width="1920" height="1080">
 
     <!-- Logo: kept small on purpose. Files are in the brand folder -->
     <div class="brand">
@@ -353,9 +348,10 @@
         </div>
 
         <figure class="photo">
-          <img src="https://images.unsplash.com/photo-1588314941393-af1c493f345c?w=1000&q=65&auto=format&fit=crop"
-               alt="Flower displays at Dubai Miracle Garden" loading="lazy" decoding="async" width="1000" height="625">
-          <figcaption>Dubai Miracle Garden, Aurora's neighbour in Arjan.</figcaption>
+          <img src="images/boulevard-cafes-900.webp"
+               srcset="images/boulevard-cafes-900.webp 900w, images/boulevard-cafes.webp 1920w"
+               sizes="(min-width: 900px) 760px, 90vw" alt="Shoppers and cafés along the arcade at the foot of the building" loading="lazy" decoding="async" width="1920" height="1080">
+          <figcaption>Cafés and shops along Aurora's ground-floor arcade.</figcaption>
         </figure>
       </div>
     </section>
@@ -372,8 +368,9 @@
 
         <div class="cards">
           <article class="card">
-            <img src="https://images.unsplash.com/photo-1757924461488-ef9ad0670978?w=700&q=65&auto=format&fit=crop"
-                 alt="Studio living space with tall windows" loading="lazy" decoding="async" width="700" height="525">
+            <img src="images/balcony-pool-view-900.webp"
+               srcset="images/balcony-pool-view-900.webp 900w, images/balcony-pool-view.webp 1920w"
+               sizes="(min-width: 900px) 33vw, 90vw" alt="Balcony looking down on the courtyard pool" loading="lazy" decoding="async" width="1920" height="1080">
             <div class="card-body">
               <h3>Studio</h3>
               <p class="meta">470 to 520 sq ft · 60 homes</p>
@@ -382,8 +379,9 @@
           </article>
 
           <article class="card">
-            <img src="https://images.unsplash.com/photo-1741764014072-68953e93cd48?w=700&q=65&auto=format&fit=crop"
-                 alt="One-bedroom living room and open kitchen" loading="lazy" decoding="async" width="700" height="525">
+            <img src="images/living-room-balcony-900.webp"
+               srcset="images/living-room-balcony-900.webp 900w, images/living-room-balcony.webp 1920w"
+               sizes="(min-width: 900px) 33vw, 90vw" alt="Living room opening onto a balcony with a pool view" loading="lazy" decoding="async" width="1920" height="1080">
             <div class="card-body">
               <h3>1 Bedroom</h3>
               <p class="meta">760 to 860 sq ft · 80 homes</p>
@@ -392,8 +390,9 @@
           </article>
 
           <article class="card">
-            <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=700&q=65&auto=format&fit=crop"
-                 alt="Bedroom with a gold chandelier and city view" loading="lazy" decoding="async" width="700" height="525">
+            <img src="images/pergola-garden-terrace-900.webp"
+               srcset="images/pergola-garden-terrace-900.webp 900w, images/pergola-garden-terrace.webp 1672w"
+               sizes="(min-width: 900px) 33vw, 90vw" alt="Garden terrace with a pergola and outdoor seating" loading="lazy" decoding="async" width="1672" height="941">
             <div class="card-body">
               <h3>2 Bedroom</h3>
               <p class="meta">1,180 to 1,350 sq ft · 40 homes</p>
@@ -421,23 +420,32 @@
 
         <div class="amenity-row">
           <figure class="amenity">
-            <img src="https://images.unsplash.com/photo-1688710921245-1dce2572a0d3?w=600&q=65&auto=format&fit=crop"
-                 alt="Rooftop infinity pool at night" loading="lazy" decoding="async" width="600" height="800">
-            <h3>Rooftop infinity pool</h3>
+            <img src="images/poolside-loungers-900.webp" alt="Loungers beside the courtyard pool" loading="lazy" decoding="async" width="900" height="506">
+            <h3>Resort-style pool</h3>
           </figure>
           <figure class="amenity">
-            <img src="https://images.unsplash.com/photo-1758448756350-3d0eec02ba37?w=600&q=65&auto=format&fit=crop"
-                 alt="Gym with tall windows and a city view" loading="lazy" decoding="async" width="600" height="800">
-            <h3>Gym with a view</h3>
+            <img src="images/gym-pool-view-900.webp" alt="Gym with treadmills facing the pool" loading="lazy" decoding="async" width="900" height="506">
+            <h3>Gym over the pool</h3>
           </figure>
           <figure class="amenity">
-            <img src="https://images.unsplash.com/photo-1761971975962-9cc397e2ba2a?w=600&q=65&auto=format&fit=crop"
-                 alt="Calm yoga studio with a green wall" loading="lazy" decoding="async" width="600" height="800">
-            <h3>Yoga deck</h3>
+            <img src="images/indoor-spa-900.webp" alt="Indoor spa pool with daybeds" loading="lazy" decoding="async" width="900" height="507">
+            <h3>Indoor spa</h3>
+          </figure>
+          <figure class="amenity">
+            <img src="images/rooftop-yoga-sunset-900.webp" alt="Yoga class on the roof at sunset" loading="lazy" decoding="async" width="900" height="507">
+            <h3>Rooftop yoga</h3>
+          </figure>
+          <figure class="amenity">
+            <img src="images/rooftop-lounge-900.webp" alt="Rooftop lounge with a skyline view" loading="lazy" decoding="async" width="900" height="507">
+            <h3>Sky lounge</h3>
+          </figure>
+          <figure class="amenity">
+            <img src="images/fitness-pavilion-900.webp" alt="Open-air fitness pavilion in the garden" loading="lazy" decoding="async" width="900" height="507">
+            <h3>Garden fitness pavilion</h3>
           </figure>
         </div>
 
-        <p class="more">Also a sky lounge, podium garden, children's play garden, 24/7 concierge and covered parking with EV charging.</p>
+        <p class="more">Also garden terraces, a children's play garden, a retail arcade with cafés, 24/7 concierge and covered parking with EV charging.</p>
       </div>
     </section>
 
@@ -448,7 +456,7 @@
          (UTM values) so we know which ad brought each lead.
          ========================================================= -->
     <section class="enquire" id="enquire">
-      <img class="enquire-bg" src="https://images.unsplash.com/photo-1708361089093-beef4c4584e7?w=1000&q=60&auto=format&fit=crop"
+      <img class="enquire-bg" src="images/courtyard-garden-pool-900.webp"
            alt="" loading="lazy" decoding="async">
       <div class="wrap narrow">
         <p class="eyebrow">Enquire</p>
@@ -520,7 +528,7 @@
     <div class="wrap">
       <img class="footer-logo" src="brand/aurora-logo-stacked-dark.svg" alt="Aurora by Vincitore" width="130" height="40" loading="lazy">
       <p>Aurora Residences is a fictional project created for a candidate assessment. Sizes, prices and dates are illustrative.</p>
-      <p>Photos from Unsplash by Tobias Wilden, Aalo Lens, Melrose By The Lake, Spacejoy, Akira Ishii, eran design, Fabien Bellanger and Ali Raoufian.</p>
+      <p>Images are concept renders made for this project.</p>
     </div>
   </footer>
 
