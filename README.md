@@ -46,7 +46,7 @@ Files:
 
 1. In the repo, open **Settings > Pages**.
 2. Under **Build and deployment**, set Source to **Deploy from a branch**, Branch **main**, folder **/ (root)**, then **Save**.
-3. After a minute the page is live at `https://ahmed-alnoor.github.io/vincitore/`.
+3. After a minute the page is live at `https://ahmed-alnoor.github.io/Vincitore/`.
 
 GitHub Pages is free for public repositories.
 
@@ -55,7 +55,7 @@ GitHub Pages is free for public repositories.
 Open:
 
 ```
-https://ahmed-alnoor.github.io/vincitore/?utm_source=meta&utm_medium=paid&utm_campaign=aurora_launch&utm_content=video01
+https://ahmed-alnoor.github.io/Vincitore/?utm_source=meta&utm_medium=paid&utm_campaign=aurora_launch&utm_content=video01
 ```
 
 Submit a test enquiry. A new row appears in the **Leads** tab with the timestamp and `meta / paid / aurora_launch / video01`.
