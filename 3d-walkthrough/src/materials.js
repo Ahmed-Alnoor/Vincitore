@@ -9,6 +9,8 @@ export const U = {
   uNight: { value: 0 },   // 0 day .. 1 full night
   uDusk: { value: 0 },    // 0..1 lights switching on (window glow during blue hour)
   uTime: { value: 0 },
+  uSunView: { value: new THREE.Vector3(0, 1, 0) }, // sun direction in view space (updated each frame)
+  uSunCol: { value: new THREE.Color(1, 1, 1) },     // sun colour x intensity, for light through leaves
 };
 
 function triplanar(mat, scale, { glow = null, ao = '' } = {}) {
@@ -183,25 +185,26 @@ export function makeMaterials(maxAniso = 8) {
 
   // Vegetation
   // leaves: brightened and given a little self-light to fake light passing through them
-  const leafOpts = { alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8 };
+  const leafOpts = { alphaTest: 0.36, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.72, vertexColors: true, envMapIntensity: 0.55 };
   M.leafBroad = new THREE.MeshStandardMaterial({ map: T.foliageTexture('broad'), ...leafOpts });
   M.leafOlive = new THREE.MeshStandardMaterial({ map: T.foliageTexture('olive'), ...leafOpts });
   M.leafCypress = new THREE.MeshStandardMaterial({ map: T.foliageTexture('cypress'), ...leafOpts });
   M.leafPine = new THREE.MeshStandardMaterial({ map: T.foliageTexture('pine'), ...leafOpts });
   M.leafBloom = new THREE.MeshStandardMaterial({ map: T.foliageTexture('bloom'), ...leafOpts });
   M.leafHedge = new THREE.MeshStandardMaterial({ map: T.foliageTexture('hedge'), ...leafOpts });
-  M.palmFrond = new THREE.MeshStandardMaterial({ map: T.palmFrondTexture(), ...leafOpts, alphaTest: 0.35 });
+  M.palmFrond = new THREE.MeshStandardMaterial({ map: T.palmFrondTexture(), ...leafOpts, alphaTest: 0.3 });
   M.bark = new THREE.MeshStandardMaterial({ color: 0x5a4a3a, roughness: 0.95 });
-  M.palmBark = new THREE.MeshStandardMaterial({ color: 0x8a7a62, roughness: 0.95 });
-  const hedgeTex = T.foliageTexture('hedge'); hedgeTex.wrapS = hedgeTex.wrapT = THREE.RepeatWrapping;
+  M.palmBark = new THREE.MeshStandardMaterial({ map: T.palmTrunkTexture(), roughness: 0.92, color: 0xf2eee6 });
+  M.coconut = new THREE.MeshStandardMaterial({ color: 0x6f7a3a, roughness: 0.6 });
+  const hedgeTex = T.foliageTexture('hedge', { fill: true });
   M.hedge = new THREE.MeshStandardMaterial({ map: hedgeTex, roughness: 0.9, color: 0xd8e8c8 });
   // Leaves get a gentle sway and a touch of light passing through
   M.leaves = [];
   for (const k of ['leafBroad', 'leafOlive', 'leafCypress', 'leafPine', 'leafBloom', 'leafHedge', 'palmFrond']) {
     const m = M[k];
-    m.color.setRGB(1.45, 1.5, 1.3);
-    m.emissiveMap = m.map; m.emissive.setRGB(0.5, 0.55, 0.35); m.emissiveIntensity = 0.2;
-    addSway(m, k === 'palmFrond' ? 0.12 : 0.05);
+    m.color.setRGB(1.12, 1.12, 1.05);
+    m.emissiveMap = m.map; m.emissive.setRGB(0.5, 0.55, 0.35); m.emissiveIntensity = 0.06;
+    addSway(m, k === 'palmFrond' ? 0.12 : 0.05, k !== 'leafBloom');
     M.leaves.push(m);
   }
 
@@ -238,11 +241,17 @@ export function makeMaterials(maxAniso = 8) {
   return M;
 }
 
-function addSway(mat, amount) {
+// Foliage shader: wind sway, a per-tree tint (no two trees the same green), and light passing
+// through the leaves: a bright, warm glow when looking toward the sun plus soft wrap lighting,
+// so crowns read as living leaves rather than solid plastic.
+function addSway(mat, amount, tint = true) {
   mat.onBeforeCompile = (s) => {
     s.uniforms.uTime = U.uTime;
+    s.uniforms.uSunView = U.uSunView;
+    s.uniforms.uSunCol = U.uSunCol;
+    s.uniforms.uNight = U.uNight;
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;')
+      .replace('#include <common>', '#include <common>\nuniform float uTime; varying vec3 vTint;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
           vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
@@ -250,13 +259,26 @@ function addSway(mat, amount) {
           vec3 ip = vec3(0.0);
         #endif
         float ph = ip.x * 0.37 + ip.z * 0.21;
+        float hs = fract(sin(dot(ip.xz, vec2(12.9898, 78.233))) * 43758.5453);
+        vTint = ${tint ? 'mix(vec3(0.88, 0.97, 0.84), vec3(1.1, 1.06, 0.84), hs)' : 'vec3(1.0)'};
         float h = max(position.y, 0.0);
         transformed.x += sin(uTime * 1.3 + ph + position.y * 0.6) * ${amount.toFixed(3)} * h * 0.12;
         transformed.z += cos(uTime * 1.1 + ph * 1.3 + position.x) * ${amount.toFixed(3)} * h * 0.08;`)
-      .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>');
-    s.fragmentShader = s.fragmentShader.replace('#include <output_fragment>', '#include <output_fragment>');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uSunView; uniform vec3 uSunCol; uniform float uNight; varying vec3 vTint;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= vTint;')
+      // foliage is lit the same from both sides: undo the back-face normal flip
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  #ifdef DOUBLE_SIDED\n  normal *= faceDirection; nonPerturbedNormal *= faceDirection;\n  #endif')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        {
+          vec3 Ls = normalize(uSunView);
+          float back = pow(max(dot(normalize(-vViewPosition), Ls), 0.0), 3.0);
+          float wrap = 0.5 + 0.5 * dot(normal, Ls);
+          vec3 thru = diffuseColor.rgb * ${tint ? 'vec3(1.05, 1.1, 0.7)' : 'vec3(1.0)'};
+          totalEmissiveRadiance += thru * uSunCol * (0.5 * back + 0.1 * wrap) * (1.0 - uNight);
+        }`);
   };
-  mat.customProgramCacheKey = () => 'sway' + amount;
+  mat.customProgramCacheKey = () => 'leaf' + amount + tint;
 }
 
 function makeGlass({ litChance, gain, day = 0.05, chandelier = 0, interior = false }) {

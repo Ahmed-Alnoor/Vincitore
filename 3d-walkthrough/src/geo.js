@@ -71,7 +71,7 @@ export class Buckets {
 
 export function mergeList(list) {
   if (!list.length) return null;
-  const extra = list[0].getAttribute('aSeed') ? ['aSeed'] : [];
+  const extra = ['aSeed', 'color'].filter((k) => list[0].getAttribute(k));
   const keep = ['position', 'normal', 'uv', ...extra];
   const mixed = list.some((g) => g.index) && list.some((g) => !g.index);
   const clean = list.map((g) => {

@@ -295,7 +295,8 @@ function setTime(t, { env = 'throttle' } = {}) {
   M.gold.emissive.setRGB(1, 0.6, 0.25).multiplyScalar(night * 0.35);
   M.groundGlow.opacity = 0.5 * night;
   // courtyard and promenade planting is uplit at night; street and garden trees stay dark
-  for (const m of M.leaves) m.emissiveIntensity = 0.4 * (1 - night) + (m === M.leafBroad ? 0.03 : m === M.leafHedge ? 0.26 : m === M.palmFrond ? 0.16 : 0.42) * night;
+  U.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity * 0.32);
+  for (const m of M.leaves) m.emissiveIntensity = (m === M.leafBloom ? 0.32 : 0.06) * (1 - night) + (m === M.leafBroad ? 0.03 : m === M.leafHedge ? 0.26 : m === M.palmFrond ? 0.16 : 0.42) * night;
   M.palmBark.emissive.setRGB(1, 0.66, 0.36).multiplyScalar(0.11 * night); // uplit trunks
   if (bloom) bloom.strength = 0.18 + 0.55 * night;
 
@@ -764,6 +765,8 @@ function frame(now) {
   if (shadowDirty && shadowTimer > 0.05) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; shadowTimer = 0; }
   if (envDirty && envTimer > 0.18) { updateEnv(); envDirty = false; envTimer = 0; }
   units.tick(U.uTime.value);
+  camera.updateMatrixWorld();
+  U.uSunView.value.copy(sun.position).sub(sun.target.position).transformDirection(camera.matrixWorldInverse);
   if (composer) composer.render(); else renderer.render(scene, camera);
   updatePins();
   adapt(now - last);

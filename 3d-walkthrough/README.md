@@ -17,7 +17,7 @@ An interactive 3D model of the AURORA residences that runs in the browser and is
 | ![Pool courtyard, day](previews/03-pool-courtyard-day.jpg) | ![Poolside at night](previews/05-poolside-night.jpg) |
 | ![All 2-bedroom homes highlighted](previews/06-highlight-2bed.jpg) | ![Residence card with payment plan](previews/07-residence-payment-plan.jpg) |
 | ![Amenity pins](previews/08-amenities.jpg) | ![Floor plan on a phone](previews/09-mobile-plan.jpg) |
-| ![A residence on a phone: the sheet rests low](previews/10-mobile-unit.jpg) | |
+| ![A residence on a phone: the sheet rests low](previews/10-mobile-unit.jpg) | ![Coconut palms by the pool](previews/11-palms-day.jpg) |
 
 ## Controls
 
@@ -121,7 +121,7 @@ addEventListener('message', (e) => {
 ```
 
 ## Performance notes
-- On phones a frame takes about 106 draw calls and roughly 460k triangles. All 180 apartment highlights are a single instanced draw call. Shadows are rendered once and only re-rendered when the sun moves.
+- On phones a frame takes about 110 draw calls and roughly 530k triangles. All 180 apartment highlights are a single instanced draw call. Shadows are rendered once and only re-rendered when the sun moves.
 - Apartment picking tests a ray against simple boxes and hides homes on the far side of the building, so it costs almost nothing on a phone.
 - On phones the scene renders at a capped pixel ratio without post-processing, and resolution drops automatically if frames get slow. On desktop it adds anti-aliasing, ambient occlusion and bloom.
 - The colour grade (ACES with a saturation lift) runs inside the tone mapper, so phones and desktops get the same rich colour at no extra cost.

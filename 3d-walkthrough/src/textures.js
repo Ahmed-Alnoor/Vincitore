@@ -181,55 +181,166 @@ export function poolTileTexture() {
 }
 
 // Leaf cluster card (RGBA). kind: 'broad' | 'olive' | 'cypress' | 'bloom'
-export function foliageTexture(kind = 'broad') {
-  const S = 256;
+// Leaf-cluster cards (RGBA). Leaves are drawn back to front: twigs first, then shaded inner
+// leaves, then sunlit outer leaves, each with a base-to-tip gradient and a midrib, in a natural
+// spread of greens. fill=true covers the whole tile and wraps (clipped hedges).
+const LEAF_PAL = {
+  // [shadow, mid, sunlit, accent] per species, in sRGB
+  broad: [[38, 66, 30], [72, 112, 44], [128, 162, 62], [160, 178, 84]],
+  olive: [[70, 86, 64], [112, 128, 98], [160, 172, 140], [188, 192, 160]],
+  cypress: [[26, 48, 30], [46, 76, 40], [76, 108, 52], [98, 124, 62]],
+  pine: [[34, 58, 32], [62, 94, 46], [104, 136, 62], [132, 150, 76]],
+  hedge: [[34, 64, 28], [64, 104, 40], [112, 150, 58], [140, 170, 70]],
+  bloom: [[176, 14, 112], [222, 34, 146], [244, 82, 176], [252, 140, 204]],
+};
+export function foliageTexture(kind = 'broad', { fill = false } = {}) {
+  const S = 512;
   const [c, x] = canvas(S);
   x.clearRect(0, 0, S, S);
-  const palettes = {
-    broad: [[52, 78, 34], [70, 98, 42], [88, 118, 52], [40, 62, 30]],
-    olive: [[96, 112, 78], [120, 134, 96], [78, 94, 64], [138, 148, 112]],
-    cypress: [[34, 56, 32], [44, 70, 38], [28, 46, 28], [56, 82, 44]],
-    pine: [[46, 70, 36], [60, 88, 44], [36, 56, 30], [74, 100, 52]],
-    bloom: [[196, 52, 120], [222, 84, 150], [168, 40, 98], [60, 92, 44], [238, 120, 170]],
-    hedge: [[48, 80, 36], [66, 100, 44], [36, 64, 30], [84, 118, 54]],
+  const pal = LEAF_PAL[kind];
+  const green = LEAF_PAL[kind === 'bloom' ? 'broad' : kind];
+  const lerpC = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const shade = (t) => (t < 0.5 ? lerpC(pal[0], pal[1], t * 2) : lerpC(pal[1], pal[2], (t - 0.5) * 2));
+  const rgb = (c3, k = 1) => `rgb(${Math.min(255, c3[0] * k) | 0},${Math.min(255, c3[1] * k) | 0},${Math.min(255, c3[2] * k) | 0})`;
+  const R = S * 0.46;
+  const inside = (px, py) => fill || Math.hypot(px - S / 2, py - S / 2) < R;
+  const pt = () => {
+    if (fill) return [rand() * S, rand() * S];
+    const a = rand() * Math.PI * 2, r = Math.pow(rand(), 0.55) * R * 0.94;
+    return [S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r];
   };
-  const pal = palettes[kind];
-  const count = kind === 'cypress' ? 900 : 700;
-  for (let i = 0; i < count; i++) {
-    // keep leaves inside a soft circle so the card edge is never visible
-    const a = rand() * Math.PI * 2, r = Math.pow(rand(), 0.6) * S * 0.46;
-    const px = S / 2 + Math.cos(a) * r, py = S / 2 + Math.sin(a) * r;
-    const col = pal[(rand() * pal.length) | 0];
-    const sh = rr(0.75, 1.15) * (1.08 - 0.3 * (py / S));
-    x.fillStyle = `rgb(${col[0] * sh | 0},${col[1] * sh | 0},${col[2] * sh | 0})`;
-    x.save(); x.translate(px, py); x.rotate(rand() * Math.PI);
-    const L = kind === 'olive' ? rr(7, 12) : kind === 'cypress' ? rr(4, 7) : kind === 'pine' ? rr(8, 14) : rr(6, 11);
-    const Wd = kind === 'olive' ? L * 0.28 : kind === 'pine' ? L * 0.14 : L * 0.55;
-    x.beginPath(); x.ellipse(0, 0, L, Wd, 0, 0, Math.PI * 2); x.fill();
-    x.restore();
+  // twigs
+  if (kind !== 'hedge') {
+    x.lineCap = 'round';
+    for (let i = 0; i < (fill ? 0 : 7); i++) {
+      const a = rand() * Math.PI * 2, r0 = R * 0.15, r1 = R * rr(0.6, 0.9);
+      x.strokeStyle = `rgba(${rr(70, 95) | 0},${rr(58, 72) | 0},${rr(44, 52) | 0},0.9)`;
+      x.lineWidth = rr(1.5, 3);
+      x.beginPath(); x.moveTo(S / 2 + Math.cos(a) * r0, S / 2 + Math.sin(a) * r0);
+      x.quadraticCurveTo(S / 2 + Math.cos(a + 0.3) * r1 * 0.6, S / 2 + Math.sin(a + 0.3) * r1 * 0.6, S / 2 + Math.cos(a) * r1, S / 2 + Math.sin(a) * r1);
+      x.stroke();
+    }
   }
+  const leaf = (px, py, depth) => {
+    const isFlower = kind === 'bloom' && rand() < 0.74;
+    const P = isFlower ? pal : green;
+    const t = Math.min(1, Math.max(0, depth * 0.85 + rr(-0.12, 0.2)));
+    const base = t < 0.5 ? lerpC(P[0], P[1], t * 2) : lerpC(P[1], P[2], (t - 0.5) * 2);
+    const tip = rand() < 0.12 ? P[3] : lerpC(base, P[2], 0.45);
+    let L, W;
+    switch (kind) {
+      case 'olive': L = rr(13, 22); W = L * rr(0.2, 0.26); break;
+      case 'cypress': L = rr(7, 12); W = L * 0.42; break;
+      case 'pine': L = rr(16, 26); W = 1.6; break;
+      case 'hedge': L = rr(8, 13); W = L * 0.55; break;
+      case 'bloom': L = isFlower ? rr(8, 12) : rr(11, 17); W = L * (isFlower ? 0.8 : 0.55); break;
+      default: L = rr(14, 22); W = L * rr(0.45, 0.6);
+    }
+    const ang = rand() * Math.PI * 2;
+    for (const ox of fill ? [-S, 0, S] : [0]) for (const oy of fill ? [-S, 0, S] : [0]) {
+      x.save(); x.translate(px + ox, py + oy); x.rotate(ang);
+      const g = x.createLinearGradient(0, 0, L, 0);
+      g.addColorStop(0, rgb(base, 0.82)); g.addColorStop(0.55, rgb(base)); g.addColorStop(1, rgb(tip));
+      x.fillStyle = g;
+      x.beginPath(); x.moveTo(0, 0);
+      x.quadraticCurveTo(L * 0.45, -W, L, 0); x.quadraticCurveTo(L * 0.45, W, 0, 0); x.fill();
+      if (L > 10 && kind !== 'pine' && !isFlower) { // midrib and a faint sheen on one half
+        x.strokeStyle = rgb(base, 1.28); x.globalAlpha = 0.55; x.lineWidth = 0.8;
+        x.beginPath(); x.moveTo(1, 0); x.lineTo(L * 0.9, 0); x.stroke();
+        x.globalAlpha = 0.12; x.fillStyle = '#fffbe0';
+        x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(L * 0.45, -W, L, 0); x.closePath(); x.fill();
+        x.globalAlpha = 1;
+      }
+      x.restore();
+    }
+  };
+  // a dense, shaded under-layer of bigger leaves keeps the cluster solid when the texture is
+  // shrunk for distance (otherwise thin leaves fade below the alpha cut-off and trees go bare)
+  if (!fill) {
+    for (let i = 0; i < 420; i++) {
+      const a = rand() * Math.PI * 2, r = Math.pow(rand(), 0.7) * R * 0.74;
+      const px = S / 2 + Math.cos(a) * r, py = S / 2 + Math.sin(a) * r;
+      const c3 = lerpC(green[0], green[1], rand() * 0.6);
+      x.fillStyle = rgb(c3);
+      x.save(); x.translate(px, py); x.rotate(rand() * Math.PI);
+      x.beginPath(); x.ellipse(0, 0, rr(14, 24), rr(8, 13), 0, 0, Math.PI * 2); x.fill();
+      x.restore();
+    }
+  }
+  const n = fill ? 2600 : { olive: 1700, cypress: 2600, pine: 1300, bloom: 1900 }[kind] || 1600;
+  for (let i = 0; i < n; i++) {
+    const [px, py] = pt();
+    if (!inside(px, py)) continue;
+    // depth: back leaves (drawn first) are shaded; the upper and outer ones catch the light
+    const d = i / n;
+    const rim = fill ? 0.5 : Math.hypot(px - S / 2, py - S / 2) / R;
+    leaf(px, py, 0.55 * d + 0.25 * rim + 0.2 * (1 - py / S));
+  }
+  return tex(c, { repeat: fill });
+}
+
+// Palm frond (RGBA): tapered rachis with curved, pointed leaflets in yellow-greens,
+// darker near the stem and sun-bleached toward the tips; a few leaflets are dry at the ends.
+export function palmFrondTexture() {
+  const W = 1024, H = 192;
+  const [c, x] = canvas(W, H);
+  x.clearRect(0, 0, W, H);
+  const mid = H / 2;
+  x.lineCap = 'round';
+  for (let i = 10; i < W - 6; i += 6.5) {
+    const t = i / W;
+    const env = Math.sin(Math.PI * Math.min(1, t * 1.08 + 0.03));
+    for (const s of [-1, 1]) {
+      const len = (mid - 6) * env * rr(0.82, 1.0);
+      if (len < 3) continue;
+      const g = rr(0.85, 1.12);
+      const c0 = [62 * g, 98 * g, 34 * g], c1 = [118 * g, 150 * g, 52 * g];
+      const dry = rand() < 0.05;
+      const tipC = dry ? [168, 148, 86] : [150 * g, 172 * g, 70 * g];
+      const ex = i + len * 0.62, ey = mid + s * len;
+      const grd = x.createLinearGradient(i, mid, ex, ey);
+      grd.addColorStop(0, `rgb(${c0[0] | 0},${c0[1] | 0},${c0[2] | 0})`);
+      grd.addColorStop(0.6, `rgb(${c1[0] | 0},${c1[1] | 0},${c1[2] | 0})`);
+      grd.addColorStop(1, `rgb(${tipC[0] | 0},${tipC[1] | 0},${tipC[2] | 0})`);
+      x.fillStyle = grd;
+      // a narrow curved blade: wide near the rachis, pointed at the tip
+      const w0 = rr(2.2, 3.2), cx = i + len * 0.22, cy = mid + s * len * 0.6;
+      x.beginPath();
+      x.moveTo(i - w0, mid);
+      x.quadraticCurveTo(cx - w0, cy, ex, ey);
+      x.quadraticCurveTo(cx + w0 * 1.6, cy, i + w0, mid);
+      x.closePath(); x.fill();
+    }
+  }
+  // rachis
+  const rg = x.createLinearGradient(0, 0, W, 0);
+  rg.addColorStop(0, 'rgb(150,136,84)'); rg.addColorStop(1, 'rgb(128,140,70)');
+  x.fillStyle = rg;
+  x.beginPath(); x.moveTo(0, mid - 4); x.lineTo(W, mid - 0.6); x.lineTo(W, mid + 0.6); x.lineTo(0, mid + 4); x.closePath(); x.fill();
   return tex(c, { repeat: false });
 }
 
-export function palmFrondTexture() {
-  const W = 256, H = 64;
+// Palm trunk: grey-beige bark with leaf-scar rings (u runs up the trunk, v around it)
+export function palmTrunkTexture() {
+  const W = 512, H = 128;
   const [c, x] = canvas(W, H);
-  x.clearRect(0, 0, W, H);
-  x.strokeStyle = 'rgb(150,150,80)'; x.lineWidth = 3;
-  x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke();
-  for (let i = 4; i < W - 4; i += 2.5) {
-    const t = i / W, len = (H / 2 - 2) * Math.sin(Math.PI * Math.min(1, t * 1.15)) * rr(0.8, 1);
-    for (const s of [-1, 1]) {
-      // sunlit yellow-green leaflets, a little lighter toward the tips
-      const g = rr(135, 185) | 0;
-      const grd = x.createLinearGradient(i, H / 2, i + len * 0.55, H / 2 + s * len);
-      grd.addColorStop(0, `rgb(${g * 0.5 | 0},${g * 0.86 | 0},${g * 0.24 | 0})`);
-      grd.addColorStop(1, `rgb(${g * 0.72 | 0},${g},${g * 0.34 | 0})`);
-      x.strokeStyle = grd; x.lineWidth = 1.9;
-      x.beginPath(); x.moveTo(i, H / 2); x.lineTo(i + len * 0.55, H / 2 + s * len); x.stroke();
-    }
+  noise(x, W, H, { base: '#bdb5a4', dots: 5000, dotAlpha: 0.08, blotches: 30, blotchAlpha: 0.06, light: 230, dark: 40 });
+  // vertical fibres
+  for (let i = 0; i < 260; i++) {
+    x.strokeStyle = `rgba(${rand() < 0.5 ? '60,54,46' : '210,204,190'},${rr(0.05, 0.14)})`;
+    x.lineWidth = rr(0.5, 1.4);
+    const y = rand() * H;
+    x.beginPath(); x.moveTo(rand() * W, y); x.lineTo(rand() * W, y + rr(-2, 2)); x.stroke();
   }
-  return tex(c, { repeat: false });
+  // rings: a dark scar with a lighter lip, slightly wavy
+  for (let u = 0; u < W; u += rr(7, 12)) {
+    const w = rr(1.2, 2.6);
+    x.fillStyle = 'rgba(62,56,48,0.55)';
+    x.fillRect(u, 0, w, H);
+    x.fillStyle = 'rgba(214,208,194,0.35)';
+    x.fillRect(u + w, 0, 1.2, H);
+  }
+  return tex(c);
 }
 
 // Wrought-iron balcony railing (RGBA), one tile = 1.2 m wide
