@@ -1,0 +1,13 @@
+{
+  "name": "aurora-3d-walkthrough",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Aurora by Vincitore: 3D walkthrough of the Italian courtyard residences",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "three": "^0.170.0"
+  }
+}
