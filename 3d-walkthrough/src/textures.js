@@ -215,14 +215,17 @@ export function palmFrondTexture() {
   const W = 256, H = 64;
   const [c, x] = canvas(W, H);
   x.clearRect(0, 0, W, H);
-  x.strokeStyle = 'rgb(92,104,52)'; x.lineWidth = 3;
+  x.strokeStyle = 'rgb(150,150,80)'; x.lineWidth = 3;
   x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke();
-  for (let i = 4; i < W - 4; i += 3) {
+  for (let i = 4; i < W - 4; i += 2.5) {
     const t = i / W, len = (H / 2 - 2) * Math.sin(Math.PI * Math.min(1, t * 1.15)) * rr(0.8, 1);
-    const g = rr(80, 120) | 0;
-    x.strokeStyle = `rgb(${g * 0.6 | 0},${g},${g * 0.35 | 0})`;
-    x.lineWidth = 1.6;
     for (const s of [-1, 1]) {
+      // sunlit yellow-green leaflets, a little lighter toward the tips
+      const g = rr(135, 185) | 0;
+      const grd = x.createLinearGradient(i, H / 2, i + len * 0.55, H / 2 + s * len);
+      grd.addColorStop(0, `rgb(${g * 0.5 | 0},${g * 0.86 | 0},${g * 0.24 | 0})`);
+      grd.addColorStop(1, `rgb(${g * 0.72 | 0},${g},${g * 0.34 | 0})`);
+      x.strokeStyle = grd; x.lineWidth = 1.9;
       x.beginPath(); x.moveTo(i, H / 2); x.lineTo(i + len * 0.55, H / 2 + s * len); x.stroke();
     }
   }

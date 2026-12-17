@@ -15,10 +15,23 @@ import { buildBuilding, D } from './building.js';
 import { buildSite } from './site.js';
 import { buildLife } from './life.js';
 import { glowTexture } from './textures.js';
+import { buildUnits } from './units.js';
+import { TYPES, CATS, CONFIG, AMENITIES } from './data.js';
+
+// Colour grade inside the tone mapper (used by both the direct and the post-processed
+// paths): ACES, then a gentle saturation lift for warm, rich colour like a print render.
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+  'vec3 ACESFilmicToneMapping( vec3 color ) {', 'vec3 ACESFilmicToneMapping0( vec3 color ) {',
+) + `
+vec3 ACESFilmicToneMapping( vec3 color ) {
+  vec3 c = ACESFilmicToneMapping0( color );
+  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+  return max( mix( vec3( l ), c, 1.2 ), 0.0 );
+}`;
 
 // ------------------------------------------------------------------ settings
-// URL options for embedding: ?time=0..1  ?view=aerial|boulevard|courtyard|rooftop|arrival|plan
-//                            ?life=1 (traffic)  ?quality=low|medium|high  ?ui=0 (hide controls)  ?tour=1
+// URL options for embedding: ?mode=day|night  ?view=aerial|boulevard|courtyard|rooftop|arrival|plan
+//   ?filter=studio|one|two|all  ?unit=503  ?life=1 (traffic)  ?quality=low|medium|high  ?ui=0  ?tour=1  ?time=0..1 (sun position)
 const T0 = performance.now();
 const Q = new URLSearchParams(location.search);
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -68,7 +81,7 @@ const M = makeMaterials(maxAniso);
 const glows = [];
 const B = new Buckets();
 const P = buildProps();
-buildBuilding({ B, P, glows, detail: tier });
+const { facades } = buildBuilding({ B, P, glows, detail: tier });
 buildSite({ B, P, glows, M, scene });
 const buildMs = performance.now() - T0;
 const world = new THREE.Group();
@@ -120,6 +133,9 @@ const glowMat = new THREE.ShaderMaterial({
   scene.add(pts);
 }
 
+// residences: highlight volumes and picking
+const units = buildUnits(facades, scene);
+
 // traffic (optional)
 const life = buildLife(M, scene);
 {
@@ -150,7 +166,7 @@ const nightMat = new THREE.ShaderMaterial({
     void main(){
       vec3 d = normalize(vDir);
       float h = clamp(d.y, 0.0, 1.0);
-      vec3 zen = vec3(0.006, 0.012, 0.035), hor = vec3(0.045, 0.06, 0.12);
+      vec3 zen = vec3(0.02, 0.05, 0.15), hor = vec3(0.13, 0.21, 0.4); // deep blue dusk
       vec3 col = mix(hor, zen, pow(h, 0.45));
       col += vec3(0.09, 0.05, 0.035) * exp(-h * 14.0);           // warm city glow on the horizon
       vec3 g = d * 260.0; vec3 c = floor(g); vec3 f = fract(g) - 0.5;
@@ -227,17 +243,19 @@ const cA = new THREE.Color(), cB = new THREE.Color();
 const mixHex = (h1, h2, t) => cA.set(h1).lerp(cB.set(h2), t).clone();
 const sunDir = new THREE.Vector3();
 let envTimer = 0, envDirty = false, shadowDirty = true, shadowTimer = 0;
-const state = { t: 0.42 };
+const state = { t: 0.7 };
+const DAY_T = 0.7, NIGHT_T = 0.06; // sun at ~32° (day) and well below the horizon (night)
 
 function setTime(t, { env = 'throttle' } = {}) {
   state.t = t;
   const elev = -16 + 72 * Math.pow(t, 1.15);           // sun elevation in degrees
-  const az = THREE.MathUtils.degToRad(lerp(62, 22, t)); // from the boulevard side, swinging toward noon
+  // the day sun stands over the boulevard so it reaches down the open courtyard
+  const az = THREE.MathUtils.degToRad(lerp(62, 8, Math.min(1, t / DAY_T)));
   const el = THREE.MathUtils.degToRad(elev);
   sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   SU.sunPosition.value.copy(sunDir);
-  SU.turbidity.value = lerp(4.2, 2.4, smooth(4, 35, elev));
-  SU.rayleigh.value = lerp(2.2, 1.0, smooth(2, 40, elev));
+  SU.turbidity.value = lerp(4.2, 1.9, smooth(4, 30, elev));
+  SU.rayleigh.value = lerp(2.2, 1.45, smooth(2, 30, elev));
 
   const night = 1 - smooth(-7, 2.5, elev);
   const dusk = 1 - smooth(1, 14, elev);
@@ -247,8 +265,8 @@ function setTime(t, { env = 'throttle' } = {}) {
   // key light: sun by day, cool moonlight at night
   if (elev > -3) {
     const warm = smooth(-1, 20, elev);
-    sun.color.copy(mixHex(0xffa066, 0xfff2e2, warm));
-    sun.intensity = 3.6 * smooth(-3, 6, elev);
+    sun.color.copy(mixHex(0xffa066, 0xffdfb0, warm)); // golden even in full day
+    sun.intensity = 4.1 * smooth(-3, 6, elev);
     sun.position.copy(sunDir).multiplyScalar(300).add(sun.target.position);
   } else {
     sun.color.set(0x9db4ff);
@@ -256,10 +274,11 @@ function setTime(t, { env = 'throttle' } = {}) {
     sun.position.set(-0.35, 0.8, 0.5).normalize().multiplyScalar(300).add(sun.target.position);
   }
   hemi.color.copy(mixHex(0x5a6c99, 0xd4e3f2, smooth(-6, 20, elev)));
-  hemi.groundColor.copy(mixHex(0x15130f, 0x6a5a44, smooth(-6, 20, elev)));
-  hemi.intensity = lerp(0.22, 0.32, smooth(-8, 25, elev));
-  scene.environmentIntensity = lerp(0.9, 0.2, smooth(-8, 6, elev));
-  renderer.toneMappingExposure = lerp(0.82, 0.62, smooth(-8, 30, elev));
+  hemi.groundColor.copy(mixHex(0x1a1a24, 0x8a6a46, smooth(-6, 20, elev)));
+  hemi.intensity = lerp(0.5, 0.34, smooth(-8, 25, elev));
+  scene.environmentIntensity = lerp(0.95, 0.3, smooth(-8, 6, elev));
+  renderer.toneMappingExposure = lerp(0.86, 0.6, smooth(-8, 30, elev));
+  scene.fog.density = lerp(0.0007, 0.00026, smooth(-6, 20, elev));
 
   // fog tuned to the horizon colour
   const fog = elev > 12 ? mixHex(0xe8c39e, 0xc3d2df, smooth(12, 35, elev))
@@ -276,14 +295,10 @@ function setTime(t, { env = 'throttle' } = {}) {
   M.gold.emissive.setRGB(1, 0.6, 0.25).multiplyScalar(night * 0.35);
   M.groundGlow.opacity = 0.5 * night;
   // courtyard and promenade planting is uplit at night; street and garden trees stay dark
-  for (const m of M.leaves) m.emissiveIntensity = 0.4 * (1 - night) + (m === M.leafBroad ? 0.03 : m === M.leafHedge ? 0.26 : 0.42) * night;
+  for (const m of M.leaves) m.emissiveIntensity = 0.4 * (1 - night) + (m === M.leafBroad ? 0.03 : m === M.leafHedge ? 0.26 : m === M.palmFrond ? 0.16 : 0.42) * night;
+  M.palmBark.emissive.setRGB(1, 0.66, 0.36).multiplyScalar(0.11 * night); // uplit trunks
   if (bloom) bloom.strength = 0.18 + 0.55 * night;
 
-  // labels
-  const hours = 12.5 + ((56 - elev) / 72) * 9.5; // 12:30 at noon end, ~22:00 at night end
-  const hh = Math.floor(hours), mm = Math.floor((hours - hh) * 60 / 5) * 5;
-  $('clock').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-  $('phase').textContent = elev < -6 ? 'Night' : elev < 1.5 ? 'Blue hour' : elev < 13 ? 'Golden hour' : 'Daylight';
 
   shadowDirty = true;
   if (env === 'now') { updateEnv(); renderer.shadowMap.needsUpdate = true; } else envDirty = true;
@@ -305,7 +320,7 @@ controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 const VIEWS = {
   aerial: { pos: [74, 66, 148], tgt: [0, 13, 2], fov: 40 },
   boulevard: { pos: [-31, 1.7, 69.5], tgt: [2, 12, 34], fov: 55 },
-  courtyard: { pos: [0, 11.0, 33.6], tgt: [0, 13.5, -14], fov: 62 },
+  courtyard: { pos: [0, 27, 52], tgt: [0, 9, -6], fov: 52 },
   rooftop: { pos: [-21, 53, -42], tgt: [-37.5, 41, -4], fov: 58 },
   arrival: { pos: [22, 1.75, -87], tgt: [0, 16, -40], fov: 52 },
   plan: { pos: [0, 300, 40], tgt: [0, 0, -4], fov: 40 },
@@ -314,7 +329,7 @@ const aspectFov = (f) => (camera.aspect < 0.8 ? Math.min(72, f * 1.3) : f);
 
 let anim = null; // active camera flight
 function flyTo(name, dur = 2.2, done) {
-  const v = VIEWS[name];
+  const v = typeof name === 'string' ? VIEWS[name] : name;
   if (!v) return;
   anim = {
     p0: camera.position.clone(), t0: controls.target.clone(), f0: camera.fov,
@@ -323,7 +338,7 @@ function flyTo(name, dur = 2.2, done) {
   };
   // arc the flight upward between distant viewpoints so it never cuts through the building
   anim.lift = Math.min(60, anim.p0.distanceTo(anim.p1) * 0.25);
-  setActiveChip(name);
+  setActiveChip(typeof name === 'string' ? name : null);
 }
 function jumpTo(name) {
   const v = VIEWS[name];
@@ -381,9 +396,23 @@ canvas.addEventListener('pointerdown', userInput);
 canvas.addEventListener('wheel', userInput, { passive: true });
 
 // ------------------------------------------------------------------ UI
-const slider = $('time');
-slider.addEventListener('input', () => setTime(slider.value / 1000));
-slider.addEventListener('change', () => setTime(slider.value / 1000, { env: 'now' }));
+// one-click day / night with an animated sunrise or sunset
+let mode = 'day', tween = null;
+function setMode(m, animate = true) {
+  mode = m === 'night' ? 'night' : 'day';
+  document.querySelectorAll('#dn [data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  const target = mode === 'day' ? DAY_T : NIGHT_T;
+  if (!animate) { tween = null; setTime(target, { env: 'now' }); return; }
+  tween = { from: state.t, to: target, start: performance.now(), dur: 2200 };
+}
+function stepTween(now) {
+  if (!tween) return;
+  const k = Math.min(1, (now - tween.start) / tween.dur);
+  const e = k * k * (3 - 2 * k);
+  setTime(lerp(tween.from, tween.to, e), { env: k >= 1 ? 'now' : 'throttle' });
+  if (k >= 1) tween = null;
+}
+document.querySelectorAll('#dn [data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { stopTour(); flyTo(b.dataset.view); }));
 $('views').querySelector('[data-tour]').addEventListener('click', () => (tour ? stopTour() : startTour()));
 const btnLife = $('btnLife');
@@ -403,11 +432,196 @@ btnFull.addEventListener('click', () => {
   if (doc.fullscreenElement || doc.webkitFullscreenElement) (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc);
   else { const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); if (r && r.catch) r.catch(() => {}); }
 });
-if (Q.get('ui') === '0') document.querySelectorAll('.top .tools, .bottom, .disclaimer').forEach((e) => (e.style.display = 'none'));
+if (Q.get('ui') === '0') document.querySelectorAll('.top .tools, .bottom, .disclaimer, .hint').forEach((e) => (e.style.display = 'none'));
 
 const hint = $('hint');
 let hintTimer;
 function hideHint() { hint.classList.remove('show'); clearTimeout(hintTimer); }
+
+// ------------------------------------------------------------------ residences: hover, tap, filters, card
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtA = (v) => v.toFixed(2);
+const fmtFt = (m2) => Math.round(m2 * 10.7639).toLocaleString('en-US');
+const embedded = window.parent !== window;
+const cfg = { ...CONFIG, prices: { ...CONFIG.prices } };
+const tip = $('tip'), card = $('card'), cardBody = card.querySelector('.card-body');
+const ndc = new THREE.Vector2();
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+let tab = 'overview';
+
+function priceOf(u) {
+  const p = cfg.prices[u.no] ?? cfg.prices[u.type];
+  return typeof p === 'number' && p > 0 ? p : null;
+}
+function money(v) {
+  try { return cfg.currency ? new Intl.NumberFormat('en-US', { style: 'currency', currency: cfg.currency, maximumFractionDigits: 0 }).format(v) : Math.round(v).toLocaleString('en-US'); }
+  catch (e) { return `${cfg.currency} ${Math.round(v).toLocaleString('en-US')}`; }
+}
+
+function setFilter(f) {
+  const next = units.state.filter === f ? null : f;
+  units.set({ filter: next });
+  document.querySelectorAll('#filters [data-f]').forEach((b) => b.classList.toggle('on', b.dataset.f === next));
+}
+document.querySelectorAll('#filters [data-f]').forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.f)));
+for (const [k, n] of Object.entries(units.counts)) { const el = document.querySelector(`[data-n="${k}"]`); if (el) el.textContent = n; }
+document.querySelector('[data-n="all"]').textContent = units.units.length;
+
+function renderCard() {
+  const u = units.units[units.state.selected];
+  if (!u) return;
+  const T = TYPES[u.type], C = CATS[u.cat];
+  card.style.setProperty('--c', C.color);
+  card.querySelector('.no').textContent = `Residence ${u.no}`;
+  card.querySelector('h2').textContent = `${T.name} \u00b7 Option ${T.option}`;
+  card.querySelector('.sub').textContent = T.title;
+  card.querySelector('.meta').innerHTML = `<span class="pill cat" style="--c:${C.color}">${esc(C.label)}</span><span class="pill">Level ${u.floor}</span><span class="pill">${esc(u.views.join(' & '))} view${u.views.length > 1 ? 's' : ''}</span><span class="pill">${fmtA(T.total)} m\u00b2</span>`;
+  card.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  let h = '';
+  if (tab === 'overview') {
+    h = `<p>${esc(T.desc)}</p>
+      <table class="areas"><tr><th>Approximate areas</th><th>m\u00b2</th><th>sq ft</th></tr>
+      <tr><td>Interior</td><td>${fmtA(T.interior)}</td><td>${fmtFt(T.interior)}</td></tr>
+      <tr><td>${esc(T.outKind)}</td><td>${fmtA(T.outdoor)}</td><td>${fmtFt(T.outdoor)}</td></tr>
+      <tr class="tot"><td>Total</td><td>${fmtA(T.total)}</td><td>${T.sqft.toLocaleString('en-US')}</td></tr></table>
+      <table class="areas" style="margin-top:18px"><tr><th>Room dimensions</th><th></th><th>W \u00d7 D</th></tr>
+      ${T.rooms.map(([r, d]) => `<tr><td colspan="2">${esc(r)}</td><td>${esc(d)}</td></tr>`).join('')}</table>
+      <p class="note">Concept plans for design discussion only. Areas include internal partitions; all dimensions and areas are approximate.</p>`;
+  } else if (tab === 'plan') {
+    h = `<img class="plan" src="${T.plan}" alt="Floor plan: ${esc(T.name)} option ${T.option}, ${esc(T.title)}"><p class="note">Tap the plan to enlarge. Furniture is indicative.</p>`;
+  } else {
+    const price = priceOf(u);
+    const plan = cfg.paymentPlan;
+    h = `<div class="price"><span>Price</span><b>${price ? esc(money(price)) : 'On request'}</b></div>
+      <div class="bar">${plan.map((st, i) => `<i style="flex:${st.pct}" class="${i === plan.length - 1 ? 'hand' : ''}"></i>`).join('')}</div>
+      <ol class="steps">${plan.map((st) => `<li><span class="pc">${st.pct}%</span><span>${esc(st.label)}<small>${esc(st.when)}</small></span><span class="amt">${price ? esc(money((price * st.pct) / 100)) : ''}</span></li>`).join('')}</ol>
+      <p class="note">${esc(cfg.planNote)}</p>`;
+  }
+  cardBody.innerHTML = h;
+  cardBody.scrollTop = 0;
+  const img = cardBody.querySelector('.plan');
+  if (img) img.addEventListener('click', () => { $('lightbox').querySelector('img').src = T.plan; $('lightbox').classList.add('open'); });
+  $('btnPay').textContent = tab === 'pay' ? (cfg.enquireUrl || embedded ? 'Enquire' : 'Floor plan') : 'Payment plan';
+}
+function select(id, { fly = false } = {}) {
+  units.set({ selected: id, hover: -1 });
+  hideTip();
+  if (id < 0) { closeCard(); return; }
+  tab = 'overview';
+  renderCard();
+  card.classList.add('open'); card.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('sheet');
+  closeAmen();
+  if (fly) { stopTour(); flyTo(units.viewOf(id)); }
+  if (embedded) parent.postMessage({ type: 'aurora:unit', unit: unitInfo(units.units[id]) }, '*');
+}
+function closeCard() {
+  card.classList.remove('open'); card.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('sheet');
+  if (units.state.selected >= 0) units.set({ selected: -1 });
+}
+const unitInfo = (u) => ({ no: u.no, floor: u.floor, type: `${TYPES[u.type].name} ${TYPES[u.type].option}`, title: TYPES[u.type].title, total_m2: TYPES[u.type].total });
+card.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; renderCard(); }));
+card.querySelector('[data-close]').addEventListener('click', closeCard);
+$('btnLocate').addEventListener('click', () => { if (units.state.selected >= 0) { stopTour(); flyTo(units.viewOf(units.state.selected)); } });
+$('btnPay').addEventListener('click', () => {
+  const u = units.units[units.state.selected];
+  if (tab !== 'pay') { tab = 'pay'; renderCard(); return; }
+  if (cfg.enquireUrl) window.open(cfg.enquireUrl.replace('{unit}', encodeURIComponent(u.no)), '_blank', 'noopener');
+  else if (embedded) parent.postMessage({ type: 'aurora:enquire', unit: unitInfo(u) }, '*');
+  else { tab = 'plan'; renderCard(); }
+});
+$('lightbox').addEventListener('click', () => $('lightbox').classList.remove('open'));
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('lightbox').classList.remove('open'); closeCard(); closeAmen(); } });
+
+function pickAt(x, y) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+  return units.pick(ndc, camera);
+}
+function hideTip() { tip.classList.remove('show'); canvas.style.cursor = ''; }
+let hoverReq = 0, hoverXY = null, dragging = false;
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || !finePointer) return;
+  if (e.buttons) { dragging = true; return; }
+  hoverXY = [e.clientX, e.clientY];
+  if (!hoverReq) hoverReq = requestAnimationFrame(() => {
+    hoverReq = 0;
+    if (!hoverXY || anim) return;
+    const id = pickAt(hoverXY[0], hoverXY[1]);
+    if (id !== units.state.hover) units.set({ hover: id === units.state.selected ? -1 : id });
+    if (id >= 0) {
+      const u = units.units[id], T = TYPES[u.type];
+      tip.innerHTML = `<b>Residence ${u.no} \u00b7 ${esc(CATS[u.cat].short || CATS[u.cat].label)} ${T.option}</b> \u2014 ${fmtA(T.total)} m\u00b2<span>Click for plan & payment plan</span>`;
+      const w = tip.offsetWidth;
+      tip.style.transform = `translate(${Math.min(innerWidth - w - 12, hoverXY[0] + 16)}px, ${hoverXY[1] + 18}px)`;
+      tip.classList.add('show'); canvas.style.cursor = 'pointer';
+    } else hideTip();
+  });
+});
+canvas.addEventListener('pointerleave', () => { hoverXY = null; if (units.state.hover >= 0) units.set({ hover: -1 }); hideTip(); });
+// a tap or click (not a drag) selects the home under the pointer
+let downAt = null;
+canvas.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY, t: performance.now(), n: e.isPrimary }; dragging = false; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!downAt || !e.isPrimary) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), dt = performance.now() - downAt.t;
+  downAt = null;
+  if (moved > 8 || dt > 500) return;
+  const id = pickAt(e.clientX, e.clientY);
+  if (id >= 0) select(id);
+  else if (units.state.selected >= 0 && !finePointer) closeCard();
+});
+
+// ------------------------------------------------------------------ amenities: pins, card and flights
+const pinsEl = $('pins'), amen = $('amen'), btnAmen = $('btnAmen');
+const pinV = new THREE.Vector3();
+const pins = AMENITIES.map((a, i) => {
+  const b = document.createElement('button');
+  b.className = 'pin panel';
+  b.innerHTML = `<i>${i + 1}</i><span>${esc(a.name)}</span>`;
+  b.title = a.name;
+  b.addEventListener('click', () => showAmen(a));
+  pinsEl.appendChild(b);
+  return { a, b, p: new THREE.Vector3(...a.pin) };
+});
+let pinsOn = false;
+function setPins(on) {
+  pinsOn = on;
+  pinsEl.classList.toggle('off', !on);
+  btnAmen.classList.toggle('on', on);
+  btnAmen.setAttribute('aria-pressed', String(on));
+  if (!on) closeAmen();
+}
+function showAmen(a) {
+  closeCard();
+  stopTour();
+  amen.querySelector('h3 span').textContent = a.name;
+  amen.querySelector('p').textContent = a.text;
+  amen.classList.add('open');
+  flyTo({ ...a.view, fov: 52 });
+}
+function closeAmen() { amen.classList.remove('open'); }
+amen.querySelector('[data-close]').addEventListener('click', closeAmen);
+btnAmen.addEventListener('click', () => { stopTour(); closeCard(); setPins(!pinsOn); if (pinsOn) flyTo('aerial'); });
+function updatePins() {
+  if (!pinsOn) return;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  // nearest first; a pin whose label would overlap one already placed shows only its number
+  for (const P of pins) { pinV.copy(P.p).project(camera); P.x = ((pinV.x + 1) / 2) * w; P.y = ((1 - pinV.y) / 2) * h; P.z = pinV.z; }
+  const placed = [];
+  for (const P of [...pins].sort((a, b) => a.z - b.z)) {
+    const vis = P.z < 1 && P.x > -20 && P.x < w + 20 && P.y > 40 && P.y < h + 20;
+    P.b.style.display = vis ? '' : 'none';
+    if (!vis) continue;
+    const bw = P.full || (P.full = P.b.offsetWidth || 140);
+    const r = [P.x - bw / 2, P.y - 32, P.x + bw / 2, P.y];
+    const hit = placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+    P.b.classList.toggle('mini', hit);
+    if (!hit) placed.push(r);
+    P.b.style.transform = `translate(${P.x}px, ${P.y}px) translate(-50%, -100%)`;
+  }
+}
 
 // ------------------------------------------------------------------ sizing, visibility, adaptive quality
 let dpr = CFG.dpr;
@@ -453,6 +667,7 @@ function frame(now) {
   const dt = Math.min(0.05, clock.getDelta());
   U.uTime.value += dt;
   stepAnim(now);
+  stepTween(now);
   controls.update(dt);
   // keep the camera above ground and the pivot near the site
   if (camera.position.y < 1.2) camera.position.y = 1.2;
@@ -461,18 +676,21 @@ function frame(now) {
   controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 80);
   life.update(dt, U.uTime.value, U.uNight.value);
   envTimer += dt; shadowTimer += dt;
-  // while the slider is dragged, refresh shadows at most ~20 times a second
+  // while the sun moves, refresh shadows at most ~20 times a second
   if (shadowDirty && shadowTimer > 0.05) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; shadowTimer = 0; }
   if (envDirty && envTimer > 0.18) { updateEnv(); envDirty = false; envTimer = 0; }
+  units.tick(U.uTime.value);
   if (composer) composer.render(); else renderer.render(scene, camera);
+  updatePins();
   adapt(now - last);
   last = now;
 }
 
 // ------------------------------------------------------------------ start
-const t0 = Q.has('time') ? THREE.MathUtils.clamp(parseFloat(Q.get('time')) || 0, 0, 1) : 0.42;
-slider.value = String(Math.round(t0 * 1000));
-setTime(t0, { env: 'now' });
+if (Q.has('time')) setTime(THREE.MathUtils.clamp(parseFloat(Q.get('time')) || 0, 0, 1), { env: 'now' });
+else setMode(Q.get('mode') === 'night' ? 'night' : 'day', false);
+if (Q.has('time')) document.querySelectorAll('#dn [data-mode]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.mode === 'night') === (state.t < 0.35))));
+if (['studio', 'one', 'two', 'all'].includes(Q.get('filter'))) setFilter(Q.get('filter'));
 setLife(Q.get('life') === '1');
 resize();
 jumpTo(VIEWS[Q.get('view')] ? Q.get('view') : 'aerial');
@@ -485,15 +703,32 @@ async function start() {
     loader.classList.add('done');
     if (Q.get('tour') === '1') startTour();
     else { hint.classList.add('show'); hintTimer = setTimeout(hideHint, 4200); }
+    const want = Q.get('unit') && units.units.find((u) => u.no === Q.get('unit'));
+    if (want) select(want.id, { fly: true });
   }));
 }
 start();
 
 // expose for debugging and for host pages (postMessage API)
-window.aurora = { setTime: (t) => { slider.value = String(t * 1000); setTime(t, { env: "now" }); }, flyTo, jumpTo, setLife, renderer, scene, camera, controls, tier, D, buildMs };
+window.aurora = {
+  setMode, setTime: (t) => setTime(t, { env: 'now' }), flyTo, jumpTo, setLife, setFilter: (f) => { units.set({ filter: null }); setFilter(f); },
+  selectUnit: (no) => { const u = units.units.find((x) => x.no === String(no)); if (u) select(u.id, { fly: true }); }, units: units.units,
+  renderer, scene, camera, controls, tier, D, buildMs,
+};
 addEventListener('message', (e) => {
   const m = e.data || {};
+  if (m.type === 'aurora:mode') setMode(m.value);
   if (m.type === 'aurora:setTime' && typeof m.value === 'number') window.aurora.setTime(THREE.MathUtils.clamp(m.value, 0, 1));
   if (m.type === 'aurora:view' && VIEWS[m.value]) flyTo(m.value);
   if (m.type === 'aurora:life') setLife(!!m.value);
+  if (m.type === 'aurora:filter') window.aurora.setFilter(m.value);
+  if (m.type === 'aurora:unit') window.aurora.selectUnit(m.value);
+  if (m.type === 'aurora:config') {
+    if (Array.isArray(m.paymentPlan) && m.paymentPlan.length) cfg.paymentPlan = m.paymentPlan;
+    if (m.prices && typeof m.prices === 'object') Object.assign(cfg.prices, m.prices);
+    if (typeof m.currency === 'string') cfg.currency = m.currency;
+    if (typeof m.enquireUrl === 'string') cfg.enquireUrl = m.enquireUrl;
+    if (typeof m.planNote === 'string') cfg.planNote = m.planNote;
+    if (units.state.selected >= 0) renderCard();
+  }
 });

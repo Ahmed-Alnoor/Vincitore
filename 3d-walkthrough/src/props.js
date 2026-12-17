@@ -92,6 +92,8 @@ export function buildProps() {
     }), 'leafCypress'],
   ]);
   P.define('palm', palmParts({}));
+  // tall coconut palm with a curved trunk and arching fronds (resort courtyard)
+  P.define('coco', palmParts({ height: 10.5, r: 0.21, lean: 1.35, n: 18, len: 4.9, crown: 0.3 }));
   P.define('bloom', [[cards({ n: 18, center: [0, 0.8, 0], radii: [1.1, 0.75, 1.1], size: [0.7, 1.1] }), 'leafBloom']]);
   P.define('bloomTall', [ // bougainvillea spilling over roof corners
     [cards({ n: 30, center: [0, 1.4, 0], radii: [1.8, 1.3, 1.8], size: [0.9, 1.4] }), 'leafBloom'],
