@@ -2,7 +2,7 @@
 Saved as SVG, PNG and PDF in the brand folder."""
 import cairosvg
 from fontTools.ttLib import TTFont
-from make_logo import text_path, mark, SERIF, SANS, OUT, GOLD, IVORY, NAVY, CHAMPAGNE, STONE_DARK
+from make_logo import text_path, horizontal, stacked, SERIF, SANS, OUT, GOLD, IVORY, NAVY, CHAMPAGNE, STONE_DARK
 
 SANS_MED = TTFont("/tmp/fonts/montserrat600.ttf")
 LIGHT = TTFont("/tmp/fonts/montserrat300.ttf")
@@ -29,13 +29,13 @@ def label(text, x, y, fill=GOLD):
     t(SANS_MED, text.upper(), 11, x, y, fill, tracking=0.28)
 
 
-def wordmark(x, y, word_col, sub_col, scale=1.0):
-    m, mw = mark(x, y, 56 * scale, GOLD)
-    parts.append(m)
-    tx = x + mw + 18 * scale
-    ww = t(SERIF, "AURORA", 27 * scale, tx, y + 33 * scale, word_col, tracking=0.34)
-    _, sw = text_path(SANS, "RESIDENCES", 8.6 * scale, 0.52)
-    t(SANS, "RESIDENCES", 8.6 * scale, tx + (ww - sw) / 2, y + 54 * scale, sub_col, tracking=0.52)
+def place(svgtext, cx, cy, scale=1.0):
+    """Put a logo SVG from make_logo on the board, centred on (cx, cy)."""
+    import re
+    vb = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svgtext)
+    w, h = float(vb.group(1)) * scale, float(vb.group(2)) * scale
+    inner = svgtext.split('</title>', 1)[1].rsplit('</svg>', 1)[0]
+    parts.append(f'<g transform="translate({cx - w / 2:.2f},{cy - h / 2:.2f}) scale({scale})">{inner}</g>')
 
 
 # Background
@@ -47,28 +47,26 @@ t(SERIF, "Aurora Residences", 44, 64, 128, IVORY)
 t(LIGHT, "Boutique living in Arjan, Dubai. A fictional project made for a candidate assessment.", 15, 64, 158, STONE)
 parts.append(f'<path d="M64 192 H{W - 64}" stroke="{LINE}"/>')
 
-# 1. Logo on dark and on light, plus icons
+# 1. Logo, text only: AURORA by Vincitore, on dark and on light
 label("Logo", 64, 236)
-parts.append(f'<rect x="64" y="256" width="460" height="200" fill="{NAVY}"/>')
-wordmark(64 + 70, 256 + 64, IVORY, CHAMPAGNE, 1.15)
-parts.append(f'<rect x="544" y="256" width="460" height="200" fill="{IVORY}"/>')
-wordmark(544 + 70, 256 + 64, NAVY, STONE_DARK, 1.15)
-# icons
-parts.append(f'<rect x="1024" y="256" width="200" height="200" fill="{NAVY}"/>')
-m, _ = mark(1024 + 100 - 80 * 40 / 56 / 2, 256 + 60, 80, GOLD, line_w=2.4)
-parts.append(m)
-parts.append(f'<rect x="1244" y="256" width="200" height="200" fill="{IVORY}"/>')
-m, _ = mark(1244 + 100 - 80 * 40 / 56 / 2, 256 + 60, 80, GOLD, line_w=2.4)
-parts.append(m)
-t(LIGHT, "The mark is an arched window with the first light rising inside it: a home, and a new day.", 13, 64, 484, STONE)
-t(LIGHT, "Keep it small and calm. Minimum height 24 px on screen. Clear space equal to the mark's width.", 13, 64, 504, STONE)
+tiles = [
+    (64, 420, NAVY, horizontal(IVORY, CHAMPAGNE, GOLD), 1.15),
+    (504, 420, IVORY, horizontal(NAVY, STONE_DARK, GOLD), 1.15),
+    (944, 286, NAVY, stacked(IVORY, CHAMPAGNE, GOLD), 1.15),
+    (1250, 286, IVORY, stacked(NAVY, STONE_DARK, GOLD), 1.15),
+]
+for x, w, bg, logo, sc in tiles:
+    parts.append(f'<rect x="{x}" y="256" width="{w}" height="200" fill="{bg}"/>')
+    place(logo, x + w / 2, 356, sc)
+t(LIGHT, "Text only, no symbol. AURORA in Montserrat Light, by Vincitore in Montserrat Medium.", 13, 64, 484, STONE)
+t(LIGHT, "Keep it small and calm. Minimum height 24 px on screen. Clear space equal to the height of the A.", 13, 64, 504, STONE)
 
 # 2. Colour palette
 label("Colours", 64, 556)
 swatches = [
     ("Midnight", MIDNIGHT, "Page background", IVORY),
     ("Navy", NAVY, "Panels, light-logo text", IVORY),
-    ("Aurora gold", GOLD, "Accent, buttons, mark", MIDNIGHT),
+    ("Aurora gold", GOLD, "Accent, buttons, logo line", MIDNIGHT),
     ("Champagne", CHAMPAGNE, "Prices, highlights", MIDNIGHT),
     ("Ivory", IVORY, "Text on dark, light pages", MIDNIGHT),
     ("Stone", STONE, "Secondary text", MIDNIGHT),
