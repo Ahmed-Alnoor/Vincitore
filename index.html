@@ -17,10 +17,10 @@
                      https://images.unsplash.com/photo-1624204386084-dd8c05e32226?w=1600&q=70&auto=format&fit=crop 1600w"
         imagesizes="100vw">
 
-  <!-- Two fonts: Cormorant Garamond for headings, Jost for text. "swap" shows text instantly -->
+  <!-- Montserrat for all English text (thin to bold), Tajawal for Arabic. "swap" shows text instantly -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700&family=Tajawal:wght@200;300;400;500;700&display=swap" rel="stylesheet">
 
   <style>
     /* =========================================================
@@ -37,8 +37,8 @@
       --gold: #b79a5b;          /* Aurora gold: accent */
       --champagne: #e5d3a8;     /* Champagne: prices and highlights */
       --teal: #4e8c82;          /* Aurora teal: hero glow only */
-      --serif: "Cormorant Garamond", Georgia, serif;
-      --sans: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --serif: "Montserrat", "Tajawal", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --sans: "Montserrat", "Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -65,8 +65,10 @@
       text-transform: uppercase;
       color: var(--gold);
     }
-    h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
-    h2 { font-size: clamp(32px, 8vw, 44px); margin: 14px 0 18px; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 200; line-height: 1.15; letter-spacing: -0.01em; }
+    h1 strong, h2 strong { font-weight: 600; }
+    :lang(ar), [dir="rtl"] { font-family: "Tajawal", var(--sans); }
+    h2 { font-size: clamp(28px, 7vw, 40px); margin: 14px 0 18px; }
 
     /* Main button */
     .btn {
@@ -132,7 +134,7 @@
     }
     .brand img { display: inline-block; height: 34px; width: auto; }
 
-    .hero h1 { font-size: clamp(44px, 12vw, 72px); margin: 14px 0 18px; }
+    .hero h1 { font-size: clamp(38px, 10.5vw, 64px); margin: 14px 0 18px; }
     .hero p.lead { color: #d9d3c8; font-size: 17px; margin-bottom: 32px; max-width: 30em; }
     .hero .btn { max-width: 360px; }
 
@@ -157,7 +159,7 @@
     .feature-list { display: grid; gap: 0; }
     .feature { display: grid; grid-template-columns: 44px 1fr; gap: 8px 12px; padding: 24px 0; border-top: 1px solid var(--line); }
     .feature:first-child { border-top: 0; padding-top: 0; }
-    .feature .num { font: 400 22px/1.2 var(--serif); color: var(--gold); }
+    .feature .num { font: 300 20px/1.2 var(--serif); color: var(--gold); }
     .feature h3 { font-size: 24px; }
     .feature p { grid-column: 2; color: var(--muted); font-size: 15px; }
     .photo { margin-top: 36px; }
@@ -172,13 +174,13 @@
     .card h3 { font-size: 28px; margin-bottom: 6px; }
     .card .meta { font-size: 14px; color: var(--muted); }
     .card .price { margin-top: 14px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-    .card .price strong { display: block; font: 400 26px/1.2 var(--serif); letter-spacing: 0; text-transform: none; color: var(--champagne); }
+    .card .price strong { display: block; font: 600 22px/1.2 var(--serif); letter-spacing: 0; text-transform: none; color: var(--champagne); }
 
     /* Payment plan bar */
     .plan { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 28px; border: 1px solid var(--line); background: var(--navy); }
     .plan div { padding: 18px 12px; text-align: center; border-left: 1px solid var(--line); }
     .plan div:first-child { border-left: 0; }
-    .plan strong { display: block; font: 400 32px/1 var(--serif); color: var(--champagne); }
+    .plan strong { display: block; font: 600 28px/1 var(--serif); color: var(--champagne); }
     .plan span { display: block; margin-top: 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
     .note { font-size: 13px; margin-top: 14px; color: var(--muted); }
 
@@ -296,12 +298,12 @@
 
     <!-- Logo: kept small on purpose. Files are in the brand folder -->
     <div class="brand">
-      <img src="brand/aurora-logo-horizontal-dark.svg" alt="Aurora Residences" width="129" height="34">
+      <img src="brand/aurora-logo-horizontal-dark.svg" alt="Aurora Residences" width="114" height="34">
     </div>
 
     <div class="wrap">
       <p class="eyebrow">Arjan, Dubai · Off-plan</p>
-      <h1>Quiet light, above the city.</h1>
+      <h1>Quiet light, <strong>above the city.</strong></h1>
       <p class="lead">A boutique collection of 180 studios, one and two-bedroom homes, designed for people who want calm, space and a well-made home.</p>
       <a class="btn" href="#enquire">Register your interest</a>
     </div>
@@ -518,7 +520,7 @@
 
   <footer>
     <div class="wrap">
-      <img class="footer-logo" src="brand/aurora-logo-horizontal-dark.svg" alt="Aurora Residences" width="106" height="28" loading="lazy">
+      <img class="footer-logo" src="brand/aurora-logo-horizontal-dark.svg" alt="Aurora Residences" width="94" height="28" loading="lazy">
       <p>Aurora Residences is a fictional project created for a candidate assessment. Sizes, prices and dates are illustrative.</p>
       <p>Photos from Unsplash by Tobias Wilden, Aalo Lens, Melrose By The Lake, Spacejoy, Akira Ishii, eran design, Fabien Bellanger and Ali Raoufian.</p>
     </div>

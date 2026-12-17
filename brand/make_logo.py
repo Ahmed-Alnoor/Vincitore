@@ -9,8 +9,8 @@ FONTS = "/tmp/fonts"
 OUT = "/mnt/project-files/vincitore/brand"
 os.makedirs(OUT, exist_ok=True)
 
-SERIF = TTFont(f"{FONTS}/cg500.ttf")
-SANS = TTFont(f"{FONTS}/jost400.ttf")
+SERIF = TTFont(f"{FONTS}/montserrat300.ttf")   # wordmark: Montserrat Light
+SANS = TTFont(f"{FONTS}/montserrat500.ttf")    # RESIDENCES: Montserrat Medium
 
 GOLD = "#B79A5B"
 IVORY = "#F4EFE6"
@@ -82,13 +82,13 @@ def horizontal(word_col, sub_col, gold, bg=None):
     pad = 8
     mh = 56
     m, mw = mark(pad, pad, mh, gold)
-    word_d, word_w = text_path(SERIF, "AURORA", 34, tracking=0.32)
-    sub_d, sub_w = text_path(SANS, "RESIDENCES", 10.5, tracking=0.42)
+    word_d, word_w = text_path(SERIF, "AURORA", 27, tracking=0.34)
+    sub_d, sub_w = text_path(SANS, "RESIDENCES", 8.6, tracking=0.52)
     tx = pad + mw + 18
     # centre RESIDENCES under AURORA
     sub_x = tx + (word_w - sub_w) / 2
     body = (m +
-            f'<path transform="translate({tx:.2f},{pad + 34:.2f})" d="{word_d}" fill="{word_col}"/>' +
+            f'<path transform="translate({tx:.2f},{pad + 33:.2f})" d="{word_d}" fill="{word_col}"/>' +
             f'<path transform="translate({sub_x:.2f},{pad + 54:.2f})" d="{sub_d}" fill="{sub_col}"/>')
     return svg(tx + word_w + pad, mh + pad * 2, body, bg)
 
@@ -96,8 +96,8 @@ def horizontal(word_col, sub_col, gold, bg=None):
 def stacked(word_col, sub_col, gold, bg=None):
     """Mark on top, wordmark centred below."""
     pad = 10
-    word_d, word_w = text_path(SERIF, "AURORA", 34, tracking=0.32)
-    sub_d, sub_w = text_path(SANS, "RESIDENCES", 10.5, tracking=0.42)
+    word_d, word_w = text_path(SERIF, "AURORA", 27, tracking=0.34)
+    sub_d, sub_w = text_path(SANS, "RESIDENCES", 8.6, tracking=0.52)
     W = word_w + pad * 2
     mh = 50
     m, mw = mark((W - mh * 40 / 56) / 2, pad, mh, gold)

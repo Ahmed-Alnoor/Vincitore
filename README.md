@@ -82,4 +82,4 @@ If you edit `Code.gs` later, always redeploy as a new version of the same deploy
 
 ## Brand
 
-The `brand` folder holds the Aurora Residences logo (horizontal and stacked, dark and light, SVG and PNG), a square icon, and the one-page brand board (PNG, PDF, SVG). `make_logo.py` and `make_board.py` rebuild them from the Cormorant Garamond and Jost font files.
+The `brand` folder holds the Aurora Residences logo (horizontal and stacked, dark and light, SVG and PNG), a square icon, and the one-page brand board (PNG, PDF, SVG). `make_logo.py` and `make_board.py` rebuild them from the Montserrat and Montserrat (Arabic: Tajawal) font files.
