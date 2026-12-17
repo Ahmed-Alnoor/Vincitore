@@ -28,7 +28,11 @@ const COLUMNS = [
   'fbclid',
   'gclid',
   'page_url',
-  'lead_status'
+  'lead_status',
+  // Added later, so they sit at the end and older rows keep their places
+  'buyer_type',     // Home buyer, Investor or Broker
+  'agency',         // brokers only: agency name and RERA BRN
+  'form_location'   // which form on the page sent the lead
 ];
 
 /**
@@ -95,6 +99,9 @@ function getLeadsSheet() {
     sheet.appendRow(COLUMNS);
     sheet.getRange(1, 1, 1, COLUMNS.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < COLUMNS.length) {
+    // An older sheet: add the headings of the new columns
+    sheet.getRange(1, 1, 1, COLUMNS.length).setValues([COLUMNS]).setFontWeight('bold');
   }
   return sheet;
 }
