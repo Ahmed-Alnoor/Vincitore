@@ -472,10 +472,10 @@ function renderCard() {
   if (!u) return;
   const T = TYPES[u.type], C = CATS[u.cat];
   card.style.setProperty('--c', C.color);
-  card.querySelector('.no').textContent = `Residence ${u.no}`;
-  card.querySelector('h2').textContent = `${T.name} \u00b7 Option ${T.option}`;
-  card.querySelector('.sub').textContent = T.title;
-  card.querySelector('.meta').innerHTML = `<span class="pill cat" style="--c:${C.color}">${esc(C.label)}</span><span class="pill">Level ${u.floor}</span><span class="pill">${esc(u.views.join(' & '))} view${u.views.length > 1 ? 's' : ''}</span><span class="pill">${fmtA(T.total)} m\u00b2</span>`;
+  card.querySelector('h2').textContent = `Residence ${u.no}`;
+  card.querySelector('.pl').textContent = `${C.short || C.label} ${T.option} \u00b7 Level ${u.floor} \u00b7 ${fmtA(T.total)} m\u00b2`;
+  card.querySelector('.sub').textContent = `${T.name}, option ${T.option} \u2014 ${T.title}`;
+  card.querySelector('.meta').innerHTML = `<span class="pill cat" style="--c:${C.color}">${esc(C.label)}</span><span class="pill">${esc(u.views.join(' & '))} view${u.views.length > 1 ? 's' : ''}</span>`;
   card.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
   let h = '';
   if (tab === 'overview') {
@@ -502,31 +502,98 @@ function renderCard() {
   const img = cardBody.querySelector('.plan');
   if (img) img.addEventListener('click', () => { $('lightbox').querySelector('img').src = T.plan; $('lightbox').classList.add('open'); });
   $('btnPay').textContent = tab === 'pay' ? (cfg.enquireUrl || embedded ? 'Enquire' : 'Floor plan') : 'Payment plan';
+  placeSheet();
 }
+
+// On phones the card is a bottom sheet: it rests low with the residence number and key facts
+// ("peek"), and swipes or taps up to the full details. Larger screens keep the side panel.
+const sheetMQ = matchMedia('(max-width: 759px)');
+const moreBtn = card.querySelector('.more');
+let sheetState = 'peek';
+function sheetMetrics() {
+  const ch = card.offsetHeight;
+  const top = card.getBoundingClientRect().top;
+  const peekH = card.querySelector('.peekline').getBoundingClientRect().bottom - top + 16 + (parseFloat(getComputedStyle(card).paddingBottom) || 0);
+  return { ch, peek: Math.max(0, ch - peekH) };
+}
+function placeSheet() {
+  const full = sheetState === 'full';
+  card.classList.toggle('full', full);
+  moreBtn.querySelector('span').textContent = full ? 'Less' : 'Details';
+  moreBtn.setAttribute('aria-expanded', String(full));
+  if (!card.classList.contains('open') || !sheetMQ.matches) { card.style.transform = ''; return; }
+  card.style.transform = full ? 'translateY(0px)' : `translateY(${sheetMetrics().peek}px)`;
+}
+function setSheet(s) { sheetState = s; placeSheet(); }
+addEventListener('resize', placeSheet);
+sheetMQ.addEventListener?.('change', placeSheet);
+let sdrag = null;
+function sheetDown(e) {
+  if (!sheetMQ.matches || !card.classList.contains('open') || e.target.closest('.x')) return;
+  const { ch, peek } = sheetMetrics();
+  const base = sheetState === 'full' ? 0 : peek;
+  sdrag = { y: e.clientY, base, off: base, ch, peek, moved: false, vy: 0, ly: e.clientY, lt: performance.now() };
+  card.style.transition = 'none';
+  e.currentTarget.setPointerCapture?.(e.pointerId);
+}
+function sheetMove(e) {
+  if (!sdrag) return;
+  const dy = e.clientY - sdrag.y;
+  if (Math.abs(dy) > 6) sdrag.moved = true;
+  if (!sdrag.moved) return;
+  let off = sdrag.base + dy;
+  if (off < 0) off *= 0.3; // rubber band above the top
+  sdrag.off = Math.min(sdrag.ch, off);
+  const now = performance.now();
+  if (now > sdrag.lt) { sdrag.vy = 0.7 * sdrag.vy + 0.3 * ((e.clientY - sdrag.ly) / (now - sdrag.lt)); sdrag.ly = e.clientY; sdrag.lt = now; }
+  card.style.transform = `translateY(${sdrag.off}px)`;
+}
+function sheetUp(e) {
+  if (!sdrag) return;
+  const d = sdrag; sdrag = null;
+  card.style.transition = '';
+  if (e.type === 'pointercancel') { placeSheet(); return; }
+  if (!d.moved) { setSheet(sheetState === 'full' ? 'peek' : 'full'); return; } // a tap toggles
+  if (d.off > d.peek + 48 || (d.vy > 0.9 && d.base === d.peek)) { closeCard(); return; }
+  if (d.vy < -0.35) setSheet('full');
+  else if (d.vy > 0.35) setSheet('peek');
+  else if (d.base === d.peek) setSheet(d.off < d.peek - 50 ? 'full' : 'peek');
+  else setSheet(d.off > 50 ? 'peek' : 'full');
+}
+for (const el of [card.querySelector('.grab'), card.querySelector('.card-head')]) {
+  el.addEventListener('pointerdown', sheetDown);
+  el.addEventListener('pointermove', sheetMove);
+  el.addEventListener('pointerup', sheetUp);
+  el.addEventListener('pointercancel', sheetUp);
+}
+// keyboard users: Enter or Space on the Details button
+moreBtn.addEventListener('click', (e) => { if (e.detail === 0) setSheet(sheetState === 'full' ? 'peek' : 'full'); });
 function select(id, { fly = false } = {}) {
   units.set({ selected: id, hover: -1 });
   hideTip();
   if (id < 0) { closeCard(); return; }
   tab = 'overview';
-  renderCard();
+  if (!card.classList.contains('open')) sheetState = 'peek';
   card.classList.add('open'); card.setAttribute('aria-hidden', 'false');
+  renderCard();
   document.body.classList.add('sheet');
   closeAmen();
   if (fly) { stopTour(); flyTo(units.viewOf(id)); }
   if (embedded) parent.postMessage({ type: 'aurora:unit', unit: unitInfo(units.units[id]) }, '*');
 }
 function closeCard() {
-  card.classList.remove('open'); card.setAttribute('aria-hidden', 'true');
+  card.classList.remove('open', 'full'); card.setAttribute('aria-hidden', 'true');
+  card.style.transform = ''; sheetState = 'peek';
   document.body.classList.remove('sheet');
   if (units.state.selected >= 0) units.set({ selected: -1 });
 }
 const unitInfo = (u) => ({ no: u.no, floor: u.floor, type: `${TYPES[u.type].name} ${TYPES[u.type].option}`, title: TYPES[u.type].title, total_m2: TYPES[u.type].total });
-card.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; renderCard(); }));
+card.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; setSheet('full'); renderCard(); }));
 card.querySelector('[data-close]').addEventListener('click', closeCard);
-$('btnLocate').addEventListener('click', () => { if (units.state.selected >= 0) { stopTour(); flyTo(units.viewOf(units.state.selected)); } });
+$('btnLocate').addEventListener('click', () => { if (units.state.selected >= 0) { stopTour(); setSheet('peek'); flyTo(units.viewOf(units.state.selected)); } });
 $('btnPay').addEventListener('click', () => {
   const u = units.units[units.state.selected];
-  if (tab !== 'pay') { tab = 'pay'; renderCard(); return; }
+  if (tab !== 'pay') { tab = 'pay'; setSheet('full'); renderCard(); return; }
   if (cfg.enquireUrl) window.open(cfg.enquireUrl.replace('{unit}', encodeURIComponent(u.no)), '_blank', 'noopener');
   else if (embedded) parent.postMessage({ type: 'aurora:enquire', unit: unitInfo(u) }, '*');
   else { tab = 'plan'; renderCard(); }
@@ -713,7 +780,7 @@ start();
 window.aurora = {
   setMode, setTime: (t) => setTime(t, { env: 'now' }), flyTo, jumpTo, setLife, setFilter: (f) => { units.set({ filter: null }); setFilter(f); },
   selectUnit: (no) => { const u = units.units.find((x) => x.no === String(no)); if (u) select(u.id, { fly: true }); }, units: units.units,
-  renderer, scene, camera, controls, tier, D, buildMs,
+  setSheet, renderer, scene, camera, controls, tier, D, buildMs,
 };
 addEventListener('message', (e) => {
   const m = e.data || {};

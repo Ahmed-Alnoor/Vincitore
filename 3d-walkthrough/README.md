@@ -17,6 +17,7 @@ An interactive 3D model of the AURORA residences that runs in the browser and is
 | ![Pool courtyard, day](previews/03-pool-courtyard-day.jpg) | ![Poolside at night](previews/05-poolside-night.jpg) |
 | ![All 2-bedroom homes highlighted](previews/06-highlight-2bed.jpg) | ![Residence card with payment plan](previews/07-residence-payment-plan.jpg) |
 | ![Amenity pins](previews/08-amenities.jpg) | ![Floor plan on a phone](previews/09-mobile-plan.jpg) |
+| ![A residence on a phone: the sheet rests low](previews/10-mobile-unit.jpg) | |
 
 ## Controls
 
@@ -25,7 +26,8 @@ An interactive 3D model of the AURORA residences that runs in the browser and is
 - **Residences** bar: Studio, 1 Bed, 2 Bed or All. Each choice highlights every matching home on the facades in its own colour. Tap the active chip again to clear the highlight.
 - **Homes:**
   - On a computer, hovering over a home outlines it and shows its number, type and size.
-  - A click (or a tap on a phone) opens the residence card, which has three tabs:
+  - A click opens the residence card, a cream panel on the right, which has three tabs.
+  - On a phone, a tap opens a small cream sheet at the bottom that shows only the residence number, type, level and size, so the building stays in view. Swipe it up (or tap **Details**) for the full card; swipe down to shrink it again, and swipe down once more to close it. The full card has three tabs:
     - **Overview**: description, interior and balcony or terrace areas in m² and sq ft, and room sizes.
     - **Floor plan**: tap the plan to enlarge it.
     - **Payment plan**: the price, the payment milestones and a progress bar.
