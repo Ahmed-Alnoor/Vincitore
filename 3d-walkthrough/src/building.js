@@ -226,7 +226,8 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
   deck.moveTo(-X + 0.8, -CZ + 0); // shape in (x, -z) plane
   deck.lineTo(X - 0.8, -CZ); deck.lineTo(X - 0.8, -(ZF - 0.8)); deck.lineTo(-X + 0.8, -(ZF - 0.8)); deck.lineTo(-X + 0.8, -CZ);
   // resort pool on the courtyard axis; a raised cascade pool at its head spills into it
-  const PW = 7.5, PZ0 = -9.6, PZ1 = 14.4; // 15 x 24 m
+  const PW = 10.5, PZ0 = -11.6, PZ1 = 21.0; // 21 x 32.6 m, the heart of the courtyard
+  const UW = 8.6; // half width of the raised cascade pool
   deck.holes.push(rectPath(-PW, -PZ1, 2 * PW, PZ1 - PZ0));
   const dg = new THREE.ExtrudeGeometry(deck, { depth: 1.6, bevelEnabled: false });
   dg.rotateX(-Math.PI / 2); dg.translate(0, 6.4, 0);
@@ -242,28 +243,28 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
   water.rotateX(-Math.PI / 2); water.translate(0, Y0 - 0.16, (PZ0 + PZ1) / 2);
   B.add('water', water);
   // coping (the head of the pool is the cascade wall)
-  for (const [x0, z0, x1, z1] of [[-PW - 0.55, PZ1, PW + 0.55, PZ1 + 0.55], [-PW - 0.55, PZ0 - 0.55, -PW, PZ1], [PW, PZ0 - 0.55, PW + 0.55, PZ1], [-PW, PZ0 - 0.55, -6.2, PZ0], [6.2, PZ0 - 0.55, PW, PZ0]]) {
+  for (const [x0, z0, x1, z1] of [[-PW - 0.55, PZ1, PW + 0.55, PZ1 + 0.55], [-PW - 0.55, PZ0 - 0.55, -PW, PZ1], [PW, PZ0 - 0.55, PW + 0.55, PZ1], [-PW, PZ0 - 0.55, -UW, PZ0], [UW, PZ0 - 0.55, PW, PZ0]]) {
     B.add('smooth', boxW(x0, Y0, z0, x1, Y0 + 0.06, z1));
   }
   // raised cascade pool
-  const UZ0 = PZ0 - 5.4, UH = 0.95;
-  B.add('smooth', boxW(-6.2, Y0 - 0.2, UZ0, 6.2, Y0 + UH, PZ0 + 0.1));
-  B.add('smooth', boxW(-6.4, Y0 + UH, UZ0 - 0.2, 6.4, Y0 + UH + 0.08, UZ0 + 0.35));
-  for (const sx of [-1, 1]) B.add('smooth', boxW(Math.min(sx * 6.4, sx * 5.85), Y0 + UH, UZ0 - 0.2, Math.max(sx * 6.4, sx * 5.85), Y0 + UH + 0.08, PZ0 + 0.1));
-  B.add('water', new THREE.PlaneGeometry(11.7, PZ0 - UZ0 - 0.25).rotateX(-Math.PI / 2).translate(0, Y0 + UH + 0.02, (UZ0 + 0.35 + PZ0 + 0.1) / 2));
-  B.add('water', new THREE.PlaneGeometry(11.7, UH + 0.15).translate(0, Y0 - 0.16 + (UH + 0.2) / 2, PZ0 + 0.13)); // sheet of falling water
-  for (let x = -5; x <= 5; x += 2.5) glows.push([new THREE.Vector3(x, Y0 + 0.2, PZ0 + 0.5), 1.8, 'pool']);
-  for (let x = -4.5; x <= 4.5; x += 3) glows.push([new THREE.Vector3(x, Y0 + UH - 0.2, PZ0 - 2.6), 2.0, 'pool']);
+  const UZ0 = PZ0 - 5.0, UH = 0.95;
+  B.add('smooth', boxW(-UW, Y0 - 0.2, UZ0, UW, Y0 + UH, PZ0 + 0.1));
+  B.add('smooth', boxW(-UW - 0.2, Y0 + UH, UZ0 - 0.2, UW + 0.2, Y0 + UH + 0.08, UZ0 + 0.35));
+  for (const sx of [-1, 1]) B.add('smooth', boxW(Math.min(sx * (UW + 0.2), sx * (UW - 0.35)), Y0 + UH, UZ0 - 0.2, Math.max(sx * (UW + 0.2), sx * (UW - 0.35)), Y0 + UH + 0.08, PZ0 + 0.1));
+  B.add('water', new THREE.PlaneGeometry(2 * UW - 0.7, PZ0 - UZ0 - 0.25).rotateX(-Math.PI / 2).translate(0, Y0 + UH + 0.02, (UZ0 + 0.35 + PZ0 + 0.1) / 2));
+  B.add('water', new THREE.PlaneGeometry(2 * UW - 0.7, UH + 0.15).translate(0, Y0 - 0.16 + (UH + 0.2) / 2, PZ0 + 0.13)); // sheet of falling water
+  for (let x = -7.5; x <= 7.5; x += 2.5) glows.push([new THREE.Vector3(x, Y0 + 0.2, PZ0 + 0.5), 1.8, 'pool']);
+  for (let x = -6; x <= 6; x += 3) glows.push([new THREE.Vector3(x, Y0 + UH - 0.2, PZ0 - 2.6), 2.0, 'pool']);
   // ring fountain in the middle of the pool
   const FC = (PZ0 + PZ1) / 2 + 1;
   B.add('smooth', new THREE.CylinderGeometry(0.55, 0.75, Y0 + 0.25 - PY, 20).translate(0, (PY + Y0 + 0.25) / 2, FC));
   B.add('water', new THREE.CircleGeometry(0.5, 16).rotateX(-Math.PI / 2).translate(0, Y0 + 0.26, FC));
   B.add('water', new THREE.CylinderGeometry(0.05, 0.16, 1.6, 8, 1, true).translate(0, Y0 + 1.0, FC)); // jet
   glows.push([new THREE.Vector3(0, Y0 + 0.9, FC), 2.6, 'pool']);
-  for (let a = 0; a < 10; a++) glows.push([new THREE.Vector3(Math.cos(a * 0.628) * 2.6, Y0 - 0.45, FC + Math.sin(a * 0.628) * 2.6), 1.5, 'pool']);
+  for (let a = 0; a < 10; a++) glows.push([new THREE.Vector3(Math.cos(a * 0.628) * 3.6, Y0 - 0.45, FC + Math.sin(a * 0.628) * 3.6), 1.5, 'pool']);
   // underwater lights along the sides and the boulevard end
   for (let z = PZ0 + 1.8; z <= PZ1 - 1.5; z += 3) glows.push([new THREE.Vector3(-PW + 0.3, Y0 - 0.5, z), 2.2, 'pool'], [new THREE.Vector3(PW - 0.3, Y0 - 0.5, z), 2.2, 'pool']);
-  for (let x = -5.5; x <= 5.5; x += 2.75) glows.push([new THREE.Vector3(x, Y0 - 0.5, PZ1 - 0.3), 2.0, 'pool']);
+  for (let x = -8.5; x <= 8.5; x += 2.83) glows.push([new THREE.Vector3(x, Y0 - 0.5, PZ1 - 0.3), 2.0, 'pool']);
 
   // ---------------------------------------------------------------- residential facades
   const outer = [
@@ -557,37 +558,37 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
 
   // ---- resort pool garden: palm islands along the pool, white umbrellas over pairs of
   //      loungers toward the colonnades, a formal garden and steps up to the atrium
-  const LG = 5, LP = (PZ1 - PZ0) / LG;
+  const LG = 6, LP = (PZ1 - PZ0) / LG;
   for (const s of [-1, 1]) {
     // palm islands beside the pool, paths between them
-    for (let k = 0; k < 3; k++) {
-      const z0 = PZ0 - 0.2 + k * 8.2;
-      island(s * 9.9, z0 + 3.4, 2.8, 6.6, 'coco');
+    for (let k = 0; k < 4; k++) {
+      const z0 = PZ0 + k * (PZ1 - PZ0) / 4;
+      island(s * 12.55, z0 + (PZ1 - PZ0) / 8, 2.5, 6.4, 'coco');
     }
     // lounger pairs facing the pool with an umbrella between each pair
     for (let g = 0; g < LG; g++) {
       const zc = PZ0 + LP * (g + 0.5);
-      for (const dz of [-0.95, 0.95]) P.add('lounger', mtxW(s * 13.4, Y0, zc + dz, s > 0 ? -Math.PI / 2 : Math.PI / 2));
-      P.add('umbrella', mtxW(s * 14.8, Y0, zc, Math.PI / 4, 1.1));
-      if (g < LG - 1) tree(g % 2 ? 'palm' : 'coco', s * 15.4, zc + LP / 2, g % 2 ? 0.95 : 0.85);
+      for (const dz of [-0.95, 0.95]) P.add('lounger', mtxW(s * 15.3, Y0, zc + dz, s > 0 ? -Math.PI / 2 : Math.PI / 2));
+      P.add('umbrella', mtxW(s * 16.7, Y0, zc, Math.PI / 4, 1.1));
+      if (g < LG - 1) tree(g % 2 ? 'palm' : 'coco', s * 16.9, zc + LP / 2, g % 2 ? 0.95 : 0.85);
     }
     // lanterns along the walk beside the colonnade
-    for (let z = PZ0 + 1; z <= PZ1; z += 4.8) { P.add('lantern', mtxW(s * 17.4, Y0, z, 0, 0.8)); lightAt(s * 17.4, Y0 + 0.45, z, 0.9, 3.5); }
+    for (let z = PZ0 + 1; z <= PZ1; z += 5.4) { P.add('lantern', mtxW(s * 18.7, Y0, z, 0, 0.8)); lightAt(s * 18.7, Y0 + 0.45, z, 0.9, 3.5); }
   }
 
   // ---- colonnade walks along both wings: stone columns, walnut beams, climbing
   //      bougainvillea, hanging lanterns, marble inlay floor and lounge niches
-  const CW0 = -20, CW1 = 24, CI = 19.6, CO = 24.2, CH = 3.0;
+  const CW0 = -20, CW1 = 24, CI = 19.6, CO = 24.6, CH = 4.6; // double-height arcade walk
   const nCol = 11, step = (CW1 - CW0) / (nCol - 1);
   for (const s of [-1, 1]) {
     const xi = s * CI, xo = s * CO, xm = s * (CI + CO) / 2;
     for (let i = 0; i < nCol; i++) {
       const z = CW0 + i * step;
-      P.add('colCol', mtxW(xi, Y0, z)); P.add('colCol', mtxW(xo, Y0, z));
+      P.add('colCol', mtxW(xi, Y0, z, 0, 1.3, CH / 3, 1.3)); P.add('colCol', mtxW(xo, Y0, z, 0, 1.3, CH / 3, 1.3));
     }
     // beams along each row and rafters across
-    for (const x of [xi, xo]) B.add('walnut', boxW(x - 0.16, Y0 + CH, CW0 - 0.4, x + 0.16, Y0 + CH + 0.32, CW1 + 0.4));
-    for (let z = CW0 - 0.2; z <= CW1 + 0.2; z += 0.62) B.add('walnut', boxW(Math.min(xi, xo) - 0.5, Y0 + CH + 0.32, z - 0.05, Math.max(xi, xo) + 0.5, Y0 + CH + 0.5, z + 0.05));
+    for (const x of [xi, xo]) B.add('smooth', boxW(x - 0.3, Y0 + CH, CW0 - 0.4, x + 0.3, Y0 + CH + 0.55, CW1 + 0.4));
+    for (let z = CW0 - 0.2; z <= CW1 + 0.2; z += 0.62) B.add('walnut', boxW(Math.min(xi, xo) - 0.5, Y0 + CH + 0.55, z - 0.06, Math.max(xi, xo) + 0.5, Y0 + CH + 0.75, z + 0.06));
     // floor: marble inlay runner with travertine borders
     B.add('inlay', boxW(Math.min(xi, xo) - 0.3, Y0, CW0 - 0.6, Math.max(xi, xo) + 0.3, Y0 + 0.02, CW1 + 0.6));
     for (const x of [xi - s * 0.45, xo + s * 0.45]) B.add('smooth', boxW(x - 0.12, Y0, CW0 - 0.6, x + 0.12, Y0 + 0.03, CW1 + 0.6));
@@ -596,21 +597,21 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
       // lounge niches facing the pool, alternating with canopy daybeds
       if (i % 3 === 1) P.add('daybed', mtxW(s * (CO - 1.35), Y0, z, s > 0 ? -Math.PI / 2 : Math.PI / 2));
       else lounge(s * (CO - 1.0), z, s > 0 ? -Math.PI / 2 : Math.PI / 2);
-      P.add('hangLantern', mtxW(xm, Y0 + CH, z));
-      lightAt(xm, Y0 + CH - 0.6, z, 1.2, 4.5);
-      if (rand() < 0.6) P.add('bloomTall', mtxW(xm + rr(-1, 1), Y0 + CH + 0.4, z + rr(-1, 1), rand() * 6, 0.85, 0.35, 0.9));
+      P.add('hangLantern', mtxW(xm, Y0 + CH - 0.6, z));
+      lightAt(xm, Y0 + CH - 1.2, z, 1.4, 5);
+      if (rand() < 0.6) P.add('bloomTall', mtxW(xm + rr(-1, 1), Y0 + CH + 0.6, z + rr(-1, 1), rand() * 6, 0.85, 0.35, 0.9));
     }
     // bougainvillea climbing the outer columns
-    for (let i = 0; i < nCol; i += 2) P.add('bloomTall', mtxW(xo, Y0 + 1.2, CW0 + i * step, rand() * 6, 0.35, 1.1, 0.35));
+    for (let i = 0; i < nCol; i += 2) P.add('bloomTall', mtxW(xo, Y0 + 1.6, CW0 + i * step, rand() * 6, 0.4, 1.6, 0.4));
   }
 
   // ---- formal garden before the atrium: steps up to a landing, box parterres, cypress columns
-  for (let k = 0; k < 3; k++) B.add('smooth', boxW(-7.5 + k * 0.4, Y0, -21.6 + k * 0.45, 7.5 - k * 0.4, Y0 + 0.16 * (k + 1), -16.8));
+  for (let k = 0; k < 3; k++) B.add('smooth', boxW(-7.5 + k * 0.4, Y0, -21.6 + k * 0.45, 7.5 - k * 0.4, Y0 + 0.16 * (k + 1), UZ0 - 0.3));
   B.add('inlay', boxW(-6.6, Y0 + 0.48, -21.6, 6.6, Y0 + 0.5, -18.0));
   for (const s of [-1, 1]) {
-    P.add('urn', mtxW(s * 7.2, Y0, -16.4, 0, 2.0));
-    lightAt(s * 7.2, Y0 + 1.6, -16.4, 1.1, 3);
-    const X0 = s > 0 ? 8.6 : -14.2, X1 = s > 0 ? 14.2 : -8.6, z0 = -22.6, z1 = -15.6;
+    P.add('urn', mtxW(s * 8.3, Y0, -17.6, 0, 2.0));
+    lightAt(s * 8.3, Y0 + 1.6, -17.6, 1.1, 3);
+    const X0 = s > 0 ? 9.4 : -14.8, X1 = s > 0 ? 14.8 : -9.4, z0 = -22.6, z1 = -15.6;
     for (const [a0, b0, a1, b1] of [[X0, z0, X1, z0 + 0.5], [X0, z1 - 0.5, X1, z1], [X0, z0, X0 + 0.5, z1], [X1 - 0.5, z0, X1, z1]]) B.add('hedge', boxW(a0, Y0, b0, a1, Y0 + 0.55, b1));
     B.add('grass', boxW(X0 + 0.5, Y0, z0 + 0.5, X1 - 0.5, Y0 + 0.06, z1 - 0.5));
     for (const xx of [X0 + 1.8, (X0 + X1) / 2, X1 - 1.8]) P.add('bloom', mtxW(xx, Y0 + 0.2, (z0 + z1) / 2, rand() * 6, 0.9, 0.7, 0.9));
@@ -624,20 +625,19 @@ export function buildBuilding({ B, P, glows, detail = 'high' }) {
 
   // ---- front garden: cabanas at the end of the pool, dining under umbrellas, lounges by the balustrade
   for (const s of [-1, 1]) {
-    P.add('cabana', mtxW(s * 9.6, Y0, PZ1 + 3.0, Math.PI));
-    glows.push([new THREE.Vector3(s * 9.6, Y0 + 2.4, PZ1 + 3.0), 1.2]);
-    for (const x of [13.4, 17.4]) for (const z of [17.6, 21.4]) { P.add('tableSet', mtxW(s * x, Y0, z, rand())); glows.push([new THREE.Vector3(s * x, Y0 + 0.85, z), 0.45]); }
-    P.add('umbrella', mtxW(s * 13.4, Y0, 19.5, Math.PI / 4, 1.1)); P.add('umbrella', mtxW(s * 17.4, Y0, 19.5, Math.PI / 4, 1.1));
-    P.add('urn', mtxW(s * 3.0, Y0, PZ1 + 1.5, 0, 2.0));
-    lightAt(s * 3.0, Y0 + 1.6, PZ1 + 1.5, 1.1, 3);
-    island(s * 5.6, 21.4, 4.2, 3.0, 'coco');
-    palmAt('palm', s * 10.2, 24.8, 1.0);
-    tree('olive', s * 17.4, 25.6, 1.3);
-    tree('stonePine', s * 11.2, 28.2, 0.85);
-    P.add('topiary', mtxW(s * 3.2, Y0, 27.2, 0, 1.0));
-    lounge(s * 6.6, 29.4, Math.PI);
-    lounge(s * 18.2, 30.0, Math.PI);
-    for (const x of [14.4, 22.4]) { P.add('lantern', mtxW(s * x, Y0, 24.2, 0, 0.8)); lightAt(s * x, Y0 + 0.45, 24.2, 0.9, 3.5); }
+    P.add('cabana', mtxW(s * 8.6, Y0, PZ1 + 2.7, Math.PI));
+    glows.push([new THREE.Vector3(s * 8.6, Y0 + 2.4, PZ1 + 2.7), 1.2]);
+    for (const x of [13.6, 17.2]) for (const z of [22.6, 26.2]) { P.add('tableSet', mtxW(s * x, Y0, z, rand())); glows.push([new THREE.Vector3(s * x, Y0 + 0.85, z), 0.45]); }
+    P.add('umbrella', mtxW(s * 15.4, Y0, 24.4, Math.PI / 4, 1.15));
+    P.add('urn', mtxW(s * 3.0, Y0, PZ1 + 1.3, 0, 2.0));
+    lightAt(s * 3.0, Y0 + 1.6, PZ1 + 1.3, 1.1, 3);
+    island(s * 4.6, 26.0, 3.6, 2.6, 'coco');
+    tree('olive', s * 22.0, 28.0, 1.3);
+    tree('stonePine', s * 11.4, 28.4, 0.85);
+    P.add('topiary', mtxW(s * 2.4, Y0, 29.6, 0, 1.0));
+    lounge(s * 6.6, 30.6, Math.PI);
+    lounge(s * 17.4, 30.8, Math.PI);
+    for (const x of [9.8, 22.4]) { P.add('lantern', mtxW(s * x, Y0, 25.4, 0, 0.8)); lightAt(s * x, Y0 + 0.45, 25.4, 0.9, 3.5); }
   }
   // planting bed behind the front balustrade
   for (const s of [-1, 1]) {

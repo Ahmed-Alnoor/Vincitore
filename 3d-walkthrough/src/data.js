@@ -89,11 +89,11 @@ export const CONFIG = {
 
 // Amenities: pin position (world, metres) and the camera view used to show them
 export const AMENITIES = [
-  { id: 'pool', name: 'Resort pool', text: 'A 24-metre pool with a cascade, a ring fountain and a sun shelf, lit from below at night.', pin: [0, 9.6, 2], view: { pos: [0, 30, 44], tgt: [0, 8, -4] } },
-  { id: 'garden', name: 'Palm garden', text: 'Coconut palms in clipped-hedge islands, with white umbrellas and teak loungers along the pool.', pin: [-9.9, 12, 6], view: { pos: [-15, 13, 26], tgt: [-6, 9, -2] } },
-  { id: 'colonnade', name: 'Colonnade lounges', text: 'Shaded walks with travertine columns, walnut beams, canopy daybeds and lantern-lit lounges.', pin: [21.9, 12.5, 2], view: { pos: [14.5, 9.7, 22], tgt: [23, 10.5, -10] } },
-  { id: 'formal', name: 'Formal garden', text: 'Box parterres and cypress columns frame the steps to the atrium and the residents\u2019 lobby.', pin: [0, 11, -19], view: { pos: [0, 16, 2], tgt: [0, 10, -20] } },
-  { id: 'cabanas', name: 'Cabanas & dining', text: 'Private cabanas at the end of the pool and al fresco dining under umbrellas by the boulevard terrace.', pin: [-13.4, 11, 19.5], view: { pos: [-4, 12, 34], tgt: [-13, 9, 18] } },
+  { id: 'pool', name: 'Resort pool', text: 'A 33-metre resort pool with a raised cascade pool, a ring fountain and a sun shelf, lit from below at night.', pin: [0, 9.6, 2], view: { pos: [0, 30, 44], tgt: [0, 8, -4] } },
+  { id: 'garden', name: 'Palm garden', text: 'Coconut palms in clipped-hedge islands, with white umbrellas and teak loungers along the pool.', pin: [-12.55, 12, 4], view: { pos: [-4, 14, 17], tgt: [-14, 9, -6] } },
+  { id: 'colonnade', name: 'Colonnade lounges', text: 'A grand double-height arcade with travertine columns, stone beams, canopy daybeds and lantern-lit lounges.', pin: [21.9, 12.5, 2], view: { pos: [20.6, 10.3, 26.5], tgt: [21.6, 10.4, -12] } },
+  { id: 'formal', name: 'Formal garden', text: 'Box parterres and cypress columns frame the steps to the atrium and the residents\u2019 lobby.', pin: [0, 11, -19], view: { pos: [4, 15, -6], tgt: [-12, 9, -20] } },
+  { id: 'cabanas', name: 'Cabanas & dining', text: 'Private cabanas at the end of the pool and al fresco dining under umbrellas by the boulevard terrace.', pin: [-12, 11, 24], view: { pos: [1, 14.5, 36], tgt: [-12, 9, 22] } },
   { id: 'restaurant', name: 'Sky Club restaurant', text: 'Glass pavilion on the west roof with open views over the boulevard.', pin: [-37, 46.5, 18.7], view: { pos: [-15, 52, 44], tgt: [-37, 42, 18] } },
   { id: 'gym', name: 'Glass gym', text: 'Fully equipped fitness pavilion on the east roof, opening onto the sky deck.', pin: [37, 46.5, 18.7], view: { pos: [15, 52, 44], tgt: [37, 42, 18] } },
   { id: 'pergola', name: 'Pergola lounges', text: 'Rooftop lounges under walnut pergolas strung with lights, with daybeds and date palms.', pin: [37, 45.5, -16.5], view: { pos: [21, 53, -42], tgt: [37.5, 41, -12] } },
