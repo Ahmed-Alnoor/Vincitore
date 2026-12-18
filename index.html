@@ -1812,14 +1812,16 @@ const PLACES = [
       .fromTo(shadows, { opacity: 0, scale: .94, xPercent: -2.2, yPercent: -4.6 }, { opacity: 1, scale: 1, xPercent: 0, yPercent: 0, ease: "power1.inOut", duration: dur * 1.15, stagger: stag }, at);
     const mm = gsap.matchMedia();
     mm.add("(min-width: 900px)", () => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: "#monScene", start: "top top", end: "+=150%", pin: true, scrub: 1.2, anticipatePin: 1, invalidateOnRefresh: true } });
-      emerge(tl, 0, .34, .055)
-        .fromTo("#monStage", { yPercent: 64 }, { yPercent: 0, ease: "power2.out", duration: 1 }, .42)
-        .fromTo(".mon-word", { scale: 1 }, { scale: .95, transformOrigin: "50% 100%", ease: "none", duration: 1 }, .42)
-        .fromTo([".mon-side", ".mon-meta"], { opacity: 0, y: 26 }, { opacity: 1, y: 0, ease: "power2.out", duration: .35, stagger: .08 }, 1.04);
+      // the letters come out while the scene scrolls into view, so the name is stone before it settles
+      emerge(gsap.timeline({ scrollTrigger: { trigger: "#monScene", start: "top 85%", end: "top 20%", scrub: .5 } }), 0, .5, .07);
+      // then a short hold: the column climbs in front of the name and the words settle at the sides
+      gsap.timeline({ scrollTrigger: { trigger: "#monScene", start: "top top", end: "+=80%", pin: true, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true } })
+        .fromTo("#monStage", { yPercent: 64 }, { yPercent: 0, ease: "power2.out", duration: 1 }, 0)
+        .fromTo(".mon-word", { scale: 1 }, { scale: .95, transformOrigin: "50% 100%", ease: "none", duration: 1 }, 0)
+        .fromTo([".mon-side", ".mon-meta"], { opacity: 0, y: 26 }, { opacity: 1, y: 0, ease: "power2.out", duration: .3, stagger: .08 }, .6);
     });
     mm.add("(max-width: 899px)", () => {
-      emerge(gsap.timeline({ scrollTrigger: { trigger: ".mon-word", start: "top 86%", end: "top 30%", scrub: 1 } }), 0, .5, .08);
+      emerge(gsap.timeline({ scrollTrigger: { trigger: ".mon-word", start: "top 98%", end: "top 55%", scrub: .5 } }), 0, .5, .07);
       gsap.fromTo("#monStage", { yPercent: 22 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: "#monScene", start: "top 70%", end: "center center", scrub: 1 } });
     });
     ScrollTrigger.sort();
