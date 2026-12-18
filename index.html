@@ -210,7 +210,10 @@ html.no-js .hero-end > *,html.still .hero-end > *{opacity:1;visibility:visible}
 .band::before{background:linear-gradient(rgba(246,242,234,.42),rgba(246,242,234,.42)),var(--trav) center/640px repeat;background-color:#F1EBE0}
 .band > *{position:relative}
 .dark{color:var(--ivory)}
-.dark::before{background:var(--midnight)}
+/* the night colour meets the ivory on a crisp edge, softened only slightly */
+.dark::before{background:var(--midnight);
+  -webkit-mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);
+          mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 /* Italian cornice: a dentil moulding between sections, as on a palazzo facade */
 .cornice{height:22px;background:
   linear-gradient(var(--gold),var(--gold)) 0 0/100% 1px no-repeat,
@@ -293,7 +296,6 @@ main,.ftr{position:relative;z-index:1}
 .st-river{width:100%;margin:30px 0 0}
 .st-river .st-word{--ws:clamp(120px,25vw,400px);top:36%}
 @media (min-width:900px){.vita-head{grid-template-columns:1.3fr 1fr;gap:10px}.st-river{width:clamp(560px,52vw,960px);max-width:none;justify-self:end;margin:0 calc(-1 * var(--gut) + 1vw) -50px 0}.st-river .st-word{left:58%;top:30%}}
-@media (min-width:900px){#piano{padding-bottom:230px}}
 
 #case .wrap{position:relative}
 .st-moses{display:none}
@@ -529,9 +531,7 @@ button.walk-badge{background:none;border:0;cursor:pointer;font:inherit}
 .walk-badge .ring::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px solid rgba(229,211,168,.3);animation:pulse 2.8s var(--out) infinite}
 @keyframes pulse{from{transform:scale(.85);opacity:1}to{transform:scale(1.3);opacity:0}}
 .walk-badge small{font-size:10px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--champagne)}
-.walk ul{list-style:none;margin:26px 0 32px;display:grid;gap:12px}
-.walk li{display:flex;gap:14px;align-items:baseline;color:var(--stone);font-size:15px}
-.walk li::before{content:"";flex:none;width:6px;height:6px;border:1px solid var(--gold);transform:rotate(45deg) translateY(-2px)}
+.walk-btn{margin-top:34px}
 .walk-dlg{position:fixed;inset:0;z-index:80;background:var(--midnight);display:none}
 .walk-dlg.open{display:block}
 .walk-dlg iframe{width:100%;height:100%;border:0}
@@ -550,7 +550,6 @@ button.walk-badge{background:none;border:0;cursor:pointer;font:inherit}
 .dest li{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);font-size:15px}
 .dest b{font-weight:200;font-size:28px;line-height:1}
 .dest b small{font-size:11px;font-weight:600;letter-spacing:.16em;margin-left:6px;color:var(--muted)}
-.dest-note{font-size:12px;color:var(--muted);margin-top:14px}
 .loc-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
 .map{margin:0;width:100%;max-width:640px;justify-self:center}
 .map-frame{position:relative;height:clamp(440px,118vw,560px);background:var(--ivory-2) var(--trav) center/640px repeat}
@@ -589,7 +588,7 @@ button.walk-badge{background:none;border:0;cursor:pointer;font:inherit}
 /* =====================================================================
    FOOTER
    ===================================================================== */
-.ftr{background:linear-gradient(rgba(20,24,38,0),var(--midnight) 260px);color:var(--stone);padding:0 0 calc(100px + env(safe-area-inset-bottom));font-size:13px;overflow:hidden}
+.ftr{background:linear-gradient(rgba(20,24,38,0),var(--midnight) 14px);color:var(--stone);padding:0 0 calc(100px + env(safe-area-inset-bottom));font-size:13px;overflow:hidden}
 @media (min-width:900px){.ftr{padding-bottom:50px}}
 .arcade{display:block;width:100%;height:auto;max-height:200px;margin:30px 0 70px}
 .arcade path{fill:none;stroke:var(--gold);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -1003,14 +1002,8 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
       <div>
         <span class="eyebrow rv"><span class="rn">VIII</span>La Passeggiata</span>
         <h2 class="h2 split">Walk the palazzo <strong>in 3D.</strong></h2>
-        <p class="lead rv">Fly over the palazzo, stroll the courtyard by day or night, then open any residence to see its plan, its size and its payment schedule.</p>
-        <ul class="rv">
-          <li>Day and night with one tap</li>
-          <li>Every studio, one and two-bedroom highlighted on the facade</li>
-          <li>Floor plans, areas and payment plan for each residence</li>
-          <li>Pool, Sky Club, gym and gardens, pinned and explained</li>
-        </ul>
-        <button class="btn rv" type="button" id="walkBtn" data-lead="3D walkthrough">Notify me when it opens<svg class="arr"><use href="#arr"/></svg></button>
+        <p class="lead rv">Fly over the palazzo and open any home, by day or night.</p>
+        <button class="btn rv walk-btn" type="button" id="walkBtn" data-lead="3D walkthrough">Notify me when it opens<svg class="arr"><use href="#arr"/></svg></button>
       </div>
     </div>
   </div>
@@ -1024,9 +1017,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <div>
       <span class="eyebrow rv"><span class="rn">IX</span>Il Quartiere</span>
       <h2 class="h2 split">Arjan, <strong>well connected.</strong></h2>
-      <p class="lead rv">Off Hessa Street, beside the Miracle Garden, with Dubai's main roads minutes away.</p>
       <ul class="dest" id="dest"></ul>
-      <p class="dest-note rv">Approximate drive times outside rush hour.</p>
       <div class="loc-cta rv">
         <a class="btn" id="mapDir" href="#" target="_blank" rel="noopener">Get directions<svg class="arr"><use href="#arr"/></svg></a>
         <a class="btn btn-line" id="mapOpen" href="#" target="_blank" rel="noopener">Open in Google Maps</a>
@@ -1113,7 +1104,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
      FOOTER
      ===================================================================== -->
 <footer class="ftr">
-  <div class="cornice-wrap" aria-hidden="true" style="padding-top:250px"><div class="cornice" style="opacity:.3"></div></div>
+  <div class="cornice-wrap" aria-hidden="true" style="padding-top:70px"><div class="cornice" style="opacity:.3"></div></div>
   <svg class="arcade" id="arcade" viewBox="0 0 1400 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
   <div class="wrap">
     <div class="ftr-grid">
@@ -1294,11 +1285,7 @@ const HOMES = {
 /* Location: approximate drive times in minutes, outside rush hour */
 const PLACES = [
   { name: "Al Khail Road", min: 3 },
-  { name: "Sheikh Mohammed Bin Zayed Road", min: 4 },
-  { name: "Dubai Miracle Garden", min: 5 },
   { name: "Mall of the Emirates", min: 12 },
-  { name: "Dubai Hills Mall", min: 12 },
-  { name: "Dubai Marina", min: 18 },
   { name: "Downtown Dubai", min: 22 },
   { name: "Dubai International Airport", min: 28 }
 ];
