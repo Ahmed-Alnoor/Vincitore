@@ -248,6 +248,81 @@ html.no-js .statement .wd,html.still .statement .wd{opacity:1}
 .card-head h3{font-weight:300;font-size:28px;line-height:1.2;margin-top:6px}
 .card-head p{font-size:14px;color:var(--muted);margin-top:8px}
 
+/* =====================================================================
+   PALM SHADOWS, STATUES, MANIFESTO, INTERIORS, MONUMENT
+   ===================================================================== */
+.palms{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+main,.ftr{position:relative;z-index:1}
+.palm{position:absolute;max-width:none;opacity:.5;mix-blend-mode:multiply;will-change:transform}
+.p1{width:max(112vw,980px);right:-8vw;top:-8vh;transform-origin:100% 0}
+.p2{width:max(108vw,860px);left:-6vw;bottom:-12vh;transform-origin:0 100%}
+@media (max-width:899px){.palm{opacity:.3}}
+
+.statue{margin:0;pointer-events:none}
+.statue img{width:100%;height:auto;display:block}
+
+.manifesto{padding:150px 0 170px;text-align:center;overflow:hidden}
+.mf-wrap{position:relative;z-index:1}
+.mf-mark svg{width:30px;height:35px;fill:none;stroke:var(--gold);stroke-width:1.2;margin:0 auto 34px;display:block}
+.mf-big{font-weight:300;font-size:clamp(34px,5.2vw,78px);line-height:1.08;letter-spacing:-.025em;max-width:12.5em;margin:0 auto;color:var(--midnight)}
+.mf-big strong{font-weight:600}
+.manifesto .statement{margin:40px auto 0;max-width:30em;font-size:clamp(17px,1.6vw,22px);color:var(--navy)}
+.st-david{width:min(84vw,420px);margin:48px auto 8px}
+@media (min-width:1000px){
+  .manifesto{padding:190px 0 230px}
+  .st-david{position:absolute;left:-2vw;bottom:-6px;width:clamp(300px,25vw,420px);margin:0}
+  .manifesto .statement{max-width:26em}
+}
+
+.vita-head{display:grid;gap:10px;align-items:end}
+.st-river{width:min(100%,560px);margin:6px 0 0 auto}
+@media (min-width:900px){.vita-head{grid-template-columns:1fr minmax(320px,.9fr);gap:40px}.st-river{margin:0 -2vw -30px 0}}
+
+#case .wrap{position:relative}
+.st-moses{display:none}
+@media (min-width:1100px){.st-moses{display:block;position:absolute;right:calc(var(--gut) - 10px);top:-40px;width:clamp(240px,20vw,310px)}}
+
+.int-head{display:grid;gap:8px;align-items:end;margin-bottom:56px}
+.st-pomona{width:min(64vw,300px);margin:0 0 0 auto}
+@media (min-width:900px){.int-head{grid-template-columns:1fr auto;gap:40px;margin-bottom:70px}.st-pomona{width:clamp(250px,22vw,340px);margin:-80px 0 -40px}}
+.int{margin:0}
+.int-img{display:block;width:100%;padding:0;border:0;background:var(--ivory-2);cursor:zoom-in;overflow:hidden;position:relative}
+.int-img img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--out)}
+.int-img:hover img{transform:scale(1.04)}
+.int figcaption{margin-top:22px;display:grid;gap:2px}
+.int figcaption .it{font-size:18px}
+.int figcaption b{font-weight:500;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.int figcaption .d{font-size:14px;color:var(--muted);max-width:30em}
+/* Phones: a row of rooms to swipe */
+.int-grid{display:grid;grid-auto-flow:column;grid-auto-columns:82%;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * var(--gut));padding:12px var(--gut) 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+.int-grid::-webkit-scrollbar{display:none}
+.int{scroll-snap-align:center}
+.int-img{aspect-ratio:4/3.4}
+.int-img.arch{border-radius:999px 999px 0 0}
+.int-hint{font-size:10px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-ink);margin-top:24px;text-align:center}
+@media (min-width:1000px){
+  .int-hint{display:none}
+  .int-grid{grid-auto-flow:row;grid-template-columns:repeat(12,1fr);grid-auto-columns:auto;gap:70px 40px;overflow:visible;margin:0;padding:12px 0 0}
+  .int-0{grid-column:1/8;grid-row:1/3}.int-0 .int-img{aspect-ratio:auto;height:calc(100% - 110px);min-height:560px}
+  .int-1{grid-column:8/13}.int-2{grid-column:8/13}
+  .int-3{grid-column:1/5}.int-4{grid-column:5/9;margin-top:90px}.int-5{grid-column:9/13}
+  .int-img{aspect-ratio:16/10.5}
+}
+
+.monumento{padding:130px 0 120px;text-align:center;overflow:hidden;background:radial-gradient(60% 46% at 50% 64%,rgba(229,211,168,.42),rgba(244,239,230,0) 70%)}
+.monumento .h2{margin-bottom:10px}
+.mon-stage{position:relative;max-width:980px;margin:20px auto 0}
+.mon-img{width:100%;height:auto;display:block;position:relative}
+.mon-sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
+  background:linear-gradient(100deg,rgba(255,246,220,0) 38%,rgba(255,240,200,.95) 50%,rgba(255,246,220,0) 62%) 130% 0/260% 100% no-repeat;
+  -webkit-mask:url(assets/statues/aurora-column-monument-1200.webp) center/100% 100% no-repeat;mask:url(assets/statues/aurora-column-monument-1200.webp) center/100% 100% no-repeat}
+.fly{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:radial-gradient(#FFFBEA 0 35%,#F2C658 70%);
+  box-shadow:0 0 4px 2px rgba(240,190,70,.95),0 0 16px 6px rgba(214,160,52,.55),0 0 40px 16px rgba(201,150,47,.22);opacity:0;pointer-events:none;z-index:2}
+html.still .fly,html.no-js .fly{display:none}
+.mon-line{margin-top:34px;font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-ink);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 16px}
+.mon-line i{width:5px;height:5px;border:1px solid var(--gold);transform:rotate(45deg)}
+@media (max-width:560px){.mon-line{flex-direction:column;gap:12px}.mon-line i{display:none}}
+
 /* Form fields (used by every form on the page) */
 .f{display:block;margin-bottom:18px}
 .f > span{display:block;font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
@@ -518,6 +593,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
       <a href="#palazzo">The Palazzo</a>
       <a href="#vita">Amenities</a>
       <a href="#case">Residences</a>
+      <a href="#interni">Interiors</a>
       <a href="#passeggiata">3D Tour</a>
       <a href="#quartiere">Location</a>
     </nav>
@@ -528,6 +604,12 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
   </div>
   <span class="progress" id="progress"></span>
 </header>
+
+<!-- Palm shadows behind the page: they drift with the mouse, and sway by themselves on phones -->
+<div class="palms" aria-hidden="true">
+  <img class="palm p1" src="assets/shadows/shadow-1.webp" width="1920" height="1080" alt="" decoding="async">
+  <img class="palm p2" src="assets/shadows/shadow-2.webp" width="1920" height="1080" alt="" decoding="async">
+</div>
 
 <main>
 
@@ -608,8 +690,6 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
         <div class="of rv"><span class="k">Ownership</span><b>Freehold</b></div>
       </div>
 
-      <p class="statement" id="statement">Inspired by the palazzi of Rome and Florence, AURORA gathers 180 homes around one quiet courtyard, so every morning begins with stone, palms and water in the soft light of dawn.</p>
-
       <div class="minis">
         <div class="mini rv"><b data-count="180">180</b><span>Residences</span></div>
         <div class="mini rv"><b>G+<span data-count="9">9</span></b><span>Floors</span></div>
@@ -628,6 +708,20 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
         <div data-form-slot="Price list"></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     IL MANIFESTO: one line, in the light of the palms, with the bust of David
+     ===================================================================== -->
+<section class="sec manifesto" id="manifesto" aria-label="The idea">
+  <figure class="statue st-david" aria-hidden="true">
+    <img src="assets/statues/statue-david-bust.webp" width="1521" height="1126" alt="" loading="lazy" decoding="async">
+  </figure>
+  <div class="wrap mf-wrap">
+    <span class="mf-mark rv" aria-hidden="true"><svg viewBox="0 0 40 46"><path d="M2 46V20a18 18 0 0 1 36 0v26"/><path d="M9 46V21a11 11 0 0 1 22 0v25"/></svg></span>
+    <p class="mf-big split">Built the way Italy builds: <strong>in stone, around a garden, to last.</strong></p>
+    <p class="statement" id="statement">Inspired by the palazzi of Rome and Florence, AURORA gathers 180 residences around one quiet courtyard, so every morning begins with stone, palms and water in the soft light of dawn.</p>
   </div>
 </section>
 
@@ -685,9 +779,14 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
 <section class="sec" id="vita">
   <div class="wrap">
     <div class="vita-head">
-      <span class="eyebrow rv"><span class="rn">IV</span>La Vita</span>
-      <h2 class="h2 split">Everything close, <strong>nothing crowded.</strong></h2>
-      <p class="lead rv">Twelve amenities for 180 homes, from the courtyard to the rooftop.</p>
+      <div>
+        <span class="eyebrow rv"><span class="rn">IV</span>La Vita</span>
+        <h2 class="h2 split">Everything close, <strong>nothing crowded.</strong></h2>
+        <p class="lead rv">Twelve amenities for 180 residences, from the courtyard to the rooftop.</p>
+      </div>
+      <figure class="statue st-river" aria-hidden="true">
+        <img src="assets/statues/statue-reclining-river-god.webp" width="2021" height="917" alt="" loading="lazy" decoding="async">
+      </figure>
     </div>
     <div class="vita-grid">
       <div class="vita-media">
@@ -723,6 +822,9 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
 <div class="cornice-wrap" aria-hidden="true"><div class="cornice"></div></div>
 <section class="sec band" id="case">
   <div class="wrap">
+    <figure class="statue st-moses" aria-hidden="true">
+      <img src="assets/statues/statue-seated-moses.webp" width="1573" height="1562" alt="" loading="lazy" decoding="async">
+    </figure>
     <span class="eyebrow rv"><span class="rn">V</span>Le Case</span>
     <h2 class="h2 split">Choose <strong>your residence.</strong></h2>
     <p class="lead rv">Nine layouts across three home types. Every home has full-height windows, a balcony or terrace and smart-home controls.</p>
@@ -763,12 +865,69 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
 </section>
 
 <!-- =====================================================================
+     VI. GLI INTERNI: the furnished residence
+     ===================================================================== -->
+<section class="sec interni" id="interni">
+  <div class="wrap">
+    <div class="int-head">
+      <div>
+        <span class="eyebrow rv"><span class="rn">VI</span>Gli Interni</span>
+        <h2 class="h2 split"><span class="it">Dentro casa</span>Quiet rooms, <strong>warm materials.</strong></h2>
+        <p class="lead rv">Walnut, travertine and soft linen, with full-height windows onto the gardens. Concept interiors of a furnished residence.</p>
+      </div>
+      <figure class="statue st-pomona" aria-hidden="true">
+        <img src="assets/statues/statue-woman-fruit-basket.webp" width="1694" height="1565" alt="" loading="lazy" decoding="async">
+      </figure>
+    </div>
+    <div class="int-grid" id="intGrid">
+        <figure class="int int-0">
+          <button type="button" class="int-img arch framed" data-full="assets/furniture/living-room-lounge.webp" aria-label="Enlarge: Living room">
+            <img src="assets/furniture/living-room-lounge-900.webp" srcset="assets/furniture/living-room-lounge-900.webp 900w, assets/furniture/living-room-lounge.webp 1672w" sizes="(min-width:1000px) 58vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Living room: Curved sofas, a travertine table and full-height glass onto the garden">
+          </button>
+          <figcaption><span class="it">Il salotto</span><b>Living room</b><span class="d">Curved sofas, a travertine table and full-height glass onto the garden.</span></figcaption>
+        </figure>
+        <figure class="int int-1">
+          <button type="button" class="int-img framed" data-full="assets/furniture/kitchen-walnut-island.webp" aria-label="Enlarge: Kitchen">
+            <img src="assets/furniture/kitchen-walnut-island-900.webp" srcset="assets/furniture/kitchen-walnut-island-900.webp 900w, assets/furniture/kitchen-walnut-island.webp 1672w" sizes="(min-width:1000px) 33vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Kitchen: A fluted walnut island with alabaster pendants">
+          </button>
+          <figcaption><span class="it">La cucina</span><b>Kitchen</b><span class="d">A fluted walnut island with alabaster pendants.</span></figcaption>
+        </figure>
+        <figure class="int int-2">
+          <button type="button" class="int-img framed" data-full="assets/furniture/living-and-dining-room.webp" aria-label="Enlarge: Living and dining">
+            <img src="assets/furniture/living-and-dining-room-900.webp" srcset="assets/furniture/living-and-dining-room-900.webp 900w, assets/furniture/living-and-dining-room.webp 1672w" sizes="(min-width:1000px) 33vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Living and dining: One open room for long dinners, lit from the cornice">
+          </button>
+          <figcaption><span class="it">La sala da pranzo</span><b>Living and dining</b><span class="d">One open room for long dinners, lit from the cornice.</span></figcaption>
+        </figure>
+        <figure class="int int-3">
+          <button type="button" class="int-img framed" data-full="assets/furniture/primary-bedroom.webp" aria-label="Enlarge: Primary bedroom">
+            <img src="assets/furniture/primary-bedroom-900.webp" srcset="assets/furniture/primary-bedroom-900.webp 900w, assets/furniture/primary-bedroom.webp 1672w" sizes="(min-width:1000px) 33vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Primary bedroom: Linen, walnut and soft morning light">
+          </button>
+          <figcaption><span class="it">La camera</span><b>Primary bedroom</b><span class="d">Linen, walnut and soft morning light.</span></figcaption>
+        </figure>
+        <figure class="int int-4">
+          <button type="button" class="int-img framed" data-full="assets/furniture/primary-bathroom-freestanding-tub.webp" aria-label="Enlarge: Primary bathroom">
+            <img src="assets/furniture/primary-bathroom-freestanding-tub-900.webp" srcset="assets/furniture/primary-bathroom-freestanding-tub-900.webp 900w, assets/furniture/primary-bathroom-freestanding-tub.webp 1672w" sizes="(min-width:1000px) 33vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Primary bathroom: A freestanding tub facing the trees">
+          </button>
+          <figcaption><span class="it">Il bagno</span><b>Primary bathroom</b><span class="d">A freestanding tub facing the trees.</span></figcaption>
+        </figure>
+        <figure class="int int-5">
+          <button type="button" class="int-img framed" data-full="assets/furniture/entry-hall-console.webp" aria-label="Enlarge: Entrance hall">
+            <img src="assets/furniture/entry-hall-console-900.webp" srcset="assets/furniture/entry-hall-console-900.webp 900w, assets/furniture/entry-hall-console.webp 1672w" sizes="(min-width:1000px) 33vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Entrance hall: Herringbone oak and a walnut console to welcome you home">
+          </button>
+          <figcaption><span class="it">L'ingresso</span><b>Entrance hall</b><span class="d">Herringbone oak and a walnut console to welcome you home.</span></figcaption>
+        </figure>
+    </div>
+    <p class="int-hint" aria-hidden="true">Swipe to see every room</p>
+  </div>
+</section>
+
+<!-- =====================================================================
      VI. IL PIANO: payment plan    VII. LA PASSEGGIATA: 3D walkthrough
      ===================================================================== -->
 <section class="sec dark on-dark" id="piano">
   <div class="dawn-glow" id="dawnGlow" aria-hidden="true"></div>
   <div class="wrap">
-    <span class="eyebrow rv"><span class="rn">VI</span>Il Piano</span>
+    <span class="eyebrow rv"><span class="rn">VII</span>Il Piano</span>
     <h2 class="h2 split">A simple path <strong>to your keys.</strong></h2>
     <p class="lead rv">Secure your home at launch prices. One advisor guides you from the first call to handover.</p>
     <div class="plan-line" id="planLine">
@@ -788,7 +947,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
         <button class="walk-badge" type="button" id="walkPoster" tabindex="-1"><span class="ring">3D</span><small id="walkBadge">Coming soon</small></button>
       </div>
       <div>
-        <span class="eyebrow rv"><span class="rn">VII</span>La Passeggiata</span>
+        <span class="eyebrow rv"><span class="rn">VIII</span>La Passeggiata</span>
         <h2 class="h2 split">Walk the palazzo <strong>in 3D.</strong></h2>
         <p class="lead rv">Fly over the palazzo, stroll the courtyard by day or night, then open any residence to see its plan, its size and its payment schedule.</p>
         <ul class="rv">
@@ -809,7 +968,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
 <section class="sec" id="quartiere">
   <div class="wrap loc-grid">
     <div>
-      <span class="eyebrow rv"><span class="rn">VIII</span>Il Quartiere</span>
+      <span class="eyebrow rv"><span class="rn">IX</span>Il Quartiere</span>
       <h2 class="h2 split">Arjan, <strong>well connected.</strong></h2>
       <p class="lead rv">Off Hessa Street, beside the Miracle Garden, with Dubai's main roads minutes away.</p>
       <ul class="dest" id="dest"></ul>
@@ -831,13 +990,29 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
 </section>
 
 <!-- =====================================================================
+     IL MONUMENTO: the name carved in stone, with fireflies at dusk
+     ===================================================================== -->
+<section class="sec monumento" id="monumento" aria-label="AURORA by Vincitore">
+  <div class="wrap mon-wrap">
+    <span class="eyebrow rv" style="justify-content:center">Firmato Vincitore</span>
+    <h2 class="h2 split">Some things are <strong>made to last.</strong></h2>
+    <div class="mon-stage" id="monStage">
+      <img class="mon-img" src="assets/statues/aurora-column-monument-1200.webp" srcset="assets/statues/aurora-column-monument-1200.webp 1200w, assets/statues/aurora-column-monument.webp 2400w" sizes="(min-width:1000px) 980px, 100vw" width="1200" height="636" alt="A Corinthian column on a stone base carved with AURORA by Vincitore, among wild grasses" loading="lazy" decoding="async">
+      <span class="mon-sheen" aria-hidden="true"></span>
+      <span class="fly" aria-hidden="true"></span><span class="fly" aria-hidden="true"></span><span class="fly" aria-hidden="true"></span><span class="fly" aria-hidden="true"></span>
+    </div>
+    <p class="mon-line rv">Arjan, Dubai <i></i> Handover Q4 2028 <i></i> 180 residences</p>
+  </div>
+</section>
+
+<!-- =====================================================================
      IX. CONTATTI: last form and contact details
      ===================================================================== -->
 <div class="cornice-wrap" aria-hidden="true"><div class="cornice"></div></div>
 <section class="sec band" id="contatti">
   <div class="wrap contact-grid">
     <div>
-      <span class="eyebrow rv"><span class="rn">IX</span>Contatti</span>
+      <span class="eyebrow rv"><span class="rn">X</span>Contatti</span>
       <h2 class="h2 split"><span class="it">A presto</span>Arrange a <strong>private viewing.</strong></h2>
       <p class="lead rv">Visit the sales gallery, or leave your details and a private advisor will send the brochure, floor plans and launch prices.</p>
       <div class="info rv">
@@ -893,6 +1068,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
           <li><a href="#palazzo">The Palazzo</a></li>
           <li><a href="#vita">Amenities</a></li>
           <li><a href="#case">Residences</a></li>
+          <li><a href="#interni">Interiors</a></li>
           <li><a href="#passeggiata">3D walkthrough</a></li>
         </ul>
       </div>
@@ -1581,6 +1757,53 @@ const PLACES = [
     $("#mapVeil").addEventListener("click", () => m.classList.add("live"));
     m.addEventListener("mouseleave", () => m.classList.remove("live"));
   })();
+
+  /* Interiors: tap a room to see it large */
+  $$(".int-img").forEach(b => b.addEventListener("click", () => {
+    const img = $("img", b), big = $("#planBig");
+    big.src = b.dataset.full; big.alt = img.alt;
+    planDlg.setAttribute("aria-label", img.alt);
+    if (planDlg.showModal) { planDlg.showModal(); lenis && lenis.stop(); } else window.open(b.dataset.full);
+  }));
+
+  if (!still) {
+    /* Palm shadows: follow the mouse slowly, and sway a little on their own like leaves in a breeze */
+    const p1 = $(".p1"), p2 = $(".p2");
+    let tx = 0, ty = 0, mx = 0, my = 0;
+    addEventListener("pointermove", e => { if (e.pointerType === "mouse") { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; } }, { passive: true });
+    gsap.ticker.add(t => {
+      mx += (tx - mx) * .02; my += (ty - my) * .02;
+      const a = Math.sin(t * .32) * 1.2 + Math.sin(t * .71) * .35, b2 = Math.sin(t * .27 + 1.4) * 1 + Math.sin(t * .63 + .5) * .3;
+      p1.style.transform = "translate3d(" + (-mx * 46).toFixed(2) + "px," + (-my * 30).toFixed(2) + "px,0) rotate(" + (a - mx * 2.2).toFixed(3) + "deg)";
+      p2.style.transform = "translate3d(" + (mx * 58).toFixed(2) + "px," + (my * 34).toFixed(2) + "px,0) rotate(" + (b2 + mx * 1.6).toFixed(3) + "deg)";
+    });
+
+    /* Statues rise into view, then drift a little slower than the page */
+    $$(".statue").forEach(fig => {
+      const img = $("img", fig);
+      gsap.fromTo(img, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 1.8, ease: "power3.out", scrollTrigger: { trigger: fig, start: "top 92%", once: true } });
+      gsap.fromTo(fig, { y: 40 }, { y: -40, ease: "none", scrollTrigger: { trigger: fig, start: "top bottom", end: "bottom top", scrub: true } });
+    });
+
+    /* Interiors: the pictures drift inside their frames */
+    $$(".int-img img").forEach(img => gsap.fromTo(img, { yPercent: -4, scale: 1.1 }, { yPercent: 4, scale: 1.1, ease: "none", scrollTrigger: { trigger: img.parentNode, start: "top bottom", end: "bottom top", scrub: true } }));
+
+    /* The monument: rises out of the haze, a light passes over the carved name, fireflies wander */
+    gsap.fromTo(".mon-img", { opacity: 0, y: 60, filter: "blur(14px)" }, {
+      opacity: 1, y: 0, filter: "blur(0px)", duration: 2.2, ease: "power3.out",
+      scrollTrigger: { trigger: "#monStage", start: "top 82%", once: true },
+      onComplete: () => gsap.fromTo(".mon-sheen", { backgroundPosition: "130% 0" }, { backgroundPosition: "-30% 0", duration: 2.6, ease: "power2.inOut", repeat: -1, repeatDelay: 7 })
+    });
+    const HOMES = [[22, 34], [78, 26], [64, 58], [33, 62]];
+    $$(".fly").forEach((f, i) => {
+      gsap.set(f, { left: HOMES[i][0] + "%", top: HOMES[i][1] + "%" });
+      const drift = () => gsap.to(f, { x: gsap.utils.random(-70, 70), y: gsap.utils.random(-46, 46), duration: gsap.utils.random(4.5, 8), ease: "sine.inOut", onComplete: drift });
+      ScrollTrigger.create({ trigger: "#monStage", start: "top 80%", once: true, onEnter: () => {
+        drift();
+        gsap.to(f, { opacity: () => gsap.utils.random(.55, 1), scale: () => gsap.utils.random(.7, 1.15), duration: () => gsap.utils.random(1.4, 2.6), delay: 1.2 + i * .5, repeat: -1, yoyo: true, repeatRefresh: true, ease: "sine.inOut" });
+      } });
+    });
+  }
 
   /* Footer arcade: a row of arches in gold line */
   (function arcade() {
