@@ -12,8 +12,10 @@
 <meta property="og:image" content="images/hero-pool-dusk.webp">
 
 <!-- The palazzo, cut out of its sky, loads first: the hero is built on it -->
-<link rel="preload" as="image" fetchpriority="high" media="(min-width:900px)" imagesrcset="images/palazzo-front-1600.webp 1600w, images/palazzo-front-2400.webp 2400w" imagesizes="min(100vw, 200svh)">
-<link rel="preload" as="image" fetchpriority="high" media="(max-width:899px)" imagesrcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w" imagesizes="140vw">
+<link rel="preload" as="image" fetchpriority="high" media="(min-width:900px)" imagesrcset="images/palazzo-front-1600.webp 1600w, images/palazzo-front-2400.webp 2400w" imagesizes="100vw">
+<link rel="preload" as="image" fetchpriority="high" media="(max-width:899px)" imagesrcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w" imagesizes="150vw">
+<link rel="preload" as="image" media="(min-width:900px)" href="images/palazzo-sky-1600.webp">
+<link rel="preload" as="image" media="(max-width:899px)" href="images/palazzo-sky-900.webp">
 
 <!-- Brand font: Montserrat (light for headings, italic for the Italian words), served from this site -->
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-latin.woff2" crossorigin>
@@ -126,39 +128,37 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero{position:relative}
 /* The hero: the palazzo cut out of its sky, standing in the light. A few words sit in the sky;
    as you scroll they lift away and the name AURORA rises from behind the rooftops. */
-.hero-stage{position:relative;height:100vh;height:100svh;overflow:hidden;
-  /* --bw: width of the picture, --bh: its height, --tt: where the tower tops sit, --fs: size of the name */
-  --bw:min(100vw,200svh);--bh:calc(var(--bw) * .4639);--tt:max(40svh,300px);
-  --fs:min(13vw,calc((var(--tt) - var(--hdr,76px) - 11.5svh) / .74));
-  background:linear-gradient(180deg,#EDE5D8 0%,#F2ECE2 38%,var(--ivory) 70%)}
-.hero-sun{position:absolute;left:50%;top:var(--tt);width:120vw;height:70vh;transform:translate(-50%,-50%);pointer-events:none;
-  background:radial-gradient(50% 50% at 50% 50%,rgba(240,214,170,.55),rgba(240,214,170,0) 70%)}
-/* the name lives in a window that ends just below the lowest roof, so it is never seen until it clears the palazzo */
-.hero-clip{position:absolute;left:0;right:0;top:0;height:calc(var(--tt) + var(--bh) * .18);overflow:hidden;pointer-events:none}
+.hero-stage{position:relative;overflow:hidden;
+  /* --bw/--bh: the picture; --tt: where the tower tops sit; --fs: size of the name.
+     The hero ends where the palazzo ends, so the next section follows with no gap. */
+  --bw:100vw;--bh:calc(var(--bw) * .4242);--tt:max(38svh,290px);
+  --fs:min(13vw,calc((var(--tt) - var(--hdr,76px) - 8svh) / .74));
+  height:min(100vh,calc(var(--tt) + var(--bh) * .86));height:min(100svh,calc(var(--tt) + var(--bh) * .86));
+  background:#A9BBE2}
+.hero-sky,.hero-bldg{position:absolute;left:50%;width:var(--bw);max-width:none;height:auto;margin-left:calc(var(--bw) / -2);transform-origin:50% 100%}
+.hero-sky{top:calc(var(--tt) - var(--bh) * .066 - var(--bw) * .3394)}
+/* the sky is alive: it drifts and breathes very slowly, like air moving over the roofs */
+.hero-air{position:absolute;inset:0;animation:skyDrift 38s ease-in-out infinite alternate;will-change:transform}
+@keyframes skyDrift{0%{transform:translate3d(-1.6%,0,0) scale(1.05)}50%{transform:translate3d(.4%,-.6%,0) scale(1.07)}100%{transform:translate3d(1.8%,.3%,0) scale(1.05)}}
+html.still .hero-air{animation:none;transform:scale(1.05)}
+.hero-bldg{top:calc(var(--tt) - var(--bh) * .066)}
+/* the name lives in a window that ends just below the lowest roof, so it is only seen once it clears the palazzo */
+.hero-clip{position:absolute;left:0;right:0;top:0;height:calc(var(--tt) + var(--bh) * .19);overflow:hidden;pointer-events:none}
 .hero-name{position:absolute;left:0;right:0;top:calc(var(--tt) - 2.5svh - var(--fs) * .74);margin:0;
   text-align:center;font-weight:600;font-size:var(--fs);line-height:.74;letter-spacing:.05em;padding-left:.05em;color:var(--navy);white-space:nowrap}
 .hero-name span{display:block;will-change:transform;transform:translateY(320%)}
-/* without the scroll the name would sit on the words: keep it out */
+/* without the scroll the name would sit on the button: keep it out */
 html.still .hero-clip,html.no-js .hero-clip{display:none}
-.hero-bldg{position:absolute;left:50%;top:calc(var(--tt) - var(--bh) * .116);width:var(--bw);max-width:none;height:auto;margin-left:calc(var(--bw) / -2);transform-origin:50% 100%;
-  /* the neighbours at the sides and the street at the bottom melt into the light */
-  -webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(#000 74%,transparent 96%);-webkit-mask-composite:source-in;
-  mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(#000 74%,transparent 96%);mask-composite:intersect}
-.hero-fade{position:absolute;left:0;right:0;bottom:0;height:14vh;background:linear-gradient(rgba(244,239,230,0),var(--ivory) 85%);pointer-events:none}
-.hero-copy{position:absolute;left:0;right:0;top:calc((var(--hdr,76px) + var(--tt) - 2svh) / 2);transform:translateY(-50%);
-  padding:0 var(--gut);text-align:center;color:var(--navy)}
-.hero-copy .small{display:block;font-size:10px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-ink)}
-.hero-copy h1{margin:12px auto 0;font-weight:200;font-size:clamp(26px,3vw,44px);line-height:1.12;letter-spacing:-.01em}
-.hero-copy h1 strong{font-weight:600}
-.hero-copy p{margin:10px auto 0;font-size:clamp(13px,1vw,15px);color:var(--midnight);letter-spacing:.02em}
-.hero-copy .btn{margin-top:20px;background:var(--navy);border-color:var(--navy);color:var(--ivory)}
+.hero-fade{position:absolute;left:0;right:0;bottom:-3px;height:calc(var(--bh) * .2 + 3px);background:linear-gradient(rgba(244,239,230,0),var(--ivory) 88%);pointer-events:none}
+.hero-copy{position:absolute;left:0;right:0;top:calc((var(--hdr,76px) + var(--tt) - var(--bh) * .066) / 2);transform:translateY(-50%);padding:0 var(--gut);text-align:center}
+.hero-copy .btn{background:var(--navy);border-color:var(--navy);color:var(--ivory)}
 .hero-copy .btn::before{background:var(--gold)}
 .hero-copy .btn:hover{color:var(--midnight);border-color:var(--gold)}
-@media (max-height:760px) and (min-width:900px){.hero-copy h1{font-size:30px}.hero-copy .btn{margin-top:14px}}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:899px){
-  .hero-stage{--bw:140vw;--tt:max(55svh,340px);--fs:min(18vw,calc((var(--tt) - var(--hdr,64px) - 10svh) / .74))}
-  .hero-copy h1 br{display:none}}
-.hero-meta{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;font-size:10px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-ink)}
+  .hero-stage{--bw:150vw;--tt:max(42svh,280px);--fs:min(18vw,calc((var(--tt) - var(--hdr,64px) - 7svh) / .74))}}
+#residenza{padding-top:50px}
+@media (min-width:900px){#residenza{padding-top:70px}}
 .cue{display:flex;flex-direction:column;align-items:center;gap:10px}
 .cue i{display:block;width:1px;height:44px;background:linear-gradient(var(--gold),transparent);transform-origin:top;animation:cue 2.4s var(--out) infinite}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
@@ -166,22 +166,16 @@ html.still .hero-clip,html.no-js .hero-clip{display:none}
 /* =====================================================================
    IL FILM: the teaser inside an arch that opens to the full screen
    ===================================================================== */
-.film{position:relative;padding:20px 0 0}
-.film-pin{height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.film-frame{position:relative;width:100%;height:100%;overflow:hidden;background:var(--midnight);
-  clip-path:inset(8% 29% 0% 29% round 21vw 21vw 0vw 0vw)}
+.film{position:relative;padding:40px var(--gut) 30px}
+.film-frame{position:relative;width:100%;max-width:1040px;margin:0 auto;aspect-ratio:16/9;overflow:hidden;background:var(--midnight);
+  outline:1px solid rgba(183,154,91,.75);outline-offset:10px}
 .film-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.film-cap{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(36px + env(safe-area-inset-bottom));color:var(--ivory);opacity:0}
-.film-cap .it{display:block;font-style:italic;font-weight:200;font-size:clamp(28px,3.4vw,52px);line-height:1.05;color:var(--champagne)}
-.film-cap p{margin:10px 0 0;font-size:14px;letter-spacing:.04em;max-width:34ch}
-.film-frame::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(rgba(20,24,38,0),rgba(20,24,38,.6));pointer-events:none}
-.film-cap{z-index:1}
-html.still .film-frame,html.no-js .film-frame{clip-path:none}
-html.still .film-cap,html.no-js .film-cap{opacity:1;bottom:72px}
-@media (max-width:899px){
-  .film-pin{height:auto;display:block}
-  .film-frame{height:auto;aspect-ratio:4/5;clip-path:inset(5% 9% 0% 9% round 41vw 41vw 0vw 0vw)}
-  .film-cap{bottom:26px}}
+.film-frame::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(rgba(20,24,38,0),rgba(20,24,38,.62));pointer-events:none}
+.film-cap{position:absolute;z-index:1;left:clamp(18px,3vw,40px);right:clamp(18px,3vw,40px);bottom:clamp(16px,2.6vw,34px);color:var(--ivory)}
+.film-cap .it{display:block;font-style:italic;font-weight:200;font-size:clamp(22px,2.6vw,38px);line-height:1.05;color:var(--champagne)}
+.film-cap p{margin:8px 0 0;font-size:13px;letter-spacing:.04em;max-width:34ch}
+html.still .film-cap{bottom:64px}
+@media (max-width:639px){.film-cap p{display:none}}
 
 /* =====================================================================
    SHARED SECTION RHYTHM
@@ -670,21 +664,19 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
      ===================================================================== -->
 <section class="hero" id="top" aria-label="AURORA by Vincitore">
   <div class="hero-stage" id="heroStage">
-    <div class="hero-sun" aria-hidden="true"></div>
+    <h1 class="vh">AURORA by Vincitore: an Italian palazzo of 180 residences in Arjan, Dubai</h1>
+    <!-- the sky: the photograph's own golden-hour sky, carried on upwards -->
+    <div class="hero-air" aria-hidden="true"><img class="hero-sky" id="heroSky" src="images/palazzo-sky-1600.webp" srcset="images/palazzo-sky-900.webp 900w, images/palazzo-sky-1600.webp 1600w" sizes="(min-width:900px) 100vw, 150vw" width="1600" height="1222" alt=""></div>
     <div class="hero-clip" id="heroClip" aria-hidden="true"><p class="hero-name" id="heroName"><span>AURORA</span></p></div>
     <picture>
-      <source media="(min-width:900px)" srcset="images/palazzo-front-1600.webp 1600w, images/palazzo-front-2400.webp 2400w" sizes="min(100vw, 200svh)">
-      <source media="(max-width:899px)" srcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w" sizes="140vw">
-      <img class="hero-bldg" id="heroBldg" src="images/palazzo-front-1600.webp" width="2400" height="1113" alt="The AURORA palazzo in Arjan: two stone towers, a columned entrance and a pool terrace above an arcade of shops" fetchpriority="high">
+      <source media="(min-width:900px)" srcset="images/palazzo-front-1600.webp 1600w, images/palazzo-front-2400.webp 2400w" sizes="100vw">
+      <source media="(max-width:899px)" srcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w" sizes="150vw">
+      <img class="hero-bldg" id="heroBldg" src="images/palazzo-front-1600.webp" width="2400" height="1018" alt="The AURORA palazzo in Arjan: two stone towers, palm gardens and a pool terrace above an arcade of shops" fetchpriority="high">
     </picture>
     <div class="hero-fade" aria-hidden="true"></div>
     <div class="hero-copy" id="heroCopy">
-      <span class="small">Arjan · Dubai</span>
-      <h1>An Italian palazzo <br><strong>of 180 residences</strong></h1>
-      <p>Studios, one and two bedrooms from AED&nbsp;720,000</p>
       <button class="btn" type="button" data-lead="Hero">Register your interest<svg class="arr"><use href="#arr"/></svg></button>
     </div>
-    <div class="hero-meta" id="heroMeta"><span class="cue"><span>Scroll</span><i></i></span></div>
   </div>
 </section>
 
@@ -746,15 +738,13 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
      The video only downloads when you come near it.
      ===================================================================== -->
 <section class="film" id="film" aria-label="AURORA on film">
-  <div class="film-pin" id="filmPin">
-    <div class="film-frame" id="filmFrame">
+  <div class="film-frame rv" id="filmFrame">
       <video id="filmVid" muted loop playsinline preload="none" aria-label="An evening at AURORA: the entrance, the glass gym, the spa and the courtyard pool at night"></video>
       <div class="film-cap" id="filmCap">
         <span class="it">Una sera ad Aurora</span>
         <p>An evening at home, from the arcade to the pool.</p>
       </div>
     </div>
-  </div>
 </section>
 
 <!-- =====================================================================
@@ -1492,21 +1482,22 @@ const PLACES = [
   if (!still) runMotion();
 
   function runMotion() {
-    /* Arrival: the palazzo settles into place and the words come up in the sky */
-    gsap.fromTo("#heroBldg", { yPercent: 5 }, { yPercent: 0, duration: 1.8, ease: "power3.out" });
-    gsap.fromTo("#heroCopy > *", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, stagger: .1, delay: .5, ease: "power3.out" });
-    gsap.fromTo("#heroMeta", { opacity: 0 }, { opacity: 1, duration: 1, delay: 1.4 });
+    /* Arrival: the button comes up in the sky */
+    gsap.fromTo("#heroCopy > *", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, delay: .4, ease: "power3.out" });
     const nameDrop = () => $("#heroClip").offsetHeight - $("#heroName").offsetTop + 8;
 
     /* Scroll: the words lift away and AURORA rises from behind the palazzo */
     const tl = gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: "#top", start: "top top", end: () => "+=" + innerHeight * 1.1, pin: "#heroStage", scrub: 1, anticipatePin: 1, invalidateOnRefresh: true }
+      // computers: the hero holds still while the name rises; phones: the name rises as the hero scrolls away (no empty gap under it)
+      scrollTrigger: isDesk()
+        ? { trigger: "#top", start: "top top", end: () => "+=" + innerHeight * 1.1, pin: "#heroStage", scrub: 1, anticipatePin: 1, invalidateOnRefresh: true }
+        : { trigger: "#top", start: "top top", end: () => "+=" + Math.round($("#heroStage").offsetHeight * .55), scrub: .6, invalidateOnRefresh: true }
     });
-    tl.to("#heroCopy", { y: -60, opacity: 0, duration: .35, ease: "power1.in" }, 0)
-      .to("#heroMeta", { opacity: 0, duration: .15 }, 0)
+    tl.to("#heroCopy", { y: -50, opacity: 0, duration: .3, ease: "power1.in" }, 0)
       .fromTo("#heroName span", { y: nameDrop }, { y: 0, duration: .8, ease: "power2.out" }, .12)
-      .fromTo("#heroBldg", { scale: 1.05 }, { scale: 1, duration: 1, ease: "power1.out" }, 0)
+      // sky and palazzo move as one picture
+      .fromTo(["#heroSky", "#heroBldg"], { scale: 1.04 }, { scale: 1, duration: 1, ease: "power1.out" }, 0)
       .to({}, { duration: .1 });
 
     /* Headings: letters rise when the heading comes into view */
@@ -1526,16 +1517,6 @@ const PLACES = [
       ScrollTrigger.create({ trigger: el, start: "top 92%", once: true, onEnter: () => gsap.to(o, { v: end, duration: end > 1000 ? 2.2 : 1.6, ease: "power3.out", onUpdate: () => el.textContent = Math.round(o.v).toLocaleString("en-US") }) });
       el.textContent = "0";
     });
-
-    /* Il Film: the arch opens to the full screen; the words come up once it is open */
-    if (isDesk()) {
-      gsap.timeline({ scrollTrigger: { trigger: "#film", start: "top top", end: () => "+=" + innerHeight * .9, pin: "#filmPin", scrub: 1, invalidateOnRefresh: true } })
-        .to("#filmFrame", { clipPath: "inset(0% 0% 0% 0% round 0vw 0vw 0vw 0vw)", ease: "power2.inOut", duration: .8 })
-        .to("#filmCap", { opacity: 1, duration: .2 }, .7);
-    } else {
-      gsap.to("#filmFrame", { clipPath: "inset(0% 0% 0% 0% round 0vw 0vw 0vw 0vw)", ease: "none", scrollTrigger: { trigger: "#film", start: "top 90%", end: "top 15%", scrub: true } });
-      gsap.to("#filmCap", { opacity: 1, scrollTrigger: { trigger: "#filmFrame", start: "top 30%", toggleActions: "play none none reverse" } });
-    }
 
     /* III. The colonnade moves sideways while the section is pinned */
     const track = $("#palTrack");
@@ -1577,7 +1558,7 @@ const PLACES = [
       stage.addEventListener("pointermove", e => {
         const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
         gsap.to("#heroName", { x: -nx * 16, y: -ny * 6, duration: 1.6, ease: "power3.out" });
-        gsap.to("#heroBldg", { x: nx * 10, duration: 1.6, ease: "power3.out" });
+        gsap.to(["#heroSky", "#heroBldg"], { x: nx * 10, duration: 1.6, ease: "power3.out" });
       });
     }
   }
@@ -1953,7 +1934,7 @@ const PLACES = [
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218a").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218b").catch(function () {}); });
 }
 </script>
 </body>
