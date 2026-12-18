@@ -166,8 +166,8 @@ html.still .au{animation:none}
 .hcl-top{top:calc(var(--hdr,64px) * -.6);height:calc(var(--tt) * .42);opacity:.45;transform:scaleY(-1);
   -webkit-mask:linear-gradient(0deg,transparent,#000 70%);mask:linear-gradient(0deg,transparent,#000 70%)}
 .hcl-back{top:calc(var(--tt) - var(--bh) * .34);height:calc(var(--bh) * .96);opacity:.92;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
-.hcl-front{bottom:calc(var(--bh) * -.2);height:calc(var(--bh) * .32);opacity:.95}
-.hcl-front2{bottom:calc(var(--bh) * -.25);height:calc(var(--bh) * .38)}
+/* a carved stone frieze runs along the foot of the palazzo, sliding slowly from right to left */
+.hfz{bottom:2px;height:clamp(24px,2.3vw,42px);z-index:2;filter:drop-shadow(0 -2px 6px rgba(70,52,24,.18))}
 /* the name and its line sit just above the tower tops (the window ends at the lowest roof, bottom = .22 of the picture up from there) */
 .hero-name{position:absolute;left:0;right:0;bottom:calc(var(--bh) * .22 + 3svh);margin:0;text-align:center;color:#fff;text-shadow:0 2px 30px rgba(34,40,62,.13),0 1px 2px rgba(34,40,62,.12);will-change:transform}
 .hero-name .hn-w{display:block;font-weight:600;font-size:var(--fs);line-height:.74;letter-spacing:.05em;padding-left:.05em;white-space:nowrap}
@@ -295,7 +295,8 @@ main,.ftr{position:relative;z-index:1}
 .mf-big{font-weight:300;font-size:clamp(34px,5.2vw,78px);line-height:1.08;letter-spacing:-.025em;max-width:12.5em;margin:0 auto;color:var(--midnight)}
 .mf-big strong{font-weight:600}
 .manifesto .statement{margin:40px auto 0;max-width:30em;font-size:clamp(17px,1.6vw,22px);color:var(--navy)}
-.st-david{width:min(100vw,620px);margin:40px auto 0}
+.manifesto{padding-top:24px}
+.st-david{width:min(100vw,620px);margin:0 auto}
 @media (min-width:1000px){
   .manifesto{padding:200px 0 380px}
   .st-david{position:absolute;left:1vw;bottom:0;width:clamp(480px,39vw,760px);margin:0}
@@ -305,8 +306,9 @@ main,.ftr{position:relative;z-index:1}
 #vita,#case,#interni{overflow-x:clip}
 .vita-head{display:grid;gap:10px;align-items:end;position:relative;z-index:3}
 .st-river{width:calc(100% + var(--gut) * 2);margin:30px calc(-1 * var(--gut)) 0}
-.st-river .st-word{--ws:clamp(120px,25vw,400px);top:36%}
-@media (min-width:900px){.vita-head{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}.st-river{width:clamp(620px,52vw,840px);max-width:none;justify-self:end;margin:0 calc(-1 * max(var(--gut),(100vw - var(--max)) / 2) + 1vw) -50px 0}.st-river .st-word{left:46%;top:30%}}
+/* phone: the figure fills the frame, so his word sits above his outstretched arm, clear of the head */
+.st-river .st-word{--ws:24vw;top:4%;left:3vw;transform:translate(0,-50%)}
+@media (min-width:900px){.vita-head{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}.st-river{width:clamp(620px,52vw,840px);max-width:none;justify-self:end;margin:0 calc(-1 * max(var(--gut),(100vw - var(--max)) / 2) + 1vw) -50px 0}.st-river .st-word{--ws:clamp(120px,25vw,400px);left:46%;top:30%;transform:translate(-50%,-50%)}}
 
 #case .wrap{position:relative}
 .st-moses{display:none}
@@ -706,9 +708,8 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
       <source media="(max-width:899px)" srcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w, images/palazzo-front-1900.webp 1900w" sizes="230vw">
       <img class="hero-bldg" id="heroBldg" src="images/palazzo-wide-2500.webp" width="3315" height="816" alt="The AURORA palazzo in Arjan: two stone towers, palm gardens and a pool terrace above an arcade of shops" fetchpriority="high">
     </picture>
-    <div class="hcl hcl-front" data-r="4.444" data-v="14" aria-hidden="true"><i style="background-image:url(images/clouds/hero-cloud-a.webp)"></i></div>
-    <div class="hcl hcl-front2" data-r="2.644" data-v="24" aria-hidden="true"><i style="background-image:url(images/clouds/hero-cloud-c.webp);background-position-x:-700px"></i></div>
     <div class="hero-fade" aria-hidden="true"></div>
+    <div class="hcl hfz" data-r="12.756" data-v="26" aria-hidden="true"><i style="background-image:url(images/frieze.webp)"></i></div>
   </div>
 </section>
 
@@ -1833,8 +1834,12 @@ const PLACES = [
       const d = +(fig.dataset.depth ?? 70), st = { trigger: fig, start: "top bottom", end: "bottom top", scrub: true };
       if (d) gsap.fromTo(fig, { y: d }, { y: -d, ease: "none", scrollTrigger: st });
       const w = $(".st-word span", fig);
-      const sl = isDesk() ? 7 : fig.classList.contains("st-pomona") ? 0 : 4;
-      if (w && sl) gsap.fromTo(w, { xPercent: sl }, { xPercent: -sl, ease: "none", scrollTrigger: st });
+      if (!w) return;
+      if (isDesk()) { gsap.fromTo(w, { xPercent: 7 }, { xPercent: -7, ease: "none", scrollTrigger: st }); return; }
+      /* phone: the word waits, whole and readable, beside the figure; once you have seen it,
+         scrolling on slides it in behind the statue */
+      const to = fig.classList.contains("st-pomona") ? -72 : fig.classList.contains("st-river") ? 52 : 0;
+      if (to) gsap.fromTo(w, { xPercent: 0 }, { xPercent: to, ease: "power1.in", scrollTrigger: { trigger: fig, start: "top 42%", end: "center 18%", scrub: .6 } });
     });
 
     /* Interiors: the pictures drift inside their frames */
@@ -1982,7 +1987,7 @@ const PLACES = [
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218j").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218k").catch(function () {}); });
 }
 </script>
 </body>
