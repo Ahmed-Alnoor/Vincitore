@@ -315,8 +315,9 @@ main,.ftr{position:relative;z-index:1}
 
 .int-head{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:end;margin-bottom:56px}
 .st-pomona{width:min(100vw,500px);margin:20px 0 0;justify-self:center}
-.st-pomona .st-word{--ws:clamp(84px,15vw,260px);top:40%;left:58%}
-@media (min-width:900px){.st-pomona .st-word{left:50%}}
+/* phone: the figure fills the left of the frame, so her word sits whole in the free space on the right */
+.st-pomona .st-word{--ws:16.5vw;top:36%;left:auto;right:1vw;transform:translate(0,-50%)}
+@media (min-width:900px){.st-pomona .st-word{--ws:clamp(84px,15vw,260px);top:40%;left:50%;right:auto;transform:translate(-50%,-50%)}}
 @media (min-width:900px){.int-head{grid-template-columns:1fr auto;gap:40px;margin-bottom:70px}.st-pomona{width:clamp(420px,36vw,620px);margin:-170px -2vw -40px 0}}
 .int{margin:0}
 .int-img{display:block;width:100%;padding:0;border:0;background:var(--ivory-2);cursor:zoom-in;overflow:hidden;position:relative}
@@ -1832,7 +1833,8 @@ const PLACES = [
       const d = +(fig.dataset.depth ?? 70), st = { trigger: fig, start: "top bottom", end: "bottom top", scrub: true };
       if (d) gsap.fromTo(fig, { y: d }, { y: -d, ease: "none", scrollTrigger: st });
       const w = $(".st-word span", fig);
-      if (w) gsap.fromTo(w, { xPercent: 7 }, { xPercent: -7, ease: "none", scrollTrigger: st });
+      const sl = isDesk() ? 7 : fig.classList.contains("st-pomona") ? 0 : 4;
+      if (w && sl) gsap.fromTo(w, { xPercent: sl }, { xPercent: -sl, ease: "none", scrollTrigger: st });
     });
 
     /* Interiors: the pictures drift inside their frames */
@@ -1980,7 +1982,7 @@ const PLACES = [
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218i").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218j").catch(function () {}); });
 }
 </script>
 </body>
