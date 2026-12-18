@@ -277,7 +277,7 @@ main,.ftr{position:relative;z-index:1}
 .statue > img,.mon-img{width:100%;height:auto;display:block}
 /* A great Italian word carved into the air behind each statue */
 .st-word{position:absolute;left:50%;top:44%;z-index:-1;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
-.st-word span{display:block;font-style:italic;font-weight:200;font-size:var(--ws);line-height:.8;letter-spacing:-.035em;color:rgba(183,154,91,.22);padding:0 .1em}
+.st-word span{display:block;font-style:italic;font-weight:200;font-size:var(--ws);line-height:.8;letter-spacing:-.035em;color:rgba(183,154,91,.32);padding:0 .1em}
 
 .manifesto{padding:150px 0 0;text-align:center;overflow:clip}
 .mf-wrap{position:relative;z-index:1}
@@ -296,7 +296,7 @@ main,.ftr{position:relative;z-index:1}
 .vita-head{display:grid;gap:10px;align-items:end;position:relative;z-index:3}
 .st-river{width:calc(100% + var(--gut) * 2);margin:30px calc(-1 * var(--gut)) 0}
 .st-river .st-word{--ws:clamp(120px,25vw,400px);top:36%}
-@media (min-width:900px){.vita-head{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}.st-river{width:clamp(620px,52vw,840px);max-width:none;justify-self:end;margin:0 calc(-1 * max(var(--gut),(100vw - var(--max)) / 2) + 1vw) -50px 0}.st-river .st-word{left:58%;top:30%}}
+@media (min-width:900px){.vita-head{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}.st-river{width:clamp(620px,52vw,840px);max-width:none;justify-self:end;margin:0 calc(-1 * max(var(--gut),(100vw - var(--max)) / 2) + 1vw) -50px 0}.st-river .st-word{left:46%;top:30%}}
 
 #case .wrap{position:relative}
 .st-moses{display:none}
@@ -305,7 +305,8 @@ main,.ftr{position:relative;z-index:1}
 
 .int-head{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:end;margin-bottom:56px}
 .st-pomona{width:min(100vw,500px);margin:20px 0 0;justify-self:center}
-.st-pomona .st-word{--ws:clamp(110px,15vw,260px);top:40%}
+.st-pomona .st-word{--ws:clamp(84px,15vw,260px);top:40%;left:58%}
+@media (min-width:900px){.st-pomona .st-word{left:50%}}
 @media (min-width:900px){.int-head{grid-template-columns:1fr auto;gap:40px;margin-bottom:70px}.st-pomona{width:clamp(420px,36vw,620px);margin:-170px -2vw -40px 0}}
 .int{margin:0}
 .int-img{display:block;width:100%;padding:0;border:0;background:var(--ivory-2);cursor:zoom-in;overflow:hidden;position:relative}
@@ -1791,7 +1792,7 @@ const PLACES = [
       }
       const fx = (-mx * 16).toFixed(2) + "px " + (-my * 10).toFixed(2) + "px";
       figs.forEach(f => f.style.translate = fx);
-      words.forEach(w => w.style.translate = "calc(-50% + " + (mx * 34).toFixed(2) + "px) -50%");
+      words.forEach(w => w.style.translate = (mx * 34).toFixed(2) + "px 0");
       monWord.style.translate = (mx * -14).toFixed(2) + "px " + (my * -6).toFixed(2) + "px";
       monStage.style.translate = (mx * 22).toFixed(2) + "px " + (my * 8).toFixed(2) + "px";
     });
@@ -1801,7 +1802,7 @@ const PLACES = [
       const d = +(fig.dataset.depth ?? 70), st = { trigger: fig, start: "top bottom", end: "bottom top", scrub: true };
       if (d) gsap.fromTo(fig, { y: d }, { y: -d, ease: "none", scrollTrigger: st });
       const w = $(".st-word span", fig);
-      if (w) gsap.fromTo(w, { xPercent: 22 }, { xPercent: -22, ease: "none", scrollTrigger: st });
+      if (w) gsap.fromTo(w, { xPercent: 7 }, { xPercent: -7, ease: "none", scrollTrigger: st });
     });
 
     /* Interiors: the pictures drift inside their frames */
