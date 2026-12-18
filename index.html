@@ -146,6 +146,23 @@ html.still .hero-air{animation:none;transform:scale(1.06)}
 .hero-bldg{position:absolute;left:50%;top:calc(var(--tt) - var(--bh) * .0613);width:var(--iw);max-width:none;height:auto;margin-left:calc(var(--iw) / -2);transform-origin:50% 100%}
 /* the name lives in a window that ends just below the lowest roof, so it is only seen once it clears the palazzo */
 .hero-clip{position:absolute;left:0;right:0;top:0;height:calc(var(--tt) + var(--bh) * .19);overflow:hidden;pointer-events:none}
+/* Northern lights over the palazzo: two veils of light that drift, ripple and breathe on their own */
+.hero-aurora{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.au{position:absolute;left:-15vw;width:130vw;max-width:none;object-fit:fill;will-change:transform,opacity;transform-origin:50% 100%;
+  -webkit-mask:linear-gradient(90deg,rgba(0,0,0,.35),#000 22%,rgba(0,0,0,.55) 48%,#000 74%,rgba(0,0,0,.35)) 0 0/220% 100%;
+  mask:linear-gradient(90deg,rgba(0,0,0,.35),#000 22%,rgba(0,0,0,.55) 48%,#000 74%,rgba(0,0,0,.35)) 0 0/220% 100%}
+.au-arc{top:calc(var(--tt) * -.08);height:calc((var(--tt) + var(--bh) * .12) * 1.2);opacity:.8;
+  animation:auArc 16s ease-in-out infinite alternate,auGlow 9s ease-in-out infinite alternate}
+.au-wave{top:calc(var(--tt) * .05);height:calc((var(--tt) + var(--bh) * .1) * 1.05);opacity:.65;
+  animation:auWave 12s ease-in-out infinite alternate,auGlow 7s ease-in-out -3s infinite alternate-reverse}
+@keyframes auArc{0%{transform:translate3d(-5%,0,0) scaleY(.9) skewX(-5deg)}50%{transform:translate3d(1%,-2%,0) scaleY(1.08) skewX(2deg)}100%{transform:translate3d(5%,1%,0) scaleY(.96) skewX(6deg)}}
+@keyframes auWave{0%{transform:translate3d(6%,1%,0) scaleY(1.1) skewX(4deg)}50%{transform:translate3d(-1%,-1%,0) scaleY(.9) skewX(-2deg)}100%{transform:translate3d(-6%,0,0) scaleY(1.05) skewX(-6deg)}}
+@keyframes auGlow{0%{-webkit-mask-position:0 0;mask-position:0 0}100%{-webkit-mask-position:100% 0;mask-position:100% 0}}
+html.still .au{animation:none}
+@media (min-width:900px){
+  .au{left:-6vw;width:112vw}
+  .au-arc{top:calc(var(--tt) * -.42);height:calc(var(--tt) * 1.75 + var(--bh) * .1)}
+  .au-wave{top:calc(var(--tt) * -.12);height:calc(var(--tt) * 1.4 + var(--bh) * .08)}}
 /* the name and its line sit just above the tower tops (the window ends at the lowest roof, bottom = .22 of the picture up from there) */
 .hero-name{position:absolute;left:0;right:0;bottom:calc(var(--bh) * .22 + 3svh);margin:0;text-align:center;color:var(--navy);will-change:transform}
 .hero-name .hn-w{display:block;font-weight:600;font-size:var(--fs);line-height:.74;letter-spacing:.05em;padding-left:.05em;white-space:nowrap}
@@ -670,6 +687,10 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <h1 class="vh">AURORA by Vincitore: an Italian palazzo of 180 residences in Arjan, Dubai</h1>
     <!-- the sky: the photograph's own golden-hour sky, carried on upwards -->
     <div class="hero-air" aria-hidden="true"><img class="hero-sky" id="heroSky" src="images/palazzo-sky-1600.webp" srcset="images/palazzo-sky-900.webp 900w, images/palazzo-sky-1600.webp 1600w" sizes="100vw" width="1600" height="1220" alt=""></div>
+    <div class="hero-aurora" id="heroAurora" aria-hidden="true">
+      <picture><source media="(max-width:899px)" srcset="assets/sky/aurora-arc-900.webp"><img class="au au-arc" src="assets/sky/aurora-arc.webp" width="1672" height="941" alt="" decoding="async" fetchpriority="low"></picture>
+      <picture><source media="(max-width:899px)" srcset="assets/sky/aurora-wave-900.webp"><img class="au au-wave" src="assets/sky/aurora-wave.webp" width="1672" height="941" alt="" decoding="async" fetchpriority="low"></picture>
+    </div>
     <div class="hero-clip" id="heroClip" aria-hidden="true"><p class="hero-name" id="heroName"><span class="hn-w">AURORA</span><span class="hn-s">Arjan &middot; Dubai</span></p></div>
     <picture>
       <source media="(min-width:900px)" srcset="images/palazzo-wide-1700.webp 1700w, images/palazzo-wide-2500.webp 2500w, images/palazzo-wide-3315.webp 3315w" sizes="130vw">
@@ -1495,6 +1516,7 @@ const PLACES = [
     const away = { trigger: "#top", start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true };
     gsap.to("#heroSky", { y: () => $("#heroStage").offsetHeight * .3, ease: "none", scrollTrigger: away });
     gsap.to("#heroClip", { y: () => $("#heroStage").offsetHeight * .14, ease: "none", scrollTrigger: away });
+    gsap.to("#heroAurora", { y: () => $("#heroStage").offsetHeight * .24, ease: "none", scrollTrigger: away });
 
     /* Headings: letters rise when the heading comes into view */
     $$(".split:not(.ht)").forEach(el => {
@@ -1932,7 +1954,7 @@ const PLACES = [
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218e").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218f").catch(function () {}); });
 }
 </script>
 </body>
