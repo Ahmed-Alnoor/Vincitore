@@ -169,6 +169,7 @@ html.still .au{animation:none}
 .hcl-back{top:calc(var(--tt) - var(--bh) * .34);height:calc(var(--bh) * .96);opacity:.92;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
 /* a carved stone frieze runs along the foot of the palazzo, sliding slowly from right to left */
 .hfz{bottom:2px;height:clamp(24px,2.3vw,42px);z-index:2;filter:drop-shadow(0 -2px 6px rgba(70,52,24,.18))}
+@media (min-width:900px){.hfz{display:none}}
 /* the name and its line sit just above the tower tops (the window ends at the lowest roof, bottom = .22 of the picture up from there) */
 .hero-name{--up:0px;position:absolute;left:0;right:0;bottom:calc(var(--bh) * .22 + 3svh + var(--up));margin:0;text-align:center;color:var(--midnight);text-shadow:0 0 28px rgba(255,255,255,.35);will-change:transform}
 .hero-name .hn-w{display:block;font-weight:200;font-size:var(--fs);line-height:.74;letter-spacing:.14em;padding-left:.14em;white-space:nowrap}
@@ -1992,7 +1993,7 @@ const PLACES = [
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218l").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218m").catch(function () {}); });
 }
 </script>
 </body>
