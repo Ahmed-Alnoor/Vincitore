@@ -210,8 +210,13 @@ html.no-js .hero-end > *,html.still .hero-end > *{opacity:1;visibility:visible}
 .band::before{background:linear-gradient(rgba(246,242,234,.42),rgba(246,242,234,.42)),var(--trav) center/640px repeat;background-color:#F1EBE0}
 .band > *{position:relative}
 .dark{color:var(--ivory)}
-/* the night colour meets the ivory on a crisp edge, softened only slightly */
-.dark::before{background:var(--midnight);
+/* The night sections are a wall of midnight-blue Venetian plaster: trowelled clouds, light washing
+   down from the upper left, the corners in shade, and a soft glow drifting slowly across it.
+   It meets the ivory on a crisp edge, softened only slightly. */
+.dark::before{background:
+    radial-gradient(70% 55% at 22% 0%,rgba(229,211,168,.08),rgba(229,211,168,0) 72%),
+    radial-gradient(130% 100% at 50% 45%,rgba(8,10,18,0) 50%,rgba(8,10,18,.5)),
+    url(assets/stucco-notte.webp) center top/900px repeat,var(--midnight);
   -webkit-mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);
           mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 /* Italian cornice: a dentil moulding between sections, as on a palazzo facade */
@@ -509,7 +514,12 @@ html.js:not(.still) .vita-list li.on{opacity:1}
 /* First light: a dawn glow rising behind the payment plan */
 .dawn-glow{position:absolute;left:50%;bottom:-38vh;width:150vw;height:80vh;transform:translateX(-50%);border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(229,211,168,.30),rgba(183,154,91,.12) 45%,transparent 70%);pointer-events:none}
 .dark{position:relative;overflow:hidden}
-.dark > .wrap{position:relative}
+.dark > .wrap{position:relative;z-index:1}
+.dark::after{content:"";position:absolute;inset:-20% -15%;z-index:0;pointer-events:none;will-change:transform;
+  background:radial-gradient(28% 24% at 32% 38%,rgba(229,211,168,.07),rgba(229,211,168,0) 70%),
+             radial-gradient(24% 20% at 70% 66%,rgba(150,168,210,.06),rgba(150,168,210,0) 70%);
+  animation:wallLight 46s ease-in-out infinite alternate}
+@keyframes wallLight{from{transform:translate3d(-7%,-5%,0)}to{transform:translate3d(7%,6%,0)}}
 .plan-line{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-top:70px}
 .plan-line::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:rgba(244,239,230,.16)}
 .plan-line .draw{position:absolute;left:0;right:0;top:9px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left}
@@ -588,8 +598,15 @@ button.walk-badge{background:none;border:0;cursor:pointer;font:inherit}
 /* =====================================================================
    FOOTER
    ===================================================================== */
-.ftr{background:linear-gradient(rgba(20,24,38,0),var(--midnight) 14px);color:var(--stone);padding:0 0 calc(100px + env(safe-area-inset-bottom));font-size:13px;overflow:hidden}
+.ftr{color:var(--stone);padding:0 0 calc(100px + env(safe-area-inset-bottom));font-size:13px;overflow:hidden}
 @media (min-width:900px){.ftr{padding-bottom:50px}}
+.ftr::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(70% 55% at 22% 0%,rgba(229,211,168,.08),rgba(229,211,168,0) 72%),
+    radial-gradient(130% 100% at 50% 45%,rgba(8,10,18,0) 50%,rgba(8,10,18,.5)),
+    url(assets/stucco-notte.webp) center top/900px repeat,var(--midnight);
+  -webkit-mask:linear-gradient(transparent,#000 14px);mask:linear-gradient(transparent,#000 14px)}
+.ftr > *{position:relative}
 .arcade{display:block;width:100%;height:auto;max-height:200px;margin:30px 0 70px}
 .arcade path{fill:none;stroke:var(--gold);stroke-width:1;vector-effect:non-scaling-stroke}
 .ftr-grid{display:grid;gap:40px}
@@ -625,7 +642,7 @@ dialog::backdrop{background:rgba(20,24,38,.62);-webkit-backdrop-filter:blur(4px)
 
 /* Fade-up for small blocks; set by the script so the page still shows without it */
 html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
-@media (prefers-reduced-motion:reduce){.hero-glow,.hero-aurora span,.cue i,.walk-badge .ring::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.hero-glow,.hero-aurora span,.cue i,.walk-badge .ring::after,.dark::after{animation:none}}
 </style>
 </head>
 <body>
