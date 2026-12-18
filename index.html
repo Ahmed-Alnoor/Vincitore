@@ -13,7 +13,7 @@
 
 <!-- The palazzo, cut out of its sky, loads first: the hero is built on it -->
 <link rel="preload" as="image" fetchpriority="high" media="(min-width:900px)" imagesrcset="images/palazzo-front-1600.webp 1600w, images/palazzo-front-2400.webp 2400w" imagesizes="100vw">
-<link rel="preload" as="image" fetchpriority="high" media="(max-width:899px)" imagesrcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w" imagesizes="150vw">
+<link rel="preload" as="image" fetchpriority="high" media="(max-width:899px)" imagesrcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w" imagesizes="122vw">
 <link rel="preload" as="image" media="(min-width:900px)" href="images/palazzo-sky-1600.webp">
 <link rel="preload" as="image" media="(max-width:899px)" href="images/palazzo-sky-900.webp">
 
@@ -128,35 +128,39 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero{position:relative}
 /* The hero: the palazzo cut out of its sky, standing in the light. A few words sit in the sky;
    as you scroll they lift away and the name AURORA rises from behind the rooftops. */
-.hero-stage{position:relative;overflow:hidden;
+.hero-stage{position:relative;overflow:hidden;clip-path:inset(0);
   /* --bw/--bh: the picture; --tt: where the tower tops sit; --fs: size of the name.
-     The hero ends where the palazzo ends, so the next section follows with no gap. */
-  --bw:100vw;--bh:calc(var(--bw) * .4242);--tt:max(38svh,290px);
-  --fs:min(13vw,calc((var(--tt) - var(--hdr,76px) - 8svh) / .74));
-  height:min(100vh,calc(var(--tt) + var(--bh) * .86));height:min(100svh,calc(var(--tt) + var(--bh) * .86));
+     The picture is as wide as the screen allows while the shops on the ground floor stay in view;
+     the hero ends just under them, so the next section follows with no gap. */
+  --tt:max(36svh,280px);--bw:min(100vw,calc((100svh - var(--tt)) * 2.62));--bh:calc(var(--bw) * .4242);
+  --fs:min(11vw,calc(var(--bw) * .15),calc((var(--tt) - var(--hdr,76px) - 9svh) / .74));
+  height:min(100vh,calc(var(--tt) + var(--bh) * .9));height:min(100svh,calc(var(--tt) + var(--bh) * .9));
   background:#A9BBE2}
-.hero-sky,.hero-bldg{position:absolute;left:50%;width:var(--bw);max-width:none;height:auto;margin-left:calc(var(--bw) / -2);transform-origin:50% 100%}
-.hero-sky{top:calc(var(--tt) - var(--bh) * .066 - var(--bw) * .3394)}
-/* the sky is alive: it drifts and breathes very slowly, like air moving over the roofs */
+/* the sky is pure sky (the palazzo is a separate cut-out), so it can drift and sit at its own depth */
 .hero-air{position:absolute;inset:0;animation:skyDrift 38s ease-in-out infinite alternate;will-change:transform}
-@keyframes skyDrift{0%{transform:translate3d(-1.6%,0,0) scale(1.05)}50%{transform:translate3d(.4%,-.6%,0) scale(1.07)}100%{transform:translate3d(1.8%,.3%,0) scale(1.05)}}
-html.still .hero-air{animation:none;transform:scale(1.05)}
-.hero-bldg{top:calc(var(--tt) - var(--bh) * .066)}
+@keyframes skyDrift{0%{transform:translate3d(-1.6%,0,0) scale(1.06)}50%{transform:translate3d(.4%,-.6%,0) scale(1.08)}100%{transform:translate3d(1.8%,.3%,0) scale(1.06)}}
+html.still .hero-air{animation:none;transform:scale(1.06)}
+.hero-sky{position:absolute;left:0;top:-8%;width:100%;height:116%;max-width:none;object-fit:cover;object-position:50% 78%}
+.hero-bldg{position:absolute;left:50%;top:calc(var(--tt) - var(--bh) * .066);width:var(--bw);max-width:none;height:auto;margin-left:calc(var(--bw) / -2);transform-origin:50% 100%;
+  /* the neighbours at the far sides melt into the haze */
+  -webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 /* the name lives in a window that ends just below the lowest roof, so it is only seen once it clears the palazzo */
 .hero-clip{position:absolute;left:0;right:0;top:0;height:calc(var(--tt) + var(--bh) * .19);overflow:hidden;pointer-events:none}
-.hero-name{position:absolute;left:0;right:0;top:calc(var(--tt) - 2.5svh - var(--fs) * .74);margin:0;
+.hero-name{position:absolute;left:0;right:0;top:calc(var(--tt) - var(--bh) * .03 - 3svh - var(--fs) * .74);margin:0;
   text-align:center;font-weight:600;font-size:var(--fs);line-height:.74;letter-spacing:.05em;padding-left:.05em;color:var(--navy);white-space:nowrap}
 .hero-name span{display:block;will-change:transform;transform:translateY(320%)}
 /* without the scroll the name would sit on the button: keep it out */
 html.still .hero-clip,html.no-js .hero-clip{display:none}
-.hero-fade{position:absolute;left:0;right:0;bottom:-3px;height:calc(var(--bh) * .2 + 3px);background:linear-gradient(rgba(244,239,230,0),var(--ivory) 88%);pointer-events:none}
+.hero-fade{position:absolute;left:0;right:0;bottom:-3px;height:calc(var(--bh) * .1 + 3px);background:linear-gradient(rgba(244,239,230,0),var(--ivory) 85%);pointer-events:none}
+/* a strip of the page colour over the hero's lower edge: no hairline can show there, pinned or not */
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;background:var(--ivory);z-index:3;pointer-events:none}
 .hero-copy{position:absolute;left:0;right:0;top:calc((var(--hdr,76px) + var(--tt) - var(--bh) * .066) / 2);transform:translateY(-50%);padding:0 var(--gut);text-align:center}
 .hero-copy .btn{background:var(--navy);border-color:var(--navy);color:var(--ivory)}
 .hero-copy .btn::before{background:var(--gold)}
 .hero-copy .btn:hover{color:var(--midnight);border-color:var(--gold)}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:899px){
-  .hero-stage{--bw:150vw;--tt:max(42svh,280px);--fs:min(18vw,calc((var(--tt) - var(--hdr,64px) - 7svh) / .74))}}
+  .hero-stage{--bw:122vw;--tt:max(40svh,270px);--fs:min(17vw,calc((var(--tt) - var(--hdr,64px) - 7svh) / .74))}}
 #residenza{padding-top:50px}
 @media (min-width:900px){#residenza{padding-top:70px}}
 .cue{display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -666,11 +670,11 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
   <div class="hero-stage" id="heroStage">
     <h1 class="vh">AURORA by Vincitore: an Italian palazzo of 180 residences in Arjan, Dubai</h1>
     <!-- the sky: the photograph's own golden-hour sky, carried on upwards -->
-    <div class="hero-air" aria-hidden="true"><img class="hero-sky" id="heroSky" src="images/palazzo-sky-1600.webp" srcset="images/palazzo-sky-900.webp 900w, images/palazzo-sky-1600.webp 1600w" sizes="(min-width:900px) 100vw, 150vw" width="1600" height="1222" alt=""></div>
+    <div class="hero-air" aria-hidden="true"><img class="hero-sky" id="heroSky" src="images/palazzo-sky-1600.webp" srcset="images/palazzo-sky-900.webp 900w, images/palazzo-sky-1600.webp 1600w" sizes="100vw" width="1600" height="1222" alt=""></div>
     <div class="hero-clip" id="heroClip" aria-hidden="true"><p class="hero-name" id="heroName"><span>AURORA</span></p></div>
     <picture>
       <source media="(min-width:900px)" srcset="images/palazzo-front-1600.webp 1600w, images/palazzo-front-2400.webp 2400w" sizes="100vw">
-      <source media="(max-width:899px)" srcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w" sizes="150vw">
+      <source media="(max-width:899px)" srcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w" sizes="122vw">
       <img class="hero-bldg" id="heroBldg" src="images/palazzo-front-1600.webp" width="2400" height="1018" alt="The AURORA palazzo in Arjan: two stone towers, palm gardens and a pool terrace above an arcade of shops" fetchpriority="high">
     </picture>
     <div class="hero-fade" aria-hidden="true"></div>
@@ -1486,19 +1490,24 @@ const PLACES = [
     gsap.fromTo("#heroCopy > *", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, delay: .4, ease: "power3.out" });
     const nameDrop = () => $("#heroClip").offsetHeight - $("#heroName").offsetTop + 8;
 
-    /* Scroll: the words lift away and AURORA rises from behind the palazzo */
+    /* Scroll: the button lifts away and AURORA rises from behind the palazzo */
+    const desk0 = isDesk();
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       // computers: the hero holds still while the name rises; phones: the name rises as the hero scrolls away (no empty gap under it)
-      scrollTrigger: isDesk()
+      scrollTrigger: desk0
         ? { trigger: "#top", start: "top top", end: () => "+=" + innerHeight * 1.1, pin: "#heroStage", scrub: 1, anticipatePin: 1, invalidateOnRefresh: true }
-        : { trigger: "#top", start: "top top", end: () => "+=" + Math.round($("#heroStage").offsetHeight * .55), scrub: .6, invalidateOnRefresh: true }
+        : { trigger: "#top", start: "top top", end: () => "+=" + Math.round($("#heroStage").offsetHeight * .28), scrub: .4, invalidateOnRefresh: true }
     });
     tl.to("#heroCopy", { y: -50, opacity: 0, duration: .3, ease: "power1.in" }, 0)
       .fromTo("#heroName span", { y: nameDrop }, { y: 0, duration: .8, ease: "power2.out" }, .12)
-      // sky and palazzo move as one picture
-      .fromTo(["#heroSky", "#heroBldg"], { scale: 1.04 }, { scale: 1, duration: 1, ease: "power1.out" }, 0)
+      // depth: the palazzo (near) rises faster than the sky (far)
+      .fromTo("#heroBldg", { y: 0 }, { y: () => -$("#heroBldg").offsetHeight * .03, duration: 1, ease: "power1.inOut" }, 0)
+      .fromTo("#heroSky", { yPercent: 0 }, { yPercent: -1.2, duration: 1, ease: "none" }, 0)
       .to({}, { duration: .1 });
+    // as the hero leaves, the sky lags behind the palazzo, like a distant background
+    gsap.to("#heroSky", { y: () => $("#heroStage").offsetHeight * .22, ease: "none",
+      scrollTrigger: { trigger: "#top", start: desk0 ? () => "top+=" + innerHeight * 1.1 + " top" : "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true } });
 
     /* Headings: letters rise when the heading comes into view */
     $$(".split:not(.ht)").forEach(el => {
@@ -1557,8 +1566,9 @@ const PLACES = [
       // The name and the palazzo answer the mouse at different depths
       stage.addEventListener("pointermove", e => {
         const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
-        gsap.to("#heroName", { x: -nx * 16, y: -ny * 6, duration: 1.6, ease: "power3.out" });
-        gsap.to(["#heroSky", "#heroBldg"], { x: nx * 10, duration: 1.6, ease: "power3.out" });
+        gsap.to("#heroSky", { x: -nx * 6, duration: 2, ease: "power3.out" });
+        gsap.to("#heroName", { x: -nx * 12, y: -ny * 4, duration: 1.8, ease: "power3.out" });
+        gsap.to("#heroBldg", { x: -nx * 22, duration: 1.6, ease: "power3.out" });
       });
     }
   }
@@ -1934,7 +1944,7 @@ const PLACES = [
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218b").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218c").catch(function () {}); });
 }
 </script>
 </body>
