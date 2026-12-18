@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>document.documentElement.classList.replace("no-js","js")</script>
 <title>AURORA by Vincitore | An Italian palazzo in Arjan, Dubai</title>
 <meta name="description" content="AURORA by Vincitore: an Italian palazzo of 180 studios, one and two-bedroom homes around a resort courtyard in Arjan, Dubai. From AED 720,000 with a 20/40/40 payment plan.">
 <meta name="theme-color" content="#F4EFE6">
@@ -11,15 +12,15 @@
 <meta property="og:image" content="images/hero-pool-dusk.webp">
 
 <!-- The palazzo, cut out of its sky, loads first: the hero is built on it -->
-<link rel="preload" as="image" href="images/palazzo-cut.webp" media="(min-width:900px)">
-<link rel="preload" as="image" href="images/palazzo-cut-1280.webp" media="(max-width:899px)">
+<link rel="preload" as="image" fetchpriority="high" media="(min-width:900px)" imagesrcset="images/palazzo-front-1600.webp 1600w, images/palazzo-front-2400.webp 2400w" imagesizes="min(100vw, 200svh)">
+<link rel="preload" as="image" fetchpriority="high" media="(max-width:899px)" imagesrcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w" imagesizes="140vw">
 
-<!-- Brand fonts: Montserrat (light for headings, italic for the Italian words) -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,200;0,300;0,400;0,500;0,600;1,200;1,300&display=swap" rel="stylesheet">
+<!-- Brand font: Montserrat (light for headings, italic for the Italian words), served from this site -->
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/montserrat-latin.woff2" crossorigin>
 
 <style>
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:200 600;font-display:swap;src:url(assets/fonts/montserrat-latin.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:italic;font-weight:200 300;font-display:swap;src:url(assets/fonts/montserrat-italic-latin.woff2) format("woff2")}
 /* =====================================================================
    DESIGN SETTINGS: the AURORA brand on a light, travertine page.
    Change colours and type for the whole page here.
@@ -126,20 +127,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* The hero: the palazzo cut out of its sky, standing in the light. A few words sit in the sky;
    as you scroll they lift away and the name AURORA rises from behind the rooftops. */
 .hero-stage{position:relative;height:100vh;height:100svh;overflow:hidden;
-  --bh:max(56.25vw,78svh);--top:36svh;
+  /* --bw: width of the picture, --bh: its height, --tt: where the tower tops sit, --fs: size of the name */
+  --bw:min(100vw,200svh);--bh:calc(var(--bw) * .4639);--tt:max(40svh,300px);
+  --fs:min(13vw,calc((var(--tt) - var(--hdr,76px) - 11.5svh) / .74));
   background:linear-gradient(180deg,#EDE5D8 0%,#F2ECE2 38%,var(--ivory) 70%)}
-.hero-sun{position:absolute;left:50%;top:calc(var(--top) + var(--bh) * .1);width:120vw;height:70vh;transform:translate(-50%,-50%);pointer-events:none;
+.hero-sun{position:absolute;left:50%;top:var(--tt);width:120vw;height:70vh;transform:translate(-50%,-50%);pointer-events:none;
   background:radial-gradient(50% 50% at 50% 50%,rgba(240,214,170,.55),rgba(240,214,170,0) 70%)}
-.hero-name{position:absolute;left:0;right:0;top:calc(var(--top) + var(--bh) * .2);margin:0;transform:translateY(-100%);
-  text-align:center;font-weight:600;font-size:min(15vw,calc((var(--top) + var(--bh) * .2 - var(--hdr,76px) - 30px) / .8));line-height:.74;letter-spacing:.05em;padding-left:.05em;color:var(--navy);white-space:nowrap;pointer-events:none}
-.hero-name span{display:block;will-change:transform}
-  /* without the scroll the name would sit on the copy: keep it out */
-  html.still .hero-name,html.no-js .hero-name{display:none}
-.hero-bldg{position:absolute;left:50%;top:var(--top);width:calc(var(--bh) * 1.7778);max-width:none;height:auto;margin-left:calc(var(--bh) * -.8889);transform-origin:50% 100%;will-change:transform;
-  /* the outer wings run off the top of the photograph: let their tops dissolve into the light */
-  -webkit-mask:linear-gradient(#000,#000) 50% 0/58% 100% no-repeat,linear-gradient(transparent,#000 14%);mask:linear-gradient(#000,#000) 50% 0/58% 100% no-repeat,linear-gradient(transparent,#000 14%)}
-.hero-fade{position:absolute;left:0;right:0;bottom:0;height:20vh;background:linear-gradient(rgba(244,239,230,0),var(--ivory));pointer-events:none}
-.hero-copy{position:absolute;left:0;right:0;top:calc(var(--hdr,76px) + (var(--top) + var(--bh) * .13 - var(--hdr,76px)) / 2);transform:translateY(-50%);
+/* the name lives in a window that ends just below the lowest roof, so it is never seen until it clears the palazzo */
+.hero-clip{position:absolute;left:0;right:0;top:0;height:calc(var(--tt) + var(--bh) * .18);overflow:hidden;pointer-events:none}
+.hero-name{position:absolute;left:0;right:0;top:calc(var(--tt) - 2.5svh - var(--fs) * .74);margin:0;
+  text-align:center;font-weight:600;font-size:var(--fs);line-height:.74;letter-spacing:.05em;padding-left:.05em;color:var(--navy);white-space:nowrap}
+.hero-name span{display:block;will-change:transform;transform:translateY(320%)}
+/* without the scroll the name would sit on the words: keep it out */
+html.still .hero-clip,html.no-js .hero-clip{display:none}
+.hero-bldg{position:absolute;left:50%;top:calc(var(--tt) - var(--bh) * .116);width:var(--bw);max-width:none;height:auto;margin-left:calc(var(--bw) / -2);transform-origin:50% 100%;
+  /* the neighbours at the sides and the street at the bottom melt into the light */
+  -webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(#000 74%,transparent 96%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(#000 74%,transparent 96%);mask-composite:intersect}
+.hero-fade{position:absolute;left:0;right:0;bottom:0;height:14vh;background:linear-gradient(rgba(244,239,230,0),var(--ivory) 85%);pointer-events:none}
+.hero-copy{position:absolute;left:0;right:0;top:calc((var(--hdr,76px) + var(--tt) - 2svh) / 2);transform:translateY(-50%);
   padding:0 var(--gut);text-align:center;color:var(--navy)}
 .hero-copy .small{display:block;font-size:10px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-ink)}
 .hero-copy h1{margin:12px auto 0;font-weight:200;font-size:clamp(26px,3vw,44px);line-height:1.12;letter-spacing:-.01em}
@@ -149,11 +155,33 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero-copy .btn::before{background:var(--gold)}
 .hero-copy .btn:hover{color:var(--midnight);border-color:var(--gold)}
 @media (max-height:760px) and (min-width:900px){.hero-copy h1{font-size:30px}.hero-copy .btn{margin-top:14px}}
-@media (max-width:899px){.hero-stage{--top:40svh}.hero-name{font-size:min(17vw,calc((var(--top) + var(--bh) * .2 - var(--hdr,64px) - 24px) / .8))}.hero-copy h1 br{display:none}}
+@media (max-width:899px){
+  .hero-stage{--bw:140vw;--tt:max(55svh,340px);--fs:min(18vw,calc((var(--tt) - var(--hdr,64px) - 10svh) / .74))}
+  .hero-copy h1 br{display:none}}
 .hero-meta{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;font-size:10px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-ink)}
 .cue{display:flex;flex-direction:column;align-items:center;gap:10px}
 .cue i{display:block;width:1px;height:44px;background:linear-gradient(var(--gold),transparent);transform-origin:top;animation:cue 2.4s var(--out) infinite}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* =====================================================================
+   IL FILM: the teaser inside an arch that opens to the full screen
+   ===================================================================== */
+.film{position:relative;padding:20px 0 0}
+.film-pin{height:100vh;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.film-frame{position:relative;width:100%;height:100%;overflow:hidden;background:var(--midnight);
+  clip-path:inset(8% 29% 0% 29% round 21vw 21vw 0vw 0vw)}
+.film-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film-cap{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(36px + env(safe-area-inset-bottom));color:var(--ivory);opacity:0}
+.film-cap .it{display:block;font-style:italic;font-weight:200;font-size:clamp(28px,3.4vw,52px);line-height:1.05;color:var(--champagne)}
+.film-cap p{margin:10px 0 0;font-size:14px;letter-spacing:.04em;max-width:34ch}
+.film-frame::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(rgba(20,24,38,0),rgba(20,24,38,.6));pointer-events:none}
+.film-cap{z-index:1}
+html.still .film-frame,html.no-js .film-frame{clip-path:none}
+html.still .film-cap,html.no-js .film-cap{opacity:1;bottom:72px}
+@media (max-width:899px){
+  .film-pin{height:auto;display:block}
+  .film-frame{height:auto;aspect-ratio:4/5;clip-path:inset(5% 9% 0% 9% round 41vw 41vw 0vw 0vw)}
+  .film-cap{bottom:26px}}
 
 /* =====================================================================
    SHARED SECTION RHYTHM
@@ -171,13 +199,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* The night sections are a midnight-blue plaster wall: a real photographed lime-plaster surface
    (Poly Haven "plaster_grey_04", CC0) tinted midnight, light washing down from the upper left,
    the corners in shade, and a soft glow drifting slowly across it.
-   It meets the ivory on a crisp edge, softened only slightly. */
+   It meets the ivory on a clean, hard edge: two different colours, no fade. */
 .dark::before{background:
     radial-gradient(70% 55% at 22% 0%,rgba(229,211,168,.08),rgba(229,211,168,0) 72%),
     radial-gradient(130% 100% at 50% 45%,rgba(8,10,18,0) 50%,rgba(8,10,18,.5)),
-    url(assets/stucco-notte.webp) center top/1400px repeat,var(--midnight);
-  -webkit-mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);
-          mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+    var(--wall,none) center top/1400px repeat,var(--midnight);
+  -webkit-mask:none;mask:none}
+/* the plaster photograph loads when the wall comes near (class "lit", set in the script) */
+.lit,html.no-js .dark,html.no-js .ftr{--wall:url(assets/stucco-notte.webp)}
 /* Italian cornice: a dentil moulding between sections, as on a palazzo facade */
 .cornice{height:22px;background:
   linear-gradient(var(--gold),var(--gold)) 0 0/100% 1px no-repeat,
@@ -302,11 +331,12 @@ main,.ftr{position:relative;z-index:1}
 /* AURORA in travertine: the name is pressed into the wall (a pale imprint), and each stone letter
    comes out of it, casting its own shadow in the sun from the upper left */
 .mon-word{position:relative;display:block;width:88vw;aspect-ratio:2097/361;margin:34px auto 0}
-.mon-word::before{content:"";position:absolute;inset:0;background:url(assets/statues/aurora-stone-ghost.webp) center/100% 100% no-repeat}
+.mon-word::before{content:"";position:absolute;inset:0;background:var(--ghost,none) center/100% 100% no-repeat}
+.monumento.lit,html.no-js .monumento{--ghost:url(assets/statues/aurora-stone-ghost.webp);--stone:url(assets/statues/aurora-stone-1200.webp);--shd:url(assets/statues/aurora-stone-shadow.webp)}
 .mw-l{position:absolute;top:0;height:100%}
 .mw-st,.mw-sh{position:absolute;display:block;background-repeat:no-repeat}
-.mw-st{inset:0;z-index:2;background-image:url(assets/statues/aurora-stone-1200.webp)}
-.mw-sh{z-index:1;background-image:url(assets/statues/aurora-stone-shadow.webp)}
+.mw-st{inset:0;z-index:2;background-image:var(--stone,none)}
+.mw-sh{z-index:1;background-image:var(--shd,none)}
 .mon-stage{position:relative;z-index:1;width:100%;margin:-7vw 0 0}
 .mon-title{font-weight:300;font-size:clamp(26px,2.3vw,36px);line-height:1.15;letter-spacing:-.02em;color:var(--midnight)}
 .mon-title strong{font-weight:600}
@@ -319,7 +349,7 @@ main,.ftr{position:relative;z-index:1}
   .mon-scene{height:100vh;min-height:700px;padding:0}
   .mon-eyebrow{position:absolute;top:12vh;left:0;right:0}
   .mon-word{position:absolute;left:0;right:0;top:calc(12vh + 50px);margin:auto;width:min(78vw,124vh)}
-  .mw-st{background-image:url(assets/statues/aurora-stone.webp)}
+  .monumento.lit,html.no-js .monumento{--stone:url(assets/statues/aurora-stone.webp)}
   .mon-stage{position:absolute;left:0;right:0;bottom:1vh;margin:auto;width:min(80vw,148vh)}
   .mon-side{position:absolute;left:max(var(--gut),calc(50vw - var(--max) / 2));top:46%;margin:0;padding:0;text-align:left;max-width:min(300px,22vw)}
   .mon-rule{margin:24px 0 14px}
@@ -340,8 +370,8 @@ main,.ftr{position:relative;z-index:1}
 .bf-l{right:50%;transform-origin:100% 50%;transform:rotateY(12deg)}
 .bf-l::before{transform:scaleX(-1)}
 .bf-b{position:absolute;left:50%;top:-20%;width:8.2%;height:120%;transform:translateX(-50%);background:var(--body) center/100% 100% no-repeat}
-.bf-v{--wing:url(assets/butterflies/vanessa-wing.webp);--body:url(assets/butterflies/vanessa-body.webp)}
-.bf-c{--wing:url(assets/butterflies/cleopatra-wing.webp);--body:url(assets/butterflies/cleopatra-body.webp)}
+.lit .bf-v,html.no-js .bf-v{--wing:url(assets/butterflies/vanessa-wing.webp);--body:url(assets/butterflies/vanessa-body.webp)}
+.lit .bf-c,html.no-js .bf-c{--wing:url(assets/butterflies/cleopatra-wing.webp);--body:url(assets/butterflies/cleopatra-body.webp)}
 
 /* Form fields (used by every form on the page) */
 .f{display:block;margin-bottom:18px}
@@ -508,7 +538,6 @@ button.walk-badge{background:none;border:0;cursor:pointer;font:inherit}
 .walk-dlg .x{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:9px;background:rgba(20,24,38,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ivory);padding:11px 18px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;border:1px solid rgba(229,211,168,.45)}
 .walk-dlg .x svg{width:11px;height:11px}
 @media (max-width:639px){.walk-dlg .x{top:calc(12px + env(safe-area-inset-top));left:12px;transform:none;padding:11px 16px;background:rgba(20,24,38,.92)}}
-.walk-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--champagne);font-size:10px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;pointer-events:none}
 
 /* =====================================================================
    VIII. IL QUARTIERE: location
@@ -563,8 +592,7 @@ button.walk-badge{background:none;border:0;cursor:pointer;font:inherit}
   background:
     radial-gradient(70% 55% at 22% 0%,rgba(229,211,168,.08),rgba(229,211,168,0) 72%),
     radial-gradient(130% 100% at 50% 45%,rgba(8,10,18,0) 50%,rgba(8,10,18,.5)),
-    url(assets/stucco-notte.webp) center top/1400px repeat,var(--midnight);
-  -webkit-mask:linear-gradient(transparent,#000 14px);mask:linear-gradient(transparent,#000 14px)}
+    var(--wall,none) center top/1400px repeat,var(--midnight)}
 .ftr > *{position:relative}
 .arcade{display:block;width:100%;height:auto;max-height:200px;margin:30px 0 70px}
 .arcade path{fill:none;stroke:var(--gold);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -643,8 +671,12 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
 <section class="hero" id="top" aria-label="AURORA by Vincitore">
   <div class="hero-stage" id="heroStage">
     <div class="hero-sun" aria-hidden="true"></div>
-    <p class="hero-name" id="heroName" aria-hidden="true"><span>AURORA</span></p>
-    <img class="hero-bldg" id="heroBldg" src="images/palazzo-cut.webp" srcset="images/palazzo-cut-1280.webp 1280w, images/palazzo-cut.webp 1920w" sizes="(min-width:900px) 100vw, 140svh" width="1920" height="1080" alt="The AURORA palazzo in Arjan: cream stone facades around a courtyard of olive trees and a pool" fetchpriority="high" decoding="async">
+    <div class="hero-clip" id="heroClip" aria-hidden="true"><p class="hero-name" id="heroName"><span>AURORA</span></p></div>
+    <picture>
+      <source media="(min-width:900px)" srcset="images/palazzo-front-1600.webp 1600w, images/palazzo-front-2400.webp 2400w" sizes="min(100vw, 200svh)">
+      <source media="(max-width:899px)" srcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w" sizes="140vw">
+      <img class="hero-bldg" id="heroBldg" src="images/palazzo-front-1600.webp" width="2400" height="1113" alt="The AURORA palazzo in Arjan: two stone towers, a columned entrance and a pool terrace above an arcade of shops" fetchpriority="high">
+    </picture>
     <div class="hero-fade" aria-hidden="true"></div>
     <div class="hero-copy" id="heroCopy">
       <span class="small">Arjan · Dubai</span>
@@ -710,6 +742,22 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
 </section>
 
 <!-- =====================================================================
+     IL FILM: the teaser, seen through an arch that opens to the full screen.
+     The video only downloads when you come near it.
+     ===================================================================== -->
+<section class="film" id="film" aria-label="AURORA on film">
+  <div class="film-pin" id="filmPin">
+    <div class="film-frame" id="filmFrame">
+      <video id="filmVid" muted loop playsinline preload="none" aria-label="An evening at AURORA: the entrance, the glass gym, the spa and the courtyard pool at night"></video>
+      <div class="film-cap" id="filmCap">
+        <span class="it">Una sera ad Aurora</span>
+        <p>An evening at home, from the arcade to the pool.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
      III. IL PALAZZO: a colonnade of arches (scroll moves it sideways)
      ===================================================================== -->
 <div class="cornice-wrap" aria-hidden="true"><div class="cornice"></div></div>
@@ -723,27 +771,27 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
       </div>
 
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/courtyard-garden-pool-900.webp" srcset="images/courtyard-garden-pool-900.webp 900w, images/courtyard-garden-pool.webp 1920w" sizes="(min-width:900px) 40vw, 90vw" width="1920" height="1080" style="object-position:58% 50%" loading="lazy" decoding="async" alt="The courtyard garden and pool framed by the palazzo's wings"></div>
+        <div class="ac-frame arch framed"><img src="images/courtyard-garden-pool-900.webp" srcset="images/courtyard-garden-pool-900.webp 900w, images/courtyard-garden-pool.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:58% 50%" loading="lazy" decoding="async" alt="The courtyard garden and pool framed by the palazzo's wings"></div>
         <figcaption><span class="n">I</span><h3>Il Cortile</h3><p>A private courtyard of olive trees, clipped hedges and a resort pool.</p></figcaption>
       </figure>
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/boulevard-cafes-900.webp" srcset="images/boulevard-cafes-900.webp 900w, images/boulevard-cafes.webp 1920w" sizes="(min-width:900px) 40vw, 90vw" width="1920" height="1080" style="object-position:30% 50%" loading="lazy" decoding="async" alt="People walking past the arcaded cafés along the boulevard"></div>
+        <div class="ac-frame arch framed"><img src="images/boulevard-cafes-900.webp" srcset="images/boulevard-cafes-900.webp 900w, images/boulevard-cafes.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:30% 50%" loading="lazy" decoding="async" alt="People walking past the arcaded cafés along the boulevard"></div>
         <figcaption><span class="n">II</span><h3>La Galleria</h3><p>Arched shopfronts and cafés along the boulevard, at your front door.</p></figcaption>
       </figure>
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/main-swimming-pool-walkway-900.webp" srcset="images/main-swimming-pool-walkway-900.webp 900w, images/main-swimming-pool-walkway.webp 1920w" sizes="(min-width:900px) 40vw, 90vw" width="1920" height="1080" style="object-position:50% 50%" loading="lazy" decoding="async" alt="A couple walking along the stone path beside the pool"></div>
+        <div class="ac-frame arch framed"><img src="images/main-swimming-pool-walkway-900.webp" srcset="images/main-swimming-pool-walkway-900.webp 900w, images/main-swimming-pool-walkway.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:50% 50%" loading="lazy" decoding="async" alt="A couple walking along the stone path beside the pool"></div>
         <figcaption><span class="n">III</span><h3>La Passeggiata</h3><p>Stone walkways and cabanas for the evening walk around the water.</p></figcaption>
       </figure>
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/balcony-pool-view-900.webp" srcset="images/balcony-pool-view-900.webp 900w, images/balcony-pool-view.webp 1920w" sizes="(min-width:900px) 40vw, 90vw" width="1920" height="1080" style="object-position:62% 50%" loading="lazy" decoding="async" alt="A balcony with an iron railing looking down on the courtyard pool"></div>
+        <div class="ac-frame arch framed"><img src="images/balcony-pool-view-900.webp" srcset="images/balcony-pool-view-900.webp 900w, images/balcony-pool-view.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:62% 50%" loading="lazy" decoding="async" alt="A balcony with an iron railing looking down on the courtyard pool"></div>
         <figcaption><span class="n">IV</span><h3>Il Balcone</h3><p>Iron balustrades and full-height windows over the courtyard.</p></figcaption>
       </figure>
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/apartment-living-room-900.webp" srcset="images/apartment-living-room-900.webp 900w, images/apartment-living-room.webp 1920w" sizes="(min-width:900px) 40vw, 90vw" width="1920" height="1080" style="object-position:45% 50%" loading="lazy" decoding="async" alt="A family in a classic living room opening onto a balcony at night"></div>
+        <div class="ac-frame arch framed"><img src="images/apartment-living-room-900.webp" srcset="images/apartment-living-room-900.webp 900w, images/apartment-living-room.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:45% 50%" loading="lazy" decoding="async" alt="A family in a classic living room opening onto a balcony at night"></div>
         <figcaption><span class="n">V</span><h3>La Casa</h3><p>Panelled walls, warm light and French doors to the balcony.</p></figcaption>
       </figure>
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/retail-cafe-arcade-900.webp" srcset="images/retail-cafe-arcade-900.webp 900w, images/retail-cafe-arcade.webp 1920w" sizes="(min-width:900px) 40vw, 90vw" width="1920" height="1080" style="object-position:22% 50%" loading="lazy" decoding="async" alt="Café tables under awnings in the arcade at the foot of the building"></div>
+        <div class="ac-frame arch framed"><img src="images/retail-cafe-arcade-900.webp" srcset="images/retail-cafe-arcade-900.webp 900w, images/retail-cafe-arcade.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:22% 50%" loading="lazy" decoding="async" alt="Café tables under awnings in the arcade at the foot of the building"></div>
         <figcaption><span class="n">VI</span><h3>Il Caffè</h3><p>An espresso under the arches, a few steps from the lift.</p></figcaption>
       </figure>
 
@@ -776,14 +824,14 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <div class="vita-grid">
       <div class="vita-media">
         <div class="vita-frame arch framed" id="vitaFrame">
-          <img src="images/swimming-pool-loungers-900.webp" srcset="images/swimming-pool-loungers-900.webp 900w, images/swimming-pool-loungers.webp 1920w" sizes="(min-width:900px) 50vw, 100vw" width="1920" height="1080" loading="lazy" decoding="async" alt="Sun loungers beside the courtyard pool" class="on">
-          <img src="images/indoor-gym-pool-view-900.webp" srcset="images/indoor-gym-pool-view-900.webp 900w, images/indoor-gym-pool-view.webp 1920w" sizes="(min-width:900px) 50vw, 100vw" width="1920" height="1080" loading="lazy" decoding="async" alt="Glass-walled gym looking over the pool">
-          <img src="images/private-ladies-indoor-pool-900.webp" srcset="images/private-ladies-indoor-pool-900.webp 900w, images/private-ladies-indoor-pool.webp 1920w" sizes="(min-width:900px) 50vw, 100vw" width="1920" height="1080" loading="lazy" decoding="async" alt="A calm indoor pool with daybeds">
-          <img src="images/rooftop-yoga-class-900.webp" srcset="images/rooftop-yoga-class-900.webp 900w, images/rooftop-yoga-class.webp 1920w" sizes="(min-width:900px) 50vw, 100vw" width="1920" height="1080" loading="lazy" decoding="async" alt="A yoga class on the roof at sunset">
-          <img src="images/rooftop-lounge-skyline-900.webp" srcset="images/rooftop-lounge-skyline-900.webp 900w, images/rooftop-lounge-skyline.webp 1920w" sizes="(min-width:900px) 50vw, 100vw" width="1920" height="1080" loading="lazy" decoding="async" alt="Rooftop lounge looking out to the skyline">
-          <img src="images/private-garden-terrace-900.webp" srcset="images/private-garden-terrace-900.webp 900w, images/private-garden-terrace.webp 1672w" sizes="(min-width:900px) 50vw, 100vw" width="1672" height="941" loading="lazy" decoding="async" alt="A garden terrace under a vine-covered pergola">
-          <img src="images/outdoor-fitness-gym-900.webp" srcset="images/outdoor-fitness-gym-900.webp 900w, images/outdoor-fitness-gym.webp 1920w" sizes="(min-width:900px) 50vw, 100vw" width="1920" height="1080" loading="lazy" decoding="async" alt="An open-air gym among palm trees">
-          <img src="images/retail-shopping-900.webp" srcset="images/retail-shopping-900.webp 900w, images/retail-shopping.webp 1920w" sizes="(min-width:900px) 50vw, 100vw" width="1920" height="1080" loading="lazy" decoding="async" alt="A couple shopping at the boutiques in the arcade">
+          <img src="images/swimming-pool-loungers-900.webp" srcset="images/swimming-pool-loungers-900.webp 900w, images/swimming-pool-loungers.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="Sun loungers beside the courtyard pool" class="on">
+          <img src="images/indoor-gym-pool-view-900.webp" srcset="images/indoor-gym-pool-view-900.webp 900w, images/indoor-gym-pool-view.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="Glass-walled gym looking over the pool">
+          <img src="images/private-ladies-indoor-pool-900.webp" srcset="images/private-ladies-indoor-pool-900.webp 900w, images/private-ladies-indoor-pool.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="A calm indoor pool with daybeds">
+          <img src="images/rooftop-yoga-class-900.webp" srcset="images/rooftop-yoga-class-900.webp 900w, images/rooftop-yoga-class.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="A yoga class on the roof at sunset">
+          <img src="images/rooftop-lounge-skyline-900.webp" srcset="images/rooftop-lounge-skyline-900.webp 900w, images/rooftop-lounge-skyline.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="Rooftop lounge looking out to the skyline">
+          <img src="images/private-garden-terrace-900.webp" srcset="images/private-garden-terrace-900.webp 900w, images/private-garden-terrace.webp 1672w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="A garden terrace under a vine-covered pergola">
+          <img src="images/outdoor-fitness-gym-900.webp" srcset="images/outdoor-fitness-gym-900.webp 900w, images/outdoor-fitness-gym.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="An open-air gym among palm trees">
+          <img src="images/retail-shopping-900.webp" srcset="images/retail-shopping-900.webp 900w, images/retail-shopping.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="A couple shopping at the boutiques in the arcade">
           <span class="vita-count" id="vitaCount">01 / 08</span>
         </div>
       </div>
@@ -870,37 +918,37 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <div class="int-grid" id="intGrid">
         <figure class="int int-0">
           <button type="button" class="int-img arch framed" data-full="assets/furniture/living-room-lounge.webp" aria-label="Enlarge: Living room">
-            <img src="assets/furniture/living-room-lounge-900.webp" srcset="assets/furniture/living-room-lounge-900.webp 900w, assets/furniture/living-room-lounge.webp 1672w" sizes="(min-width:1000px) 58vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Living room: Curved sofas, a travertine table and full-height glass onto the garden">
+            <img src="assets/furniture/living-room-lounge-900.webp" srcset="assets/furniture/living-room-lounge-900.webp 900w, assets/furniture/living-room-lounge.webp 1672w" sizes="(min-width:1000px) 58vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Living room: Curved sofas, a travertine table and full-height glass onto the garden">
           </button>
           <figcaption><span class="it">Il salotto</span><b>Living room</b><span class="d">Curved sofas, a travertine table and full-height glass onto the garden.</span></figcaption>
         </figure>
         <figure class="int int-1">
           <button type="button" class="int-img framed" data-full="assets/furniture/kitchen-walnut-island.webp" aria-label="Enlarge: Kitchen">
-            <img src="assets/furniture/kitchen-walnut-island-900.webp" srcset="assets/furniture/kitchen-walnut-island-900.webp 900w, assets/furniture/kitchen-walnut-island.webp 1672w" sizes="(min-width:1000px) 33vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Kitchen: A fluted walnut island with alabaster pendants">
+            <img src="assets/furniture/kitchen-walnut-island-900.webp" srcset="assets/furniture/kitchen-walnut-island-900.webp 900w, assets/furniture/kitchen-walnut-island.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Kitchen: A fluted walnut island with alabaster pendants">
           </button>
           <figcaption><span class="it">La cucina</span><b>Kitchen</b><span class="d">A fluted walnut island with alabaster pendants.</span></figcaption>
         </figure>
         <figure class="int int-2">
           <button type="button" class="int-img framed" data-full="assets/furniture/living-and-dining-room.webp" aria-label="Enlarge: Living and dining">
-            <img src="assets/furniture/living-and-dining-room-900.webp" srcset="assets/furniture/living-and-dining-room-900.webp 900w, assets/furniture/living-and-dining-room.webp 1672w" sizes="(min-width:1000px) 33vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Living and dining: One open room for long dinners, lit from the cornice">
+            <img src="assets/furniture/living-and-dining-room-900.webp" srcset="assets/furniture/living-and-dining-room-900.webp 900w, assets/furniture/living-and-dining-room.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Living and dining: One open room for long dinners, lit from the cornice">
           </button>
           <figcaption><span class="it">La sala da pranzo</span><b>Living and dining</b><span class="d">One open room for long dinners, lit from the cornice.</span></figcaption>
         </figure>
         <figure class="int int-3">
           <button type="button" class="int-img framed" data-full="assets/furniture/primary-bedroom.webp" aria-label="Enlarge: Primary bedroom">
-            <img src="assets/furniture/primary-bedroom-900.webp" srcset="assets/furniture/primary-bedroom-900.webp 900w, assets/furniture/primary-bedroom.webp 1672w" sizes="(min-width:1000px) 33vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Primary bedroom: Linen, walnut and soft morning light">
+            <img src="assets/furniture/primary-bedroom-900.webp" srcset="assets/furniture/primary-bedroom-900.webp 900w, assets/furniture/primary-bedroom.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Primary bedroom: Linen, walnut and soft morning light">
           </button>
           <figcaption><span class="it">La camera</span><b>Primary bedroom</b><span class="d">Linen, walnut and soft morning light.</span></figcaption>
         </figure>
         <figure class="int int-4">
           <button type="button" class="int-img framed" data-full="assets/furniture/primary-bathroom-freestanding-tub.webp" aria-label="Enlarge: Primary bathroom">
-            <img src="assets/furniture/primary-bathroom-freestanding-tub-900.webp" srcset="assets/furniture/primary-bathroom-freestanding-tub-900.webp 900w, assets/furniture/primary-bathroom-freestanding-tub.webp 1672w" sizes="(min-width:1000px) 33vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Primary bathroom: A freestanding tub facing the trees">
+            <img src="assets/furniture/primary-bathroom-freestanding-tub-900.webp" srcset="assets/furniture/primary-bathroom-freestanding-tub-900.webp 900w, assets/furniture/primary-bathroom-freestanding-tub.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Primary bathroom: A freestanding tub facing the trees">
           </button>
           <figcaption><span class="it">Il bagno</span><b>Primary bathroom</b><span class="d">A freestanding tub facing the trees.</span></figcaption>
         </figure>
         <figure class="int int-5">
           <button type="button" class="int-img framed" data-full="assets/furniture/entry-hall-console.webp" aria-label="Enlarge: Entrance hall">
-            <img src="assets/furniture/entry-hall-console-900.webp" srcset="assets/furniture/entry-hall-console-900.webp 900w, assets/furniture/entry-hall-console.webp 1672w" sizes="(min-width:1000px) 33vw, 84vw" width="1672" height="941" loading="lazy" decoding="async" alt="Entrance hall: Herringbone oak and a walnut console to welcome you home">
+            <img src="assets/furniture/entry-hall-console-900.webp" srcset="assets/furniture/entry-hall-console-900.webp 900w, assets/furniture/entry-hall-console.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Entrance hall: Herringbone oak and a walnut console to welcome you home">
           </button>
           <figcaption><span class="it">L'ingresso</span><b>Entrance hall</b><span class="d">Herringbone oak and a walnut console to welcome you home.</span></figcaption>
         </figure>
@@ -930,7 +978,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <div class="walk" id="passeggiata">
       <div class="walk-frame">
         <div class="arch framed">
-          <img src="images/3d-aerial-night-700.webp" srcset="images/3d-aerial-night-700.webp 700w, images/3d-aerial-night.webp 1200w" sizes="(min-width:1000px) 520px, 90vw" width="1200" height="1166" style="object-position:50% 50%" loading="lazy" decoding="async" alt="The 3D model of AURORA at night, seen from above the boulevard">
+          <img src="images/3d-aerial-night-700.webp" srcset="images/3d-aerial-night-700.webp 700w, images/3d-aerial-night.webp 1200w" sizes="(min-width:1000px) 520px, (min-width:600px) 90vw, 300px" width="1200" height="1166" style="object-position:50% 50%" loading="lazy" decoding="async" alt="The 3D model of AURORA at night, seen from above the boulevard">
         </div>
         <button class="walk-badge" type="button" id="walkPoster" tabindex="-1"><span class="ring">3D</span><small id="walkBadge">Coming soon</small></button>
       </div>
@@ -984,7 +1032,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
       <span class="mw-l" style="left:81.593%;width:18.407%"><i class="mw-sh" style="left:-14.51%;top:-15.51%;width:129.02%;height:131.02%;background-size:556.02% 100%;background-position:100.000% 0"></i><i class="mw-st" style="background-size:543.26% 100%;background-position:100.000% 0"></i></span>
     </div>
     <div class="mon-stage" id="monStage">
-      <img class="mon-img" src="assets/statues/aurora-column-monument-clean-1200.webp" srcset="assets/statues/aurora-column-monument-clean-1200.webp 1200w, assets/statues/aurora-column-monument-clean.webp 2400w" sizes="(min-width:900px) 80vw, 116vw" width="1200" height="636" alt="A Corinthian column on a stone base carved with AURORA by Vincitore, among wild grasses" loading="lazy" decoding="async">
+      <img class="mon-img" src="assets/statues/aurora-column-monument-clean-1200.webp" srcset="assets/statues/aurora-column-monument-clean-1200.webp 1200w, assets/statues/aurora-column-monument-clean.webp 2400w" sizes="(min-width:900px) 80vw, (min-width:600px) 116vw, 300px" width="1200" height="636" alt="A Corinthian column on a stone base carved with AURORA by Vincitore, among wild grasses" loading="lazy" decoding="async">
       <span class="bfly bf-v" style="left:42%;top:6.5%;--r:-14deg" aria-hidden="true"><span class="bf-w bf-l"></span><span class="bf-w bf-r"></span><span class="bf-b"></span></span>
       <span class="bfly bf-c" style="left:62%;top:66.5%;--r:22deg" aria-hidden="true"><span class="bf-w bf-l"></span><span class="bf-w bf-r"></span><span class="bf-b"></span></span>
       <span class="bfly bf-v" style="left:16%;top:55.5%;--r:-28deg" aria-hidden="true"><span class="bf-w bf-l"></span><span class="bf-w bf-r"></span><span class="bf-b"></span></span>
@@ -1017,7 +1065,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
         <div><span>Email</span><a data-mail href="mailto:sales@aurorabyvincitore.ae" data-mail-text>sales@aurorabyvincitore.ae</a></div>
       </div>
       <div class="contact-media rv" style="margin-top:56px">
-        <div class="arch framed" style="position:absolute;inset:0"><img src="images/swimming-pool-loungers-900.webp" srcset="images/swimming-pool-loungers-900.webp 900w, images/swimming-pool-loungers.webp 1920w" sizes="(min-width:1000px) 45vw, 90vw" width="1920" height="1080" style="object-position:60% 50%" loading="lazy" decoding="async" alt="Residents relaxing on loungers by the courtyard pool" data-parallax></div>
+        <div class="arch framed" style="position:absolute;inset:0"><img src="images/swimming-pool-loungers-900.webp" srcset="images/swimming-pool-loungers-900.webp 900w, images/swimming-pool-loungers.webp 1920w" sizes="(min-width:1000px) 45vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:60% 50%" loading="lazy" decoding="async" alt="Residents relaxing on loungers by the courtyard pool" data-parallax></div>
       </div>
     </div>
     <div class="contact-form card-sticky rv" id="enquire">
@@ -1407,14 +1455,48 @@ const PLACES = [
   const st = $("#statement");
   st.innerHTML = st.textContent.split(" ").map(w => '<span class="wd">' + w + "</span>").join(" ");
 
+  /* Heavy backgrounds (night plaster, stone letters) load as their section approaches */
+  (function lazyBg() {
+    const els = $$(".dark, .ftr, .monumento");
+    if (!("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("lit")); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("lit"); io.unobserve(e.target); } }), { rootMargin: "100% 0px" });
+    els.forEach(e => io.observe(e));
+  })();
+
+  /* Il Film: fetch the right size only when it comes near, play only while it is on screen */
+  (function film() {
+    const v = $("#filmVid");
+    if (!v || !("IntersectionObserver" in window)) return;
+    const small = innerWidth < 1100 || (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || "")));
+    const q = small ? "720" : "1080";
+    if (still) { v.controls = true; v.loop = false; }
+    let loaded = false;
+    new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !loaded) {
+        loaded = true;
+        v.poster = small ? "assets/videos/aurora-teaser-poster-720.webp" : "assets/videos/aurora-teaser-poster.webp";
+        v.innerHTML = '<source src="assets/videos/aurora-teaser-' + q + '.webm" type="video/webm"><source src="assets/videos/aurora-teaser-' + q + '.mp4" type="video/mp4">';
+        v.preload = "auto"; v.load();
+      }
+    }), { rootMargin: "800px 0px" }).observe(v);
+    if (still) return;
+    let seen = false;
+    const play = () => { if (seen && loaded) { const p = v.play(); p && p.catch(() => {}); } };
+    v.addEventListener("canplay", play);
+    new IntersectionObserver(es => es.forEach(e => {
+      seen = e.isIntersecting;
+      seen ? play() : v.pause();
+    }), { threshold: .15 }).observe(v);
+  })();
+
   if (!still) runMotion();
 
   function runMotion() {
     /* Arrival: the palazzo settles into place and the words come up in the sky */
-    gsap.fromTo("#heroBldg", { yPercent: 6, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.8, ease: "power3.out" });
+    gsap.fromTo("#heroBldg", { yPercent: 5 }, { yPercent: 0, duration: 1.8, ease: "power3.out" });
     gsap.fromTo("#heroCopy > *", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, stagger: .1, delay: .5, ease: "power3.out" });
     gsap.fromTo("#heroMeta", { opacity: 0 }, { opacity: 1, duration: 1, delay: 1.4 });
-    gsap.set("#heroName span", { yPercent: 118 });
+    const nameDrop = () => $("#heroClip").offsetHeight - $("#heroName").offsetTop + 8;
 
     /* Scroll: the words lift away and AURORA rises from behind the palazzo */
     const tl = gsap.timeline({
@@ -1423,8 +1505,8 @@ const PLACES = [
     });
     tl.to("#heroCopy", { y: -60, opacity: 0, duration: .35, ease: "power1.in" }, 0)
       .to("#heroMeta", { opacity: 0, duration: .15 }, 0)
-      .to("#heroName span", { yPercent: 0, duration: .8, ease: "power2.out" }, .12)
-      .fromTo("#heroBldg", { scale: 1.06 }, { scale: 1, duration: 1, ease: "power1.out" }, 0)
+      .fromTo("#heroName span", { y: nameDrop }, { y: 0, duration: .8, ease: "power2.out" }, .12)
+      .fromTo("#heroBldg", { scale: 1.05 }, { scale: 1, duration: 1, ease: "power1.out" }, 0)
       .to({}, { duration: .1 });
 
     /* Headings: letters rise when the heading comes into view */
@@ -1444,6 +1526,16 @@ const PLACES = [
       ScrollTrigger.create({ trigger: el, start: "top 92%", once: true, onEnter: () => gsap.to(o, { v: end, duration: end > 1000 ? 2.2 : 1.6, ease: "power3.out", onUpdate: () => el.textContent = Math.round(o.v).toLocaleString("en-US") }) });
       el.textContent = "0";
     });
+
+    /* Il Film: the arch opens to the full screen; the words come up once it is open */
+    if (isDesk()) {
+      gsap.timeline({ scrollTrigger: { trigger: "#film", start: "top top", end: () => "+=" + innerHeight * .9, pin: "#filmPin", scrub: 1, invalidateOnRefresh: true } })
+        .to("#filmFrame", { clipPath: "inset(0% 0% 0% 0% round 0vw 0vw 0vw 0vw)", ease: "power2.inOut", duration: .8 })
+        .to("#filmCap", { opacity: 1, duration: .2 }, .7);
+    } else {
+      gsap.to("#filmFrame", { clipPath: "inset(0% 0% 0% 0% round 0vw 0vw 0vw 0vw)", ease: "none", scrollTrigger: { trigger: "#film", start: "top 90%", end: "top 15%", scrub: true } });
+      gsap.to("#filmCap", { opacity: 1, scrollTrigger: { trigger: "#filmFrame", start: "top 30%", toggleActions: "play none none reverse" } });
+    }
 
     /* III. The colonnade moves sideways while the section is pinned */
     const track = $("#palTrack");
@@ -1514,8 +1606,11 @@ const PLACES = [
   vitaWatch();
   matchMedia("(min-width: 900px)").addEventListener("change", vitaWatch);
   vitaShow(0);
-  // Load the next pictures early so the swap is instant
-  vImgs.forEach(im => im.loading = "eager");
+  // Load all eight pictures as the section approaches, so every swap is instant
+  if ("IntersectionObserver" in window) {
+    const vio2 = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vImgs.forEach(im => im.loading = "eager"); vio2.disconnect(); } }, { rootMargin: "120% 0px" });
+    vio2.observe($("#vita"));
+  } else vImgs.forEach(im => im.loading = "eager");
 
   /* =====================================================================
      STEP 6. LE CASE: home type tabs and layout options
@@ -1601,10 +1696,9 @@ const PLACES = [
     }, "*");
     const open3D = () => {
       if (!frame) {
-        walkDlg.insertAdjacentHTML("beforeend", '<span class="walk-load">Opening the palazzo</span>');
         frame = document.createElement("iframe");
         frame.src = CONFIG.walkthroughUrl; frame.title = "AURORA 3D walkthrough"; frame.allow = "fullscreen"; frame.setAttribute("allowfullscreen", "");
-        frame.addEventListener("load", () => { send3D(); const l = $(".walk-load", walkDlg); l && l.remove(); });
+        frame.addEventListener("load", send3D);
         walkDlg.appendChild(frame);
       }
       lastFocus = document.activeElement;
@@ -1854,6 +1948,13 @@ const PLACES = [
     document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 })();
+</script>
+<script>
+/* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
+   Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218a").catch(function () {}); });
+}
 </script>
 </body>
 </html>
