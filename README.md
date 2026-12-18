@@ -56,13 +56,7 @@ The phone (+971 4 555 0123), email (sales@aurorabyvincitore.ae) and sales galler
 
 ### 1. Make the Google Sheet and the webhook
 
-1. In Safari, open sheets.google.com, tap **aA** in the address bar and choose **Request Desktop Website**. Create a blank sheet and name it `Aurora Residences – Leads`.
-2. Open **Extensions > Apps Script**. Delete the sample code, paste all of `apps-script/Code.gs`, and tap the save icon.
-3. Tap **Deploy > New deployment**. Choose the type **Web app**.
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-4. Tap **Deploy**, allow the permissions Google asks for (it is your own script writing to your own sheet), and copy the **Web app URL** that ends in `/exec`.
-5. Optional check: open that URL in a new tab. It should say `Aurora lead webhook is running`.
+Follow [apps-script/README.md](apps-script/README.md). It sets up the Leads and Dashboard tabs, the email alert for every lead and the morning summary, and gives you the web app URL that ends in `/exec`.
 
 ### 2. Connect the page to the webhook
 
