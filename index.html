@@ -262,9 +262,11 @@ main,.ftr{position:relative;z-index:1}
   -webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
 .shade.sh-top{bottom:auto;height:min(1000px,100%)}
 .shade.sh-mon{-webkit-mask:linear-gradient(transparent,#000 10%,#000 86%,transparent);mask:linear-gradient(transparent,#000 10%,#000 86%,transparent)}
-.palm{position:absolute;max-width:none;height:auto;opacity:.5;will-change:transform}
-.p1{width:112%;right:-8%;top:-4%;transform-origin:100% 0}
-.p2{width:108%;left:-6%;bottom:-8%;transform-origin:0 100%}
+.palm{position:absolute;max-width:none;height:auto;opacity:.5}
+.p1{width:112%;right:-8%;top:-4%}
+.p2{width:108%;left:-6%;bottom:-8%}
+/* each frond turns around its own stem */
+.p1.fa{transform-origin:91% 3%}.p1.fb{transform-origin:97% 0}.p2.fa{transform-origin:0 21%}.p2.fb{transform-origin:93% 91%}
 @media (max-width:899px){.palm{opacity:.42}.p1{width:150%;right:-24%;top:3%}.p2{width:150%;left:-32%;bottom:2%}}
 
 .statue{margin:0;pointer-events:none;position:relative;isolation:isolate}
@@ -331,10 +333,15 @@ main,.ftr{position:relative;z-index:1}
 .mon-scene{position:relative;text-align:center;padding:120px 0 90px;
   background:radial-gradient(58% 42% at 50% 70%,rgba(229,211,168,.45),rgba(244,239,230,0) 70%)}
 .mon-eyebrow{justify-content:center}
-.mon-word{margin:30px 0 -.3em;font-weight:600;font-size:17vw;line-height:.8;letter-spacing:.045em;color:#FFFDF8;white-space:nowrap;overflow:hidden;padding:.06em 0 .3em .045em;
-  text-shadow:0 .006em 0 #fff,0 .01em .012em rgba(92,70,36,.24),0 .04em .07em rgba(92,70,36,.15),0 .09em .16em rgba(92,70,36,.1)}
-.mon-word span{display:inline-block}
-.mon-stage{position:relative;z-index:1;width:100%;margin:-8vw 0 0}
+/* AURORA in travertine: the name is pressed into the wall (a pale imprint), and each stone letter
+   comes out of it, casting its own shadow in the sun from the upper left */
+.mon-word{position:relative;display:block;width:88vw;aspect-ratio:2097/361;margin:34px auto 0}
+.mon-word::before{content:"";position:absolute;inset:0;background:url(assets/statues/aurora-stone-ghost.webp) center/100% 100% no-repeat}
+.mw-l{position:absolute;top:0;height:100%}
+.mw-st,.mw-sh{position:absolute;display:block;background-repeat:no-repeat}
+.mw-st{inset:0;z-index:2;background-image:url(assets/statues/aurora-stone-1200.webp)}
+.mw-sh{z-index:1;background-image:url(assets/statues/aurora-stone-shadow.webp)}
+.mon-stage{position:relative;z-index:1;width:100%;margin:-7vw 0 0}
 .mon-title{font-weight:300;font-size:clamp(26px,2.3vw,36px);line-height:1.15;letter-spacing:-.02em;color:var(--midnight)}
 .mon-title strong{font-weight:600}
 .mon-side{position:relative;z-index:2;margin:34px auto 0;max-width:19em;padding:0 var(--gut)}
@@ -345,7 +352,8 @@ main,.ftr{position:relative;z-index:1}
 @media (min-width:900px){
   .mon-scene{height:100vh;min-height:700px;padding:0}
   .mon-eyebrow{position:absolute;top:12vh;left:0;right:0}
-  .mon-word{position:absolute;left:0;right:0;top:calc(12vh + 44px);margin:0;font-size:min(16.5vw,29vh)}
+  .mon-word{position:absolute;left:0;right:0;top:calc(12vh + 50px);margin:auto;width:min(78vw,124vh)}
+  .mw-st{background-image:url(assets/statues/aurora-stone.webp)}
   .mon-stage{position:absolute;left:0;right:0;bottom:1vh;margin:auto;width:min(80vw,148vh)}
   .mon-side{position:absolute;left:max(var(--gut),calc(50vw - var(--max) / 2));top:46%;margin:0;padding:0;text-align:left;max-width:min(300px,22vw)}
   .mon-rule{margin:24px 0 14px}
@@ -756,7 +764,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
      IL MANIFESTO: one line, in the light of the palms, with the bust of David
      ===================================================================== -->
 <section class="sec manifesto" id="manifesto" aria-label="The idea">
-  <div class="shade" aria-hidden="true"><img class="palm p1" src="assets/shadows/shadow-1.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2" src="assets/shadows/shadow-2.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"></div>
+  <div class="shade" aria-hidden="true"><img class="palm p1 fa" src="assets/shadows/shadow-1a.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p1 fb" src="assets/shadows/shadow-1b.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2 fa" src="assets/shadows/shadow-2a.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2 fb" src="assets/shadows/shadow-2b.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"></div>
   <figure class="statue st-david" aria-hidden="true" data-depth="0">
     <img src="assets/statues/statue-david-bust.webp" width="1521" height="1126" alt="" loading="lazy" decoding="async">
   </figure>
@@ -912,7 +920,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
      VI. GLI INTERNI: the furnished residence
      ===================================================================== -->
 <section class="sec interni" id="interni">
-  <div class="shade sh-top" aria-hidden="true"><img class="palm p1" src="assets/shadows/shadow-1.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2" src="assets/shadows/shadow-2.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"></div>
+  <div class="shade sh-top" aria-hidden="true"><img class="palm p1 fa" src="assets/shadows/shadow-1a.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p1 fb" src="assets/shadows/shadow-1b.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2 fa" src="assets/shadows/shadow-2a.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2 fb" src="assets/shadows/shadow-2b.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"></div>
   <div class="wrap">
     <div class="int-head">
       <div>
@@ -1041,14 +1049,21 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
 <section class="monumento" id="monumento" aria-labelledby="monTitle">
   <div class="mon-scene" id="monScene">
     <span class="eyebrow mon-eyebrow">Firmato Vincitore</span>
-    <p class="mon-word" aria-hidden="true"><span>A</span><span>U</span><span>R</span><span>O</span><span>R</span><span>A</span></p>
+    <div class="mon-word" aria-hidden="true">
+      <span class="mw-l" style="left:0.000%;width:18.503%"><i class="mw-sh" style="left:-14.43%;top:-15.51%;width:128.87%;height:131.02%;background-size:553.80% 100%;background-position:0.000% 0"></i><i class="mw-st" style="background-size:540.46% 100%;background-position:0.000% 0"></i></span>
+      <span class="mw-l" style="left:18.503%;width:15.165%"><i class="mw-sh" style="left:-17.61%;top:-15.51%;width:135.22%;height:131.02%;background-size:643.95% 100%;background-position:21.377% 0"></i><i class="mw-st" style="background-size:659.43% 100%;background-position:21.810% 0"></i></span>
+      <span class="mw-l" style="left:33.667%;width:15.308%"><i class="mw-sh" style="left:-17.45%;top:-15.51%;width:134.89%;height:131.02%;background-size:639.49% 100%;background-position:39.812% 0"></i><i class="mw-st" style="background-size:653.27% 100%;background-position:39.752% 0"></i></span>
+      <span class="mw-l" style="left:48.975%;width:18.407%"><i class="mw-sh" style="left:-14.51%;top:-15.51%;width:129.02%;height:131.02%;background-size:556.02% 100%;background-position:60.018% 0"></i><i class="mw-st" style="background-size:543.26% 100%;background-position:60.023% 0"></i></span>
+      <span class="mw-l" style="left:67.382%;width:14.211%"><i class="mw-sh" style="left:-18.79%;top:-15.51%;width:137.58%;height:131.02%;background-size:675.37% 100%;background-position:78.889% 0"></i><i class="mw-st" style="background-size:703.69% 100%;background-position:78.544% 0"></i></span>
+      <span class="mw-l" style="left:81.593%;width:18.407%"><i class="mw-sh" style="left:-14.51%;top:-15.51%;width:129.02%;height:131.02%;background-size:556.02% 100%;background-position:100.000% 0"></i><i class="mw-st" style="background-size:543.26% 100%;background-position:100.000% 0"></i></span>
+    </div>
     <div class="mon-stage" id="monStage">
       <img class="mon-img" src="assets/statues/aurora-column-monument-clean-1200.webp" srcset="assets/statues/aurora-column-monument-clean-1200.webp 1200w, assets/statues/aurora-column-monument-clean.webp 2400w" sizes="(min-width:900px) 80vw, 116vw" width="1200" height="636" alt="A Corinthian column on a stone base carved with AURORA by Vincitore, among wild grasses" loading="lazy" decoding="async">
       <span class="bfly bf-v" style="left:42%;top:6.5%;--r:-14deg" aria-hidden="true"><span class="bf-w bf-l"></span><span class="bf-w bf-r"></span><span class="bf-b"></span></span>
       <span class="bfly bf-c" style="left:62%;top:66.5%;--r:22deg" aria-hidden="true"><span class="bf-w bf-l"></span><span class="bf-w bf-r"></span><span class="bf-b"></span></span>
       <span class="bfly bf-v" style="left:16%;top:55.5%;--r:-28deg" aria-hidden="true"><span class="bf-w bf-l"></span><span class="bf-w bf-r"></span><span class="bf-b"></span></span>
     </div>
-    <div class="shade sh-mon" aria-hidden="true"><img class="palm p1" src="assets/shadows/shadow-1.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2" src="assets/shadows/shadow-2.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"></div>
+    <div class="shade sh-mon" aria-hidden="true"><img class="palm p1 fa" src="assets/shadows/shadow-1a.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p1 fb" src="assets/shadows/shadow-1b.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2 fa" src="assets/shadows/shadow-2a.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2 fb" src="assets/shadows/shadow-2b.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"></div>
     <div class="mon-side">
       <h2 class="mon-title" id="monTitle">Some things are <strong>made to last.</strong></h2>
       <span class="mon-rule" aria-hidden="true"></span>
@@ -1819,24 +1834,43 @@ const PLACES = [
     if (planDlg.showModal) { planDlg.showModal(); lenis && lenis.stop(); } else window.open(b.dataset.full);
   }));
 
-  /* Palm shadows: where they appear, they drift slowly with the mouse and sway a little on their
-     own, like leaves in a breeze. Statues and the giant words behind them answer the mouse at
-     different depths. */
+  /* Palm shadows: each frond turns around its own stem in a breeze that rises and falls. Gusts
+     come and go at random; in a gust the fronds lean, sway wider and their leaflets shiver, and the
+     wind reaches each frond a moment after the last. The mouse adds a slow drift on desktop.
+     Statues and the giant words behind them answer the mouse at different depths. */
   if (!still) {
     let tx = 0, ty = 0, mx = 0, my = 0;
     addEventListener("pointermove", e => { if (e.pointerType === "mouse") { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; } }, { passive: true });
     const figs = $$(".statue"), words = $$(".st-word"), monWord = $(".mon-word"), monStage = $("#monStage");
-    const shades = $$(".shade").map(el => ({ p1: $(".p1", el), p2: $(".p2", el), on: false, el }));
+    const shades = $$(".shade").map(el => ({ el, f: $$(".palm", el), on: false }));
+    const setOn = (x, on) => { x.on = on; x.f.forEach(f => f.style.willChange = on ? "transform" : ""); };
     if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver(es => es.forEach(e => { shades.find(x => x.el === e.target).on = e.isIntersecting; }));
+      const io = new IntersectionObserver(es => es.forEach(e => setOn(shades.find(x => x.el === e.target), e.isIntersecting)));
       shades.forEach(x => io.observe(x.el));
-    } else shades.forEach(x => x.on = true);
+    } else shades.forEach(x => setOn(x, true));
+    /* smooth random wind: value noise (0..1) and a gust envelope that is mostly calm */
+    const hash = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+    const noise = v => { const i = Math.floor(v), f = v - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
+    const gust = v => { const g = noise(v * .16) * .72 + noise(v * .55 + 17) * .28; return g * g * (3 - 2 * g); };
+    /* per frond: amplitude (deg), delay of the wind (s), sway frequency (Hz), phase, direction, mouse drift */
+    const FR = [
+      { a: 2.3, d: 0,   f: .19, p: 0,   s: 1,  mx: -46, my: -30, mr: -2.2 },
+      { a: 1.9, d: .45, f: .23, p: 1.9, s: 1,  mx: -46, my: -30, mr: -2.2 },
+      { a: 2.1, d: 1.1, f: .17, p: 3.1, s: -1, mx: 58,  my: 34,  mr: 1.6 },
+      { a: 2.6, d: 1.5, f: .21, p: 4.4, s: -1, mx: 58,  my: 34,  mr: 1.6 }
+    ];
     gsap.ticker.add(t => {
       mx += (tx - mx) * .03; my += (ty - my) * .03;
-      const a = Math.sin(t * .32) * 1.2 + Math.sin(t * .71) * .35, b2 = Math.sin(t * .27 + 1.4) * 1 + Math.sin(t * .63 + .5) * .3;
-      const t1 = "translate3d(" + (-mx * 46).toFixed(2) + "px," + (-my * 30).toFixed(2) + "px,0) rotate(" + (a - mx * 2.2).toFixed(3) + "deg)";
-      const t2 = "translate3d(" + (mx * 58).toFixed(2) + "px," + (my * 34).toFixed(2) + "px,0) rotate(" + (b2 + mx * 1.6).toFixed(3) + "deg)";
-      shades.forEach(x => { if (x.on) { x.p1.style.transform = t1; x.p2.style.transform = t2; } });
+      if (shades.some(x => x.on)) {
+        const tf = FR.map(q => {
+          const u = t - q.d, g = gust(u);
+          const sway = Math.sin(u * q.f * 6.2832 + q.p) * .62 + Math.sin(u * q.f * 17.03 + q.p * 1.7) * .22 + (noise(u * 1.1 + q.p * 9) - .5) * .5;
+          const rot = q.s * q.a * ((.25 + .75 * g) * sway + .55 * g) + mx * q.mr;
+          const sc = 1 + g * .007 * Math.sin(u * 8.2 + q.p);
+          return "translate3d(" + (mx * q.mx).toFixed(2) + "px," + (my * q.my).toFixed(2) + "px,0) rotate(" + rot.toFixed(3) + "deg) scale(" + sc.toFixed(4) + ")";
+        });
+        shades.forEach(x => { if (x.on) x.f.forEach((f, i) => f.style.transform = tf[i]); });
+      }
       const fx = (-mx * 16).toFixed(2) + "px " + (-my * 10).toFixed(2) + "px";
       figs.forEach(f => f.style.translate = fx);
       words.forEach(w => w.style.translate = "calc(-50% + " + (mx * 34).toFixed(2) + "px) -50%");
@@ -1855,19 +1889,23 @@ const PLACES = [
     /* Interiors: the pictures drift inside their frames */
     $$(".int-img img").forEach(img => gsap.fromTo(img, { yPercent: -4, scale: 1.1 }, { yPercent: 4, scale: 1.1, ease: "none", scrollTrigger: { trigger: img.parentNode, start: "top bottom", end: "bottom top", scrub: true } }));
 
-    /* The monument. The letters of AURORA rise and gather as the scene arrives; then the scene holds
-       while the carved stone climbs up in front of the name, and the words settle in at the sides. */
-    const letters = $$(".mon-word span"), mid = (letters.length - 1) / 2;
-    gsap.fromTo(letters, { yPercent: 110, x: i => (i - mid) * 46 }, { yPercent: 0, x: 0, ease: "power2.out", stagger: .07,
-      scrollTrigger: { trigger: "#monScene", start: "top 85%", end: "top 15%", scrub: 1.2 } });
+    /* The monument. AURORA waits as a pale imprint in the wall. As the scene holds, each travertine
+       letter comes out of the wall, its shadow opening beneath it as it lifts; then the carved stone
+       climbs up in front of the name and the words settle in at the sides. */
+    const stones = $$(".mw-st"), shadows = $$(".mw-sh");
+    const emerge = (tl, at, dur, stag) => tl
+      .fromTo(stones, { opacity: 0, scale: .9, yPercent: 4 }, { opacity: 1, scale: 1, yPercent: 0, ease: "power2.out", duration: dur, stagger: stag }, at)
+      .fromTo(shadows, { opacity: 0, scale: .94, xPercent: -2.2, yPercent: -4.6 }, { opacity: 1, scale: 1, xPercent: 0, yPercent: 0, ease: "power1.inOut", duration: dur * 1.15, stagger: stag }, at);
     const mm = gsap.matchMedia();
     mm.add("(min-width: 900px)", () => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: "#monScene", start: "top top", end: "+=110%", pin: true, scrub: 1.2, anticipatePin: 1, invalidateOnRefresh: true } });
-      tl.fromTo("#monStage", { yPercent: 64 }, { yPercent: 0, ease: "power2.out", duration: 1 }, 0)
-        .fromTo(".mon-word", { scale: 1 }, { scale: .95, transformOrigin: "50% 100%", ease: "none", duration: 1 }, 0)
-        .fromTo([".mon-side", ".mon-meta"], { opacity: 0, y: 26 }, { opacity: 1, y: 0, ease: "power2.out", duration: .35, stagger: .08 }, .62);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: "#monScene", start: "top top", end: "+=150%", pin: true, scrub: 1.2, anticipatePin: 1, invalidateOnRefresh: true } });
+      emerge(tl, 0, .34, .055)
+        .fromTo("#monStage", { yPercent: 64 }, { yPercent: 0, ease: "power2.out", duration: 1 }, .42)
+        .fromTo(".mon-word", { scale: 1 }, { scale: .95, transformOrigin: "50% 100%", ease: "none", duration: 1 }, .42)
+        .fromTo([".mon-side", ".mon-meta"], { opacity: 0, y: 26 }, { opacity: 1, y: 0, ease: "power2.out", duration: .35, stagger: .08 }, 1.04);
     });
     mm.add("(max-width: 899px)", () => {
+      emerge(gsap.timeline({ scrollTrigger: { trigger: ".mon-word", start: "top 86%", end: "top 30%", scrub: 1 } }), 0, .5, .08);
       gsap.fromTo("#monStage", { yPercent: 22 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: "#monScene", start: "top 70%", end: "center center", scrub: 1 } });
     });
     ScrollTrigger.sort();
