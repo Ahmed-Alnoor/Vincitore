@@ -256,12 +256,16 @@ html.no-js .statement .wd,html.still .statement .wd{opacity:1}
 /* =====================================================================
    PALM SHADOWS, STATUES, MANIFESTO, INTERIORS, MONUMENT
    ===================================================================== */
-.palms{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+/* Palm shadows: a light accent in a few places, scrolling with the page and fading out at its edges */
 main,.ftr{position:relative;z-index:1}
-.palm{position:absolute;max-width:none;opacity:.5;will-change:transform}
-.p1{width:max(112vw,980px);right:-8vw;top:-8vh;transform-origin:100% 0}
-.p2{width:max(108vw,860px);left:-6vw;bottom:-12vh;transform-origin:0 100%}
-@media (max-width:899px){.palm{opacity:.34}}
+.shade{position:absolute;left:0;right:0;top:0;bottom:0;z-index:3;pointer-events:none;overflow:hidden;
+  -webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.shade.sh-top{bottom:auto;height:min(1000px,100%)}
+.shade.sh-mon{-webkit-mask:linear-gradient(transparent,#000 10%,#000 86%,transparent);mask:linear-gradient(transparent,#000 10%,#000 86%,transparent)}
+.palm{position:absolute;max-width:none;height:auto;opacity:.5;will-change:transform}
+.p1{width:112%;right:-8%;top:-4%;transform-origin:100% 0}
+.p2{width:108%;left:-6%;bottom:-8%;transform-origin:0 100%}
+@media (max-width:899px){.palm{opacity:.42}.p1{width:150%;right:-24%;top:3%}.p2{width:150%;left:-32%;bottom:2%}}
 
 .statue{margin:0;pointer-events:none;position:relative;isolation:isolate}
 .statue > img,.mon-img{width:100%;height:auto;display:block}
@@ -277,14 +281,14 @@ main,.ftr{position:relative;z-index:1}
 .manifesto .statement{margin:40px auto 0;max-width:30em;font-size:clamp(17px,1.6vw,22px);color:var(--navy)}
 .st-david{width:min(96vw,560px);margin:40px auto 0}
 @media (min-width:1000px){
-  .manifesto{padding:200px 0 330px}
-  .st-david{position:absolute;left:-3vw;bottom:0;width:clamp(420px,34vw,660px);margin:0}
+  .manifesto{padding:200px 0 380px}
+  .st-david{position:absolute;left:1.5vw;bottom:0;width:clamp(420px,34vw,660px);margin:0}
   .manifesto .statement{max-width:26em}
 }
 
 #vita,#case,#interni{overflow-x:clip}
-.vita-head{display:grid;gap:10px;align-items:end}
-.st-river{width:112%;margin:30px -6% 0 auto}
+.vita-head{display:grid;gap:10px;align-items:end;position:relative;z-index:3}
+.st-river{width:100%;margin:30px 0 0}
 .st-river .st-word{--ws:clamp(120px,25vw,400px);top:36%}
 @media (min-width:900px){.vita-head{grid-template-columns:1.3fr 1fr;gap:10px}.st-river{width:clamp(560px,52vw,960px);max-width:none;justify-self:end;margin:0 calc(-1 * var(--gut) + 1vw) -50px 0}.st-river .st-word{left:58%;top:30%}}
 @media (min-width:900px){#piano{padding-bottom:230px}}
@@ -327,10 +331,10 @@ main,.ftr{position:relative;z-index:1}
 .mon-scene{position:relative;text-align:center;padding:120px 0 90px;
   background:radial-gradient(58% 42% at 50% 70%,rgba(229,211,168,.45),rgba(244,239,230,0) 70%)}
 .mon-eyebrow{justify-content:center}
-.mon-word{margin:30px 0 -.22em;font-weight:600;font-size:17vw;line-height:.8;letter-spacing:.045em;color:#FFFDF8;white-space:nowrap;overflow:hidden;padding:.06em 0 .22em .045em;
-  text-shadow:0 1px 0 #fff,0 2px 2px rgba(92,70,36,.2),0 8px 18px rgba(92,70,36,.16),0 22px 48px rgba(92,70,36,.12)}
+.mon-word{margin:30px 0 -.3em;font-weight:600;font-size:17vw;line-height:.8;letter-spacing:.045em;color:#FFFDF8;white-space:nowrap;overflow:hidden;padding:.06em 0 .3em .045em;
+  text-shadow:0 .006em 0 #fff,0 .01em .012em rgba(92,70,36,.24),0 .04em .07em rgba(92,70,36,.15),0 .09em .16em rgba(92,70,36,.1)}
 .mon-word span{display:inline-block}
-.mon-stage{position:relative;z-index:1;width:116vw;margin:-9vw 0 0 -8vw}
+.mon-stage{position:relative;z-index:1;width:100%;margin:-8vw 0 0}
 .mon-title{font-weight:300;font-size:clamp(26px,2.3vw,36px);line-height:1.15;letter-spacing:-.02em;color:var(--midnight)}
 .mon-title strong{font-weight:600}
 .mon-side{position:relative;z-index:2;margin:34px auto 0;max-width:19em;padding:0 var(--gut)}
@@ -348,19 +352,22 @@ main,.ftr{position:relative;z-index:1}
   .mon-meta{position:absolute;right:max(var(--gut),calc(50vw - var(--max) / 2));top:46%;margin:0;text-align:right;gap:12px}
 }
 /* A soft contact shadow where the ground of the stone meets the floor */
-.mon-stage{isolation:isolate;--bs:clamp(26px,3.1vw,52px)}
+.mon-stage{isolation:isolate;--bs:clamp(15px,4.2vw,20px)}
+@media (min-width:900px){.mon-stage{--bs:clamp(26px,2.5vw,40px)}}
 .mon-stage::before{content:"";position:absolute;z-index:-1;left:3%;right:1%;bottom:.5%;height:13%;border-radius:50%;filter:blur(7px);
   background:radial-gradient(closest-side,rgba(66,48,24,.36),rgba(66,48,24,.16) 58%,rgba(66,48,24,0))}
 .mon-stage::after{content:"";position:absolute;z-index:-1;left:12%;right:9%;bottom:3.5%;height:5%;border-radius:50%;filter:blur(4px);
   background:radial-gradient(closest-side,rgba(52,37,18,.42),rgba(52,37,18,0))}
 /* Butterflies (drawn in SVG; script lets them fly, land and rest) */
-.bfly{position:absolute;width:var(--bs);height:calc(var(--bs) * 1.12);margin:calc(var(--bs) * -.56) 0 0 calc(var(--bs) * -.5);perspective:calc(var(--bs) * 5);pointer-events:none;z-index:3;transform:rotate(var(--r,0deg));filter:drop-shadow(0 2px 2px rgba(42,30,18,.32))}
+.bfly{position:absolute;width:var(--bs);height:calc(var(--bs) * .5);margin:calc(var(--bs) * -.25) 0 0 calc(var(--bs) * -.5);perspective:calc(var(--bs) * 5);pointer-events:none;z-index:3;transform:rotate(var(--r,0deg));filter:drop-shadow(0 1px 1.5px rgba(42,30,18,.32))}
 .bf-w{position:absolute;top:0;width:50%;height:100%}
-.bf-w svg{width:100%;height:100%;display:block;overflow:visible}
-.bf-r{left:50%;transform-origin:0 50%;transform:rotateY(-14deg)}
-.bf-l{right:50%;transform-origin:100% 50%;transform:rotateY(14deg)}
-.bf-l svg{transform:scaleX(-1)}
-.bf-b{position:absolute;left:50%;top:-12%;width:14%;height:114%;transform:translateX(-50%)}
+.bf-w::before{content:"";position:absolute;inset:0;background:var(--wing) center/100% 100% no-repeat}
+.bf-r{left:50%;transform-origin:0 50%;transform:rotateY(-12deg)}
+.bf-l{right:50%;transform-origin:100% 50%;transform:rotateY(12deg)}
+.bf-l::before{transform:scaleX(-1)}
+.bf-b{position:absolute;left:50%;top:-20%;width:8.2%;height:120%;transform:translateX(-50%);background:var(--body) center/100% 100% no-repeat}
+.bf-v{--wing:url(assets/butterflies/vanessa-wing.webp);--body:url(assets/butterflies/vanessa-body.webp)}
+.bf-c{--wing:url(assets/butterflies/cleopatra-wing.webp);--body:url(assets/butterflies/cleopatra-body.webp)}
 
 /* Form fields (used by every form on the page) */
 .f{display:block;margin-bottom:18px}
@@ -644,11 +651,6 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
   <span class="progress" id="progress"></span>
 </header>
 
-<!-- Palm shadows over the whole page, like sun through the trees: they drift with the mouse, and sway by themselves on phones -->
-<div class="palms" aria-hidden="true">
-  <img class="palm p1" src="assets/shadows/shadow-1.webp" width="1920" height="1080" alt="" decoding="async">
-  <img class="palm p2" src="assets/shadows/shadow-2.webp" width="1920" height="1080" alt="" decoding="async">
-</div>
 
 <main>
 
@@ -754,6 +756,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
      IL MANIFESTO: one line, in the light of the palms, with the bust of David
      ===================================================================== -->
 <section class="sec manifesto" id="manifesto" aria-label="The idea">
+  <div class="shade" aria-hidden="true"><img class="palm p1" src="assets/shadows/shadow-1.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2" src="assets/shadows/shadow-2.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"></div>
   <figure class="statue st-david" aria-hidden="true" data-depth="0">
     <img src="assets/statues/statue-david-bust.webp" width="1521" height="1126" alt="" loading="lazy" decoding="async">
   </figure>
@@ -909,6 +912,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
      VI. GLI INTERNI: the furnished residence
      ===================================================================== -->
 <section class="sec interni" id="interni">
+  <div class="shade sh-top" aria-hidden="true"><img class="palm p1" src="assets/shadows/shadow-1.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2" src="assets/shadows/shadow-2.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"></div>
   <div class="wrap">
     <div class="int-head">
       <div>
@@ -1036,19 +1040,15 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
      ===================================================================== -->
 <section class="monumento" id="monumento" aria-labelledby="monTitle">
   <div class="mon-scene" id="monScene">
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="bfAG" gradientUnits="userSpaceOnUse" cx="0" cy="26" r="50"><stop offset="0" stop-color="#5e3a15"/><stop offset=".32" stop-color="#a8692a"/><stop offset=".68" stop-color="#d49a45"/><stop offset="1" stop-color="#e8bf6c"/></radialGradient>
-<clipPath id="bfAF"><path d="M1.5 15C10 6 28 0 43 2.5C47 3.2 48.4 7 46.6 12C44.2 19 38.6 25 31 28.4C22 31.6 11 31 2 27Z"/></clipPath><clipPath id="bfAH"><path d="M2 28.2C12 29 25.5 31 31.6 36C35.8 40 34.4 48 28.4 52.2C22.4 56.2 14 55.4 9.2 50.4C5 45.6 3 38.4 2 30Z"/></clipPath>
-<symbol id="bfA" viewBox="0 0 50 56"><g clip-path="url(#bfAH)"><path d="M2 28.2C12 29 25.5 31 31.6 36C35.8 40 34.4 48 28.4 52.2C22.4 56.2 14 55.4 9.2 50.4C5 45.6 3 38.4 2 30Z" fill="url(#bfAG)"/><path d="M2 16C14 11 27 6 42 3.5" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M2 20C15 17 28 13 45 9" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M2 24C14 23 26 21 38 22" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M2 27C12 27.5 20 28 28 28.5" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M3 30C12 33 20 38 27 47" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M3 31C9 37 12 45 14 53" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M3 30C15 31 24 33 31 39" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M2 28.2C12 29 25.5 31 31.6 36C35.8 40 34.4 48 28.4 52.2C22.4 56.2 14 55.4 9.2 50.4C5 45.6 3 38.4 2 30Z" fill="none" stroke="#2a1d12" stroke-width="5.2"/></g><g clip-path="url(#bfAF)"><path d="M1.5 15C10 6 28 0 43 2.5C47 3.2 48.4 7 46.6 12C44.2 19 38.6 25 31 28.4C22 31.6 11 31 2 27Z" fill="url(#bfAG)"/><path d="M2 16C14 11 27 6 42 3.5" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M2 20C15 17 28 13 45 9" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M2 24C14 23 26 21 38 22" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M2 27C12 27.5 20 28 28 28.5" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M3 30C12 33 20 38 27 47" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M3 31C9 37 12 45 14 53" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M3 30C15 31 24 33 31 39" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-opacity=".6"/><path d="M1.5 15C10 6 28 0 43 2.5C47 3.2 48.4 7 46.6 12C44.2 19 38.6 25 31 28.4C22 31.6 11 31 2 27Z" fill="none" stroke="#2a1d12" stroke-width="5.2"/></g><circle cx="42.6" cy="4.8" r="0.75" fill="#F6EEDC"/><circle cx="45.6" cy="8.4" r="0.7" fill="#F6EEDC"/><circle cx="44.6" cy="13.2" r="0.65" fill="#F6EEDC"/><circle cx="41.5" cy="19" r="0.6" fill="#F6EEDC"/><circle cx="36.5" cy="24.6" r="0.6" fill="#F6EEDC"/><circle cx="30.6" cy="49.8" r="0.6" fill="#F6EEDC"/><circle cx="26" cy="52.6" r="0.6" fill="#F6EEDC"/><circle cx="32.2" cy="44" r="0.6" fill="#F6EEDC"/><circle cx="35" cy="10" r="1.25" fill="#F6EEDC"/><circle cx="38.6" cy="7.4" r="1" fill="#F6EEDC"/></symbol><radialGradient id="bfBG" gradientUnits="userSpaceOnUse" cx="0" cy="26" r="50"><stop offset="0" stop-color="#cdb58a"/><stop offset=".32" stop-color="#eadcbc"/><stop offset=".68" stop-color="#f6efde"/><stop offset="1" stop-color="#fbf7ee"/></radialGradient>
-<clipPath id="bfBF"><path d="M1.5 15C10 6 28 0 43 2.5C47 3.2 48.4 7 46.6 12C44.2 19 38.6 25 31 28.4C22 31.6 11 31 2 27Z"/></clipPath><clipPath id="bfBH"><path d="M2 28.2C12 29 25.5 31 31.6 36C35.8 40 34.4 48 28.4 52.2C22.4 56.2 14 55.4 9.2 50.4C5 45.6 3 38.4 2 30Z"/></clipPath>
-<symbol id="bfB" viewBox="0 0 50 56"><g clip-path="url(#bfBH)"><path d="M2 28.2C12 29 25.5 31 31.6 36C35.8 40 34.4 48 28.4 52.2C22.4 56.2 14 55.4 9.2 50.4C5 45.6 3 38.4 2 30Z" fill="url(#bfBG)"/><path d="M2 16C14 11 27 6 42 3.5" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M2 20C15 17 28 13 45 9" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M2 24C14 23 26 21 38 22" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M2 27C12 27.5 20 28 28 28.5" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M3 30C12 33 20 38 27 47" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M3 31C9 37 12 45 14 53" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M3 30C15 31 24 33 31 39" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M2 28.2C12 29 25.5 31 31.6 36C35.8 40 34.4 48 28.4 52.2C22.4 56.2 14 55.4 9.2 50.4C5 45.6 3 38.4 2 30Z" fill="none" stroke="#8c7653" stroke-width="3.4"/></g><g clip-path="url(#bfBF)"><path d="M1.5 15C10 6 28 0 43 2.5C47 3.2 48.4 7 46.6 12C44.2 19 38.6 25 31 28.4C22 31.6 11 31 2 27Z" fill="url(#bfBG)"/><path d="M2 16C14 11 27 6 42 3.5" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M2 20C15 17 28 13 45 9" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M2 24C14 23 26 21 38 22" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M2 27C12 27.5 20 28 28 28.5" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M3 30C12 33 20 38 27 47" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M3 31C9 37 12 45 14 53" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M3 30C15 31 24 33 31 39" fill="none" stroke="#a08a66" stroke-width=".55" stroke-opacity=".6"/><path d="M1.5 15C10 6 28 0 43 2.5C47 3.2 48.4 7 46.6 12C44.2 19 38.6 25 31 28.4C22 31.6 11 31 2 27Z" fill="none" stroke="#8c7653" stroke-width="3.4"/></g><circle cx="42.6" cy="4.8" r="0.75" fill="#6f5c40"/><circle cx="45.6" cy="8.4" r="0.7" fill="#6f5c40"/><circle cx="44.6" cy="13.2" r="0.65" fill="#6f5c40"/><circle cx="41.5" cy="19" r="0.6" fill="#6f5c40"/><circle cx="36.5" cy="24.6" r="0.6" fill="#6f5c40"/><circle cx="30.6" cy="49.8" r="0.6" fill="#6f5c40"/><circle cx="26" cy="52.6" r="0.6" fill="#6f5c40"/><circle cx="32.2" cy="44" r="0.6" fill="#6f5c40"/><circle cx="35" cy="10" r="1.25" fill="#6f5c40"/><circle cx="38.6" cy="7.4" r="1" fill="#6f5c40"/></symbol></defs></svg>
     <span class="eyebrow mon-eyebrow">Firmato Vincitore</span>
     <p class="mon-word" aria-hidden="true"><span>A</span><span>U</span><span>R</span><span>O</span><span>R</span><span>A</span></p>
     <div class="mon-stage" id="monStage">
       <img class="mon-img" src="assets/statues/aurora-column-monument-clean-1200.webp" srcset="assets/statues/aurora-column-monument-clean-1200.webp 1200w, assets/statues/aurora-column-monument-clean.webp 2400w" sizes="(min-width:900px) 80vw, 116vw" width="1200" height="636" alt="A Corinthian column on a stone base carved with AURORA by Vincitore, among wild grasses" loading="lazy" decoding="async">
-      <span class="bfly" style="left:42%;top:6.5%;--r:-14deg" aria-hidden="true"><span class="bf-w bf-l"><svg viewBox="0 0 50 56"><use href="#bfA"/></svg></span><span class="bf-w bf-r"><svg viewBox="0 0 50 56"><use href="#bfA"/></svg></span><svg class="bf-b" viewBox="0 0 12 64" aria-hidden="true"><path d="M5.4 9C4 5 2.6 2.6.8.8M6.6 9C8 5 9.4 2.6 11.2.8" fill="none" stroke="#2a1d12" stroke-width=".7"/><circle cx=".9" cy=".9" r=".9" fill="#2a1d12"/><circle cx="11.1" cy=".9" r=".9" fill="#2a1d12"/><ellipse cx="6" cy="11" rx="1.9" ry="2" fill="#2a1d12"/><ellipse cx="6" cy="19" rx="2.3" ry="6.5" fill="#2f2216"/><ellipse cx="6" cy="36" rx="1.7" ry="11" fill="#2f2216"/></svg></span>
-      <span class="bfly" style="left:62%;top:66.5%;--r:22deg" aria-hidden="true"><span class="bf-w bf-l"><svg viewBox="0 0 50 56"><use href="#bfB"/></svg></span><span class="bf-w bf-r"><svg viewBox="0 0 50 56"><use href="#bfB"/></svg></span><svg class="bf-b" viewBox="0 0 12 64" aria-hidden="true"><path d="M5.4 9C4 5 2.6 2.6.8.8M6.6 9C8 5 9.4 2.6 11.2.8" fill="none" stroke="#2a1d12" stroke-width=".7"/><circle cx=".9" cy=".9" r=".9" fill="#2a1d12"/><circle cx="11.1" cy=".9" r=".9" fill="#2a1d12"/><ellipse cx="6" cy="11" rx="1.9" ry="2" fill="#2a1d12"/><ellipse cx="6" cy="19" rx="2.3" ry="6.5" fill="#2f2216"/><ellipse cx="6" cy="36" rx="1.7" ry="11" fill="#2f2216"/></svg></span>
-      <span class="bfly" style="left:16%;top:55.5%;--r:-28deg" aria-hidden="true"><span class="bf-w bf-l"><svg viewBox="0 0 50 56"><use href="#bfA"/></svg></span><span class="bf-w bf-r"><svg viewBox="0 0 50 56"><use href="#bfA"/></svg></span><svg class="bf-b" viewBox="0 0 12 64" aria-hidden="true"><path d="M5.4 9C4 5 2.6 2.6.8.8M6.6 9C8 5 9.4 2.6 11.2.8" fill="none" stroke="#2a1d12" stroke-width=".7"/><circle cx=".9" cy=".9" r=".9" fill="#2a1d12"/><circle cx="11.1" cy=".9" r=".9" fill="#2a1d12"/><ellipse cx="6" cy="11" rx="1.9" ry="2" fill="#2a1d12"/><ellipse cx="6" cy="19" rx="2.3" ry="6.5" fill="#2f2216"/><ellipse cx="6" cy="36" rx="1.7" ry="11" fill="#2f2216"/></svg></span>
+      <span class="bfly bf-v" style="left:42%;top:6.5%;--r:-14deg" aria-hidden="true"><span class="bf-w bf-l"></span><span class="bf-w bf-r"></span><span class="bf-b"></span></span>
+      <span class="bfly bf-c" style="left:62%;top:66.5%;--r:22deg" aria-hidden="true"><span class="bf-w bf-l"></span><span class="bf-w bf-r"></span><span class="bf-b"></span></span>
+      <span class="bfly bf-v" style="left:16%;top:55.5%;--r:-28deg" aria-hidden="true"><span class="bf-w bf-l"></span><span class="bf-w bf-r"></span><span class="bf-b"></span></span>
     </div>
+    <div class="shade sh-mon" aria-hidden="true"><img class="palm p1" src="assets/shadows/shadow-1.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"><img class="palm p2" src="assets/shadows/shadow-2.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async"></div>
     <div class="mon-side">
       <h2 class="mon-title" id="monTitle">Some things are <strong>made to last.</strong></h2>
       <span class="mon-rule" aria-hidden="true"></span>
@@ -1819,20 +1819,24 @@ const PLACES = [
     if (planDlg.showModal) { planDlg.showModal(); lenis && lenis.stop(); } else window.open(b.dataset.full);
   }));
 
-  /* Palm shadows lie over the whole page, like sun through the trees. They follow the mouse
-     slowly and sway a little on their own; statues and the giant words behind them answer the
-     mouse at different depths. The shadows arrive once the opening scene is over. */
-  const p1 = $(".p1"), p2 = $(".p2");
+  /* Palm shadows: where they appear, they drift slowly with the mouse and sway a little on their
+     own, like leaves in a breeze. Statues and the giant words behind them answer the mouse at
+     different depths. */
   if (!still) {
-    gsap.fromTo(".palms", { opacity: 0 }, { opacity: 1, ease: "none", scrollTrigger: { trigger: "#residenza", start: "top 95%", end: "top 35%", scrub: true } });
     let tx = 0, ty = 0, mx = 0, my = 0;
     addEventListener("pointermove", e => { if (e.pointerType === "mouse") { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; } }, { passive: true });
     const figs = $$(".statue"), words = $$(".st-word"), monWord = $(".mon-word"), monStage = $("#monStage");
+    const shades = $$(".shade").map(el => ({ p1: $(".p1", el), p2: $(".p2", el), on: false, el }));
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { shades.find(x => x.el === e.target).on = e.isIntersecting; }));
+      shades.forEach(x => io.observe(x.el));
+    } else shades.forEach(x => x.on = true);
     gsap.ticker.add(t => {
       mx += (tx - mx) * .03; my += (ty - my) * .03;
       const a = Math.sin(t * .32) * 1.2 + Math.sin(t * .71) * .35, b2 = Math.sin(t * .27 + 1.4) * 1 + Math.sin(t * .63 + .5) * .3;
-      p1.style.transform = "translate3d(" + (-mx * 46).toFixed(2) + "px," + (-my * 30).toFixed(2) + "px,0) rotate(" + (a - mx * 2.2).toFixed(3) + "deg)";
-      p2.style.transform = "translate3d(" + (mx * 58).toFixed(2) + "px," + (my * 34).toFixed(2) + "px,0) rotate(" + (b2 + mx * 1.6).toFixed(3) + "deg)";
+      const t1 = "translate3d(" + (-mx * 46).toFixed(2) + "px," + (-my * 30).toFixed(2) + "px,0) rotate(" + (a - mx * 2.2).toFixed(3) + "deg)";
+      const t2 = "translate3d(" + (mx * 58).toFixed(2) + "px," + (my * 34).toFixed(2) + "px,0) rotate(" + (b2 + mx * 1.6).toFixed(3) + "deg)";
+      shades.forEach(x => { if (x.on) { x.p1.style.transform = t1; x.p2.style.transform = t2; } });
       const fx = (-mx * 16).toFixed(2) + "px " + (-my * 10).toFixed(2) + "px";
       figs.forEach(f => f.style.translate = fx);
       words.forEach(w => w.style.translate = "calc(-50% + " + (mx * 34).toFixed(2) + "px) -50%");
@@ -1933,7 +1937,7 @@ const PLACES = [
           let sp = W * (.075 + .02 * Math.sin(time * .7 + b.seed));
           if (near) sp *= Math.max(.12, d / (W * .07));
           const ux = dx / d, uy = dy / d;
-          const wob = near ? .1 : Math.sin(time * 2.1 + b.seed) * .7 + Math.sin(time * 4.7 + b.seed * 3) * .35;
+          const wob = near ? .1 : Math.sin(time * 2.1 + b.seed) * .7 + Math.sin(time * 4.7 + b.seed * 3) * .35 + Math.sin(time * 9.3 + b.seed * 5) * .25;
           let dvx = (ux - uy * wob) * sp, dvy = (uy + ux * wob) * sp;
           if (pd < W * .14) {
             const k = (1 - pd / (W * .14)) * W * .28; dvx -= px / pd * k; dvy -= py / pd * k;
@@ -1951,7 +1955,7 @@ const PLACES = [
             if (s2 >= 0) { b.spot = s2; taken.add(s2); } else { b.tgt = airPx(); b.t = R(2.5, 6); }
           }
         }
-        const bob = b.mode === "fly" ? Math.sin(b.ph) * W * .003 : 0;
+        const bob = b.mode === "fly" ? Math.sin(b.ph) * W * .006 : 0;
         b.el.style.transform = "translate3d(" + (b.x - bw / 2).toFixed(1) + "px," + (b.y - bh / 2 + bob).toFixed(1) + "px,0) rotate(" + b.h.toFixed(1) + "deg)";
         b.wl.style.transform = "rotateY(" + b.wing.toFixed(1) + "deg)";
         b.wr.style.transform = "rotateY(" + (-b.wing).toFixed(1) + "deg)";
