@@ -151,14 +151,15 @@ html.still .hero-air{animation:none;transform:scale(1.06)}
 .au{position:absolute;left:-15vw;width:130vw;max-width:none;object-fit:fill;will-change:transform,opacity;transform-origin:50% 100%;
   -webkit-mask:linear-gradient(90deg,rgba(0,0,0,.35),#000 22%,rgba(0,0,0,.55) 48%,#000 74%,rgba(0,0,0,.35)) 0 0/220% 100%;
   mask:linear-gradient(90deg,rgba(0,0,0,.35),#000 22%,rgba(0,0,0,.55) 48%,#000 74%,rgba(0,0,0,.35)) 0 0/220% 100%}
-.au-wave{top:calc(var(--tt) * -.08);height:calc((var(--tt) + var(--bh) * .1) * 1.05);opacity:.56;filter:brightness(1.45) saturate(1.3) hue-rotate(-14deg);
-  animation:auWave 12s ease-in-out infinite alternate,auGlow 7s ease-in-out -3s infinite alternate-reverse}
+/* the light band (62% down the picture) rests just over the rooftops, behind the palazzo */
+.au-wave{--ah:calc(var(--tt) * .72);height:var(--ah);top:calc(var(--tt) + var(--bh) * .03 - var(--ah) * .615);opacity:.5;filter:brightness(1.75) saturate(1.05) hue-rotate(-14deg);
+  animation:auWave 30s ease-in-out infinite alternate,auGlow 16s ease-in-out -5s infinite alternate-reverse}
 @keyframes auWave{0%{transform:translate3d(6%,1%,0) scaleY(1.1) skewX(4deg)}50%{transform:translate3d(-1%,-1%,0) scaleY(.9) skewX(-2deg)}100%{transform:translate3d(-6%,0,0) scaleY(1.05) skewX(-6deg)}}
 @keyframes auGlow{0%{-webkit-mask-position:0 0;mask-position:0 0}100%{-webkit-mask-position:100% 0;mask-position:100% 0}}
 html.still .au{animation:none}
 @media (min-width:900px){
   .au{left:-6vw;width:112vw}
-  .au-wave{top:calc(var(--tt) * -.24);height:calc(var(--tt) * 1.4 + var(--bh) * .08)}}
+  .au-wave{--ah:calc(var(--tt) * .9)}}
 /* Clouds (shared with HAWA): seamless mirrored banks that drift sideways on their own.
    One bank sits behind the palazzo and peeks over the rooftops; a soft one rolls along the street */
 .hcl{position:absolute;left:0;right:0;pointer-events:none;overflow:hidden}
@@ -169,17 +170,21 @@ html.still .au{animation:none}
 /* a carved stone frieze runs along the foot of the palazzo, sliding slowly from right to left */
 .hfz{bottom:2px;height:clamp(24px,2.3vw,42px);z-index:2;filter:drop-shadow(0 -2px 6px rgba(70,52,24,.18))}
 /* the name and its line sit just above the tower tops (the window ends at the lowest roof, bottom = .22 of the picture up from there) */
-.hero-name{position:absolute;left:0;right:0;bottom:calc(var(--bh) * .22 + 3svh);margin:0;text-align:center;color:#fff;text-shadow:0 2px 30px rgba(34,40,62,.13),0 1px 2px rgba(34,40,62,.12);will-change:transform}
-.hero-name .hn-w{display:block;font-weight:600;font-size:var(--fs);line-height:.74;letter-spacing:.05em;padding-left:.05em;white-space:nowrap}
-.hero-name .hn-s{display:block;margin-top:max(14px,1.6svh);font-size:clamp(10px,.85vw,13px);font-weight:600;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;line-height:1.4;white-space:nowrap;text-shadow:0 1px 10px rgba(34,40,62,.32)}
-html.js:not(.still) .hero-name{transform:translateY(calc(var(--bh) * .22 + 3svh + var(--fs) + 60px))}
+.hero-name{--up:0px;position:absolute;left:0;right:0;bottom:calc(var(--bh) * .22 + 3svh + var(--up));margin:0;text-align:center;color:var(--midnight);text-shadow:0 0 28px rgba(255,255,255,.35);will-change:transform}
+.hero-name .hn-w{display:block;font-weight:200;font-size:var(--fs);line-height:.74;letter-spacing:.14em;padding-left:.14em;white-space:nowrap}
+.hero-name .hn-s{display:flex;justify-content:center;align-items:center;gap:1.6em;margin-top:max(18px,2.2svh);font-size:clamp(10px,.85vw,13px);font-weight:500;letter-spacing:.42em;text-transform:uppercase;line-height:1.4;white-space:nowrap}
+.hero-name .hn-s::before,.hero-name .hn-s::after{content:"";width:clamp(36px,4vw,64px);height:1px;background:var(--gold)}
+.hero-name .hn-s::after{margin-left:-.42em}
+html.js:not(.still) .hero-name{transform:translateY(calc(var(--bh) * .22 + 3svh + var(--up) + var(--fs) + 70px))}
 .hero-fade{position:absolute;left:0;right:0;bottom:-3px;height:calc(var(--bh) * .05 + 3px);background:linear-gradient(rgba(244,239,230,0),var(--ivory) 85%);pointer-events:none}
 /* a strip of the page colour over the hero's lower edge: no hairline can show there, pinned or not */
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;background:var(--ivory);z-index:3;pointer-events:none}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:899px){
-  .hero-stage{--bw:230vw;--iw:var(--bw);--tt:max(calc(100svh - 91.4vw),290px);--fs:min(19vw,calc((var(--tt) - var(--hdr,64px) - 7svh - 36px) / .74))}
-  .hero-name .hn-s{font-size:10px;letter-spacing:.36em;padding-left:.36em}
+  .hero-stage{--bw:230vw;--iw:var(--bw);--tt:max(calc(100svh - 91.4vw),290px);--fs:min(16.5vw,calc((var(--tt) - var(--hdr,64px) - 13svh - 44px) / .74))}
+  .hero-name{--up:6svh}
+  .hero-name .hn-s{font-size:10px;letter-spacing:.36em}
+  .hero-name .hn-s::after{margin-left:-.36em}
   .hcl-top{height:calc(var(--tt) * .66);opacity:.8}}
 #residenza{padding-top:50px}
 @media (min-width:900px){#residenza{padding-top:70px}}
@@ -697,11 +702,11 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <h1 class="vh">AURORA by Vincitore: an Italian palazzo of 180 residences in Arjan, Dubai</h1>
     <!-- the sky: the photograph's own golden-hour sky, carried on upwards -->
     <div class="hero-air" aria-hidden="true"><img class="hero-sky" id="heroSky" src="images/palazzo-sky-1600.webp" srcset="images/palazzo-sky-900.webp 900w, images/palazzo-sky-1600.webp 1600w" sizes="100vw" width="1600" height="1220" alt=""></div>
+    <div class="hcl hcl-top" data-r="3.423" data-v="5" aria-hidden="true"><i style="background-image:url(images/clouds/hero-cloud-b.webp)"></i></div>
+    <div class="hcl hcl-back" id="hclBack" data-r="3.423" data-v="7" aria-hidden="true"><i style="background-image:url(images/clouds/hero-cloud-b.webp)"></i></div>
     <div class="hero-aurora" id="heroAurora" aria-hidden="true">
       <picture><source media="(max-width:899px)" srcset="assets/sky/aurora-wave-900.webp"><img class="au au-wave" src="assets/sky/aurora-wave.webp" width="1672" height="941" alt="" decoding="async" fetchpriority="low"></picture>
     </div>
-    <div class="hcl hcl-top" data-r="3.423" data-v="5" aria-hidden="true"><i style="background-image:url(images/clouds/hero-cloud-b.webp)"></i></div>
-    <div class="hcl hcl-back" id="hclBack" data-r="3.423" data-v="7" aria-hidden="true"><i style="background-image:url(images/clouds/hero-cloud-b.webp)"></i></div>
     <div class="hero-clip" id="heroClip" aria-hidden="true"><p class="hero-name" id="heroName"><span class="hn-w">AURORA</span><span class="hn-s">Arjan &middot; Dubai</span></p></div>
     <picture>
       <source media="(min-width:900px)" srcset="images/palazzo-wide-1700.webp 1700w, images/palazzo-wide-2500.webp 2500w, images/palazzo-wide-3315.webp 3315w" sizes="130vw">
@@ -1987,7 +1992,7 @@ const PLACES = [
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218k").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218l").catch(function () {}); });
 }
 </script>
 </body>
