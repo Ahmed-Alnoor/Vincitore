@@ -64,6 +64,14 @@ const SETTINGS = {
 };
 
 /* =====================================================================
+   RUN THIS ONE: pick "setup" in the function list at the top of the editor and press Run.
+   (It is first in the file, so it is the one already selected.)
+   ===================================================================== */
+function setup() {
+  setupSheet();
+}
+
+/* =====================================================================
    THE SHEET LAYOUT
    key:   the form field name sent by the landing page (or a field this script fills)
    label: the column heading in the sheet
@@ -480,7 +488,7 @@ function sendDailySummary() {
    Run it once from the editor (it also asks for Google's permissions).
    Safe to run again: it never deletes leads.
    ===================================================================== */
-function setup() {
+function setupSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.setSpreadsheetTimeZone('Asia/Dubai');
   const sheet = getLeadsSheet(ss);
