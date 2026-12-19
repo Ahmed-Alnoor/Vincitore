@@ -152,20 +152,6 @@ html.still .hero-air{animation:none;transform:scale(1.06)}
 .hero-bldg{position:absolute;left:50%;top:calc(var(--tt) - var(--bh) * .0613);width:var(--iw);max-width:none;height:auto;margin-left:calc(var(--iw) / -2);transform-origin:50% 100%}
 /* the name lives in a window that ends just below the lowest roof, so it is only seen once it clears the palazzo */
 .hero-clip{position:absolute;left:0;right:0;top:0;height:calc(var(--tt) + var(--bh) * .19);overflow:hidden;pointer-events:none}
-/* Northern lights over the palazzo: two veils of light that drift, ripple and breathe on their own */
-.hero-aurora{position:absolute;inset:0;pointer-events:none;will-change:transform}
-.au{position:absolute;left:-15vw;width:130vw;max-width:none;object-fit:fill;will-change:transform,opacity;transform-origin:50% 100%;
-  -webkit-mask:linear-gradient(90deg,rgba(0,0,0,.35),#000 22%,rgba(0,0,0,.55) 48%,#000 74%,rgba(0,0,0,.35)) 0 0/220% 100%;
-  mask:linear-gradient(90deg,rgba(0,0,0,.35),#000 22%,rgba(0,0,0,.55) 48%,#000 74%,rgba(0,0,0,.35)) 0 0/220% 100%}
-/* the light band (62% down the picture) rests just over the rooftops, behind the palazzo */
-.au-wave{--ah:calc(var(--tt) * .72);height:var(--ah);top:calc(var(--tt) + var(--bh) * .03 - var(--ah) * .615);opacity:.5;filter:brightness(1.75) saturate(1.05) hue-rotate(-14deg);
-  animation:auWave 30s ease-in-out infinite alternate,auGlow 16s ease-in-out -5s infinite alternate-reverse}
-@keyframes auWave{0%{transform:translate3d(6%,1%,0) scaleY(1.1) skewX(4deg)}50%{transform:translate3d(-1%,-1%,0) scaleY(.9) skewX(-2deg)}100%{transform:translate3d(-6%,0,0) scaleY(1.05) skewX(-6deg)}}
-@keyframes auGlow{0%{-webkit-mask-position:0 0;mask-position:0 0}100%{-webkit-mask-position:100% 0;mask-position:100% 0}}
-html.still .au{animation:none}
-@media (min-width:900px){
-  .au{left:-6vw;width:112vw}
-  .au-wave{--ah:calc(var(--tt) * .9)}}
 /* Clouds (shared with HAWA): seamless mirrored banks that drift sideways on their own.
    One bank sits behind the palazzo and peeks over the rooftops; a soft one rolls along the street */
 .hcl{position:absolute;left:0;right:0;pointer-events:none;overflow:hidden}
@@ -711,9 +697,6 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <div class="hero-air" aria-hidden="true"><img class="hero-sky" id="heroSky" src="images/palazzo-sky-1600.webp" srcset="images/palazzo-sky-900.webp 900w, images/palazzo-sky-1600.webp 1600w" sizes="100vw" width="1600" height="1220" alt=""></div>
     <div class="hcl hcl-top" data-r="3.423" data-v="5" aria-hidden="true"><i style="background-image:url(images/clouds/hero-cloud-b.webp)"></i></div>
     <div class="hcl hcl-back" id="hclBack" data-r="3.423" data-v="7" aria-hidden="true"><i style="background-image:url(images/clouds/hero-cloud-b.webp)"></i></div>
-    <div class="hero-aurora" id="heroAurora" aria-hidden="true">
-      <picture><source media="(max-width:899px)" srcset="assets/sky/aurora-wave-900.webp"><img class="au au-wave" src="assets/sky/aurora-wave.webp" width="1672" height="941" alt="" decoding="async" fetchpriority="low"></picture>
-    </div>
     <div class="hero-clip" id="heroClip" aria-hidden="true"><p class="hero-name" id="heroName"><span class="hn-w">AURORA</span><span class="hn-s">By Vincitore</span></p></div>
     <picture>
       <source media="(min-width:900px)" srcset="images/palazzo-wide-1700.webp 1700w, images/palazzo-wide-2500.webp 2500w, images/palazzo-wide-3315.webp 3315w" sizes="130vw">
@@ -1555,7 +1538,6 @@ const PLACES = [
     const away = { trigger: "#top", start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true };
     gsap.to("#heroSky", { y: () => $("#heroStage").offsetHeight * .3, ease: "none", scrollTrigger: away });
     gsap.to("#heroClip", { y: () => $("#heroStage").offsetHeight * .14, ease: "none", scrollTrigger: away });
-    gsap.to("#heroAurora", { y: () => $("#heroStage").offsetHeight * .24, ease: "none", scrollTrigger: away });
     gsap.to("#hclBack", { y: () => $("#heroStage").offsetHeight * .1, ease: "none", scrollTrigger: away });
 
     /* Headings: letters rise when the heading comes into view */
@@ -1999,7 +1981,7 @@ const PLACES = [
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261218o").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261219a").catch(function () {}); });
 }
 </script>
 </body>
