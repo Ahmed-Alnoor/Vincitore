@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>document.documentElement.classList.replace("no-js","js")</script>
+<!-- Yandex Metrica counter 115211781 (visits, session replay, clicks). Goal "lead_submitted" fires when a form is sent. -->
+<script>
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window,document,"script","https://mc.yandex.ru/metrika/tag.js?id=115211781","ym");
+ym(115211781,"init",{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+</script>
 <title>AURORA by Vincitore | An Italian palazzo in Arjan, Dubai</title>
 <meta name="description" content="AURORA by Vincitore: an Italian palazzo of 180 studios, one and two-bedroom homes around a resort courtyard in Arjan, Dubai. From AED 720,000 with a 20/40/40 payment plan.">
 <meta name="theme-color" content="#F4EFE6">
@@ -1377,6 +1385,7 @@ const PLACES = [
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: "lead_submitted", buyer_type: form.elements.buyer_type.value, unit_interest: form.elements.unit_interest.value, form_location: form.elements.form_location.value, utm_source: form.elements.utm_source.value, utm_campaign: form.elements.utm_campaign.value });
       if (window.gtag) gtag("event", "generate_lead", { buyer_type: form.elements.buyer_type.value, unit_interest: form.elements.unit_interest.value, form_location: form.elements.form_location.value });
+      if (window.ym) ym(115211781, "reachGoal", "lead_submitted", { unit_interest: form.elements.unit_interest.value, buyer_type: form.elements.buyer_type.value });
       if (window.clarity) { clarity("event", "lead_submitted"); clarity("set", "lead_unit", form.elements.unit_interest.value); }
       form.closest("[data-lead-box]").classList.add("sent");
     } catch (err) {
@@ -2016,5 +2025,6 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261219c").catch(function () {}); });
 }
 </script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115211781" style="position:absolute;left:-9999px" alt=""></div></noscript>
 </body>
 </html>
