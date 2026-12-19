@@ -18,11 +18,26 @@ ym(115211781,"init",{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",
 <meta name="theme-color" content="#F4EFE6">
 <meta property="og:title" content="AURORA by Vincitore | An Italian palazzo in Arjan, Dubai">
 <meta property="og:description" content="180 homes around a private courtyard of palms, stone and water. From AED 720,000.">
-<meta property="og:image" content="images/hero-pool-dusk.webp">
+<meta property="og:image" content="https://ahmed-alnoor.github.io/Vincitore/images/hero-pool-dusk.webp">
+<meta property="og:url" content="https://ahmed-alnoor.github.io/Vincitore/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AURORA by Vincitore">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://mc.yandex.ru">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"ApartmentComplex","name":"AURORA by Vincitore","url":"https://ahmed-alnoor.github.io/Vincitore/","description":"An Italian palazzo of 180 studios, one and two-bedroom homes around a resort courtyard in Arjan, Dubai.","image":"https://ahmed-alnoor.github.io/Vincitore/images/hero-pool-dusk.webp","numberOfAccommodationUnits":180,"address":{"@type":"PostalAddress","addressLocality":"Arjan, Dubai","addressCountry":"AE"},"amenityFeature":[{"@type":"LocationFeatureSpecification","name":"Glass gym","value":true},{"@type":"LocationFeatureSpecification","name":"Ladies' indoor pool","value":true},{"@type":"LocationFeatureSpecification","name":"Rooftop yoga deck","value":true},{"@type":"LocationFeatureSpecification","name":"Courtyard pool","value":true}]},
+ {"@type":"WebSite","name":"AURORA by Vincitore","url":"https://ahmed-alnoor.github.io/Vincitore/","inLanguage":"en"}
+]}
+</script>
 
 <!-- The palazzo, cut out of its sky, loads first: the hero is built on it -->
 <link rel="preload" as="image" fetchpriority="high" media="(min-width:900px)" imagesrcset="images/palazzo-wide-1700.webp 1700w, images/palazzo-wide-2500.webp 2500w, images/palazzo-wide-3315.webp 3315w" imagesizes="130vw">
-<link rel="preload" as="image" fetchpriority="high" media="(max-width:899px)" imagesrcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w, images/palazzo-front-1900.webp 1900w" imagesizes="180vw">
+<link rel="preload" as="image" fetchpriority="high" media="(max-width:899px)" imagesrcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w, images/palazzo-front-1900.webp 1900w" imagesizes="230vw">
 <link rel="preload" as="image" media="(min-width:900px)" href="images/palazzo-sky-1600.webp">
 <link rel="preload" as="image" media="(max-width:899px)" href="images/palazzo-sky-900.webp">
 
@@ -482,8 +497,9 @@ html.still .pal-bar,html.no-js .pal-bar{display:none}
 .vita-list li{padding:34px 0 34px;border-top:1px solid var(--line);min-height:32vh;display:flex;flex-direction:column;justify-content:center;transition:opacity .6s}
 @media (min-width:900px){.vita-list li{min-height:44vh}}
 .vita-list li:last-child{border-bottom:1px solid var(--line)}
-html.js:not(.still) .vita-list li{opacity:.12;transition:opacity .8s var(--out)}
-html.js:not(.still) .vita-list li.on{opacity:1}
+html.js:not(.still) .vita-list li h3{color:var(--muted);transition:color .8s var(--out)}
+html.js:not(.still) .vita-list li.on h3{color:var(--navy)}
+html.js:not(.still) .vita-list li.on{border-top-color:var(--gold)}
 /* Phones: the pinned picture sits on an ivory wall that runs from the header down,
    so the names scrolling up behind it are hidden instead of showing through */
 @media (max-width:899px){
@@ -775,7 +791,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
      ===================================================================== -->
 <section class="film" id="film" aria-label="AURORA on film">
   <div class="film-frame rv" id="filmFrame">
-      <video id="filmVid" muted loop playsinline preload="none" aria-label="An evening at AURORA: the entrance, the glass gym, the spa and the courtyard pool at night"></video>
+      <video id="filmVid" muted loop playsinline preload="none" aria-label="An evening at AURORA: the entrance, the glass gym, the spa and the courtyard pool at night"><track kind="captions" src="assets/videos/aurora-teaser-captions.vtt" srclang="en" label="English" default></video>
       <div class="film-cap" id="filmCap">
         <span class="it">Una sera ad Aurora</span>
         <p>An evening at home, from the arcade to the pool.</p>
@@ -797,27 +813,27 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
       </div>
 
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/courtyard-garden-pool-900.webp" srcset="images/courtyard-garden-pool-900.webp 900w, images/courtyard-garden-pool.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:58% 50%" loading="lazy" decoding="async" alt="The courtyard garden and pool framed by the palazzo's wings"></div>
+        <div class="ac-frame arch framed"><img src="images/courtyard-garden-pool-900.webp" srcset="images/courtyard-garden-pool-600.webp 600w, images/courtyard-garden-pool-900.webp 900w, images/courtyard-garden-pool.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:58% 50%" loading="lazy" decoding="async" alt="The courtyard garden and pool framed by the palazzo's wings"></div>
         <figcaption><span class="n">I</span><h3>Il Cortile</h3><p>A private courtyard of olive trees, clipped hedges and a resort pool.</p></figcaption>
       </figure>
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/boulevard-cafes-900.webp" srcset="images/boulevard-cafes-900.webp 900w, images/boulevard-cafes.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:30% 50%" loading="lazy" decoding="async" alt="People walking past the arcaded cafés along the boulevard"></div>
+        <div class="ac-frame arch framed"><img src="images/boulevard-cafes-900.webp" srcset="images/boulevard-cafes-600.webp 600w, images/boulevard-cafes-900.webp 900w, images/boulevard-cafes.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:30% 50%" loading="lazy" decoding="async" alt="People walking past the arcaded cafés along the boulevard"></div>
         <figcaption><span class="n">II</span><h3>La Galleria</h3><p>Arched shopfronts and cafés along the boulevard, at your front door.</p></figcaption>
       </figure>
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/main-swimming-pool-walkway-900.webp" srcset="images/main-swimming-pool-walkway-900.webp 900w, images/main-swimming-pool-walkway.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:50% 50%" loading="lazy" decoding="async" alt="A couple walking along the stone path beside the pool"></div>
+        <div class="ac-frame arch framed"><img src="images/main-swimming-pool-walkway-900.webp" srcset="images/main-swimming-pool-walkway-600.webp 600w, images/main-swimming-pool-walkway-900.webp 900w, images/main-swimming-pool-walkway.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:50% 50%" loading="lazy" decoding="async" alt="A couple walking along the stone path beside the pool"></div>
         <figcaption><span class="n">III</span><h3>La Passeggiata</h3><p>Stone walkways and cabanas for the evening walk around the water.</p></figcaption>
       </figure>
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/balcony-pool-view-900.webp" srcset="images/balcony-pool-view-900.webp 900w, images/balcony-pool-view.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:62% 50%" loading="lazy" decoding="async" alt="A balcony with an iron railing looking down on the courtyard pool"></div>
+        <div class="ac-frame arch framed"><img src="images/balcony-pool-view-900.webp" srcset="images/balcony-pool-view-600.webp 600w, images/balcony-pool-view-900.webp 900w, images/balcony-pool-view.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:62% 50%" loading="lazy" decoding="async" alt="A balcony with an iron railing looking down on the courtyard pool"></div>
         <figcaption><span class="n">IV</span><h3>Il Balcone</h3><p>Iron balustrades and full-height windows over the courtyard.</p></figcaption>
       </figure>
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/apartment-living-room-900.webp" srcset="images/apartment-living-room-900.webp 900w, images/apartment-living-room.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:45% 50%" loading="lazy" decoding="async" alt="A family in a classic living room opening onto a balcony at night"></div>
+        <div class="ac-frame arch framed"><img src="images/apartment-living-room-900.webp" srcset="images/apartment-living-room-600.webp 600w, images/apartment-living-room-900.webp 900w, images/apartment-living-room.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:45% 50%" loading="lazy" decoding="async" alt="A family in a classic living room opening onto a balcony at night"></div>
         <figcaption><span class="n">V</span><h3>La Casa</h3><p>Panelled walls, warm light and French doors to the balcony.</p></figcaption>
       </figure>
       <figure class="ac">
-        <div class="ac-frame arch framed"><img src="images/retail-cafe-arcade-900.webp" srcset="images/retail-cafe-arcade-900.webp 900w, images/retail-cafe-arcade.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:22% 50%" loading="lazy" decoding="async" alt="Café tables under awnings in the arcade at the foot of the building"></div>
+        <div class="ac-frame arch framed"><img src="images/retail-cafe-arcade-900.webp" srcset="images/retail-cafe-arcade-600.webp 600w, images/retail-cafe-arcade-900.webp 900w, images/retail-cafe-arcade.webp 1920w" sizes="(min-width:900px) 40vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:22% 50%" loading="lazy" decoding="async" alt="Café tables under awnings in the arcade at the foot of the building"></div>
         <figcaption><span class="n">VI</span><h3>Il Caffè</h3><p>An espresso under the arches, a few steps from the lift.</p></figcaption>
       </figure>
 
@@ -850,14 +866,14 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <div class="vita-grid">
       <div class="vita-media">
         <div class="vita-frame arch framed" id="vitaFrame">
-          <img src="images/swimming-pool-loungers-900.webp" srcset="images/swimming-pool-loungers-900.webp 900w, images/swimming-pool-loungers.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="Sun loungers beside the courtyard pool" class="on">
-          <img src="images/indoor-gym-pool-view-900.webp" srcset="images/indoor-gym-pool-view-900.webp 900w, images/indoor-gym-pool-view.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="Glass-walled gym looking over the pool">
-          <img src="images/private-ladies-indoor-pool-900.webp" srcset="images/private-ladies-indoor-pool-900.webp 900w, images/private-ladies-indoor-pool.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="A calm indoor pool with daybeds">
-          <img src="images/rooftop-yoga-class-900.webp" srcset="images/rooftop-yoga-class-900.webp 900w, images/rooftop-yoga-class.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="A yoga class on the roof at sunset">
-          <img src="images/rooftop-lounge-skyline-900.webp" srcset="images/rooftop-lounge-skyline-900.webp 900w, images/rooftop-lounge-skyline.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="Rooftop lounge looking out to the skyline">
-          <img src="images/private-garden-terrace-900.webp" srcset="images/private-garden-terrace-900.webp 900w, images/private-garden-terrace.webp 1672w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="A garden terrace under a vine-covered pergola">
-          <img src="images/outdoor-fitness-gym-900.webp" srcset="images/outdoor-fitness-gym-900.webp 900w, images/outdoor-fitness-gym.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="An open-air gym among palm trees">
-          <img src="images/retail-shopping-900.webp" srcset="images/retail-shopping-900.webp 900w, images/retail-shopping.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="A couple shopping at the boutiques in the arcade">
+          <img src="images/swimming-pool-loungers-900.webp" srcset="images/swimming-pool-loungers-600.webp 600w, images/swimming-pool-loungers-900.webp 900w, images/swimming-pool-loungers.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="Sun loungers beside the courtyard pool" class="on">
+          <img src="images/indoor-gym-pool-view-900.webp" srcset="images/indoor-gym-pool-view-600.webp 600w, images/indoor-gym-pool-view-900.webp 900w, images/indoor-gym-pool-view.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="Glass-walled gym looking over the pool">
+          <img src="images/private-ladies-indoor-pool-900.webp" srcset="images/private-ladies-indoor-pool-600.webp 600w, images/private-ladies-indoor-pool-900.webp 900w, images/private-ladies-indoor-pool.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="A calm indoor pool with daybeds">
+          <img src="images/rooftop-yoga-class-900.webp" srcset="images/rooftop-yoga-class-600.webp 600w, images/rooftop-yoga-class-900.webp 900w, images/rooftop-yoga-class.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="A yoga class on the roof at sunset">
+          <img src="images/rooftop-lounge-skyline-900.webp" srcset="images/rooftop-lounge-skyline-600.webp 600w, images/rooftop-lounge-skyline-900.webp 900w, images/rooftop-lounge-skyline.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="Rooftop lounge looking out to the skyline">
+          <img src="images/private-garden-terrace-900.webp" srcset="images/private-garden-terrace-600.webp 600w, images/private-garden-terrace-900.webp 900w, images/private-garden-terrace.webp 1672w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="A garden terrace under a vine-covered pergola">
+          <img src="images/outdoor-fitness-gym-900.webp" srcset="images/outdoor-fitness-gym-600.webp 600w, images/outdoor-fitness-gym-900.webp 900w, images/outdoor-fitness-gym.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="An open-air gym among palm trees">
+          <img src="images/retail-shopping-900.webp" srcset="images/retail-shopping-600.webp 600w, images/retail-shopping-900.webp 900w, images/retail-shopping.webp 1920w" sizes="(min-width:900px) 50vw, (min-width:600px) 100vw, 300px" width="1920" height="1080" loading="lazy" decoding="async" alt="A couple shopping at the boutiques in the arcade">
           <span class="vita-count" id="vitaCount">01 / 08</span>
         </div>
       </div>
@@ -944,37 +960,37 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <div class="int-grid" id="intGrid">
         <figure class="int int-0">
           <button type="button" class="int-img arch framed" data-full="assets/furniture/living-room-lounge.webp" aria-label="Enlarge: Living room">
-            <img src="assets/furniture/living-room-lounge-900.webp" srcset="assets/furniture/living-room-lounge-900.webp 900w, assets/furniture/living-room-lounge.webp 1672w" sizes="(min-width:1000px) 58vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Living room: Curved sofas, a travertine table and full-height glass onto the garden">
+            <img src="assets/furniture/living-room-lounge-900.webp" srcset="assets/furniture/living-room-lounge-600.webp 600w, assets/furniture/living-room-lounge-900.webp 900w, assets/furniture/living-room-lounge.webp 1672w" sizes="(min-width:1000px) 58vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Living room: Curved sofas, a travertine table and full-height glass onto the garden">
           </button>
           <figcaption><span class="it">Il salotto</span><b>Living room</b><span class="d">Curved sofas, a travertine table and full-height glass onto the garden.</span></figcaption>
         </figure>
         <figure class="int int-1">
           <button type="button" class="int-img framed" data-full="assets/furniture/kitchen-walnut-island.webp" aria-label="Enlarge: Kitchen">
-            <img src="assets/furniture/kitchen-walnut-island-900.webp" srcset="assets/furniture/kitchen-walnut-island-900.webp 900w, assets/furniture/kitchen-walnut-island.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Kitchen: A fluted walnut island with alabaster pendants">
+            <img src="assets/furniture/kitchen-walnut-island-900.webp" srcset="assets/furniture/kitchen-walnut-island-600.webp 600w, assets/furniture/kitchen-walnut-island-900.webp 900w, assets/furniture/kitchen-walnut-island.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Kitchen: A fluted walnut island with alabaster pendants">
           </button>
           <figcaption><span class="it">La cucina</span><b>Kitchen</b><span class="d">A fluted walnut island with alabaster pendants.</span></figcaption>
         </figure>
         <figure class="int int-2">
           <button type="button" class="int-img framed" data-full="assets/furniture/living-and-dining-room.webp" aria-label="Enlarge: Living and dining">
-            <img src="assets/furniture/living-and-dining-room-900.webp" srcset="assets/furniture/living-and-dining-room-900.webp 900w, assets/furniture/living-and-dining-room.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Living and dining: One open room for long dinners, lit from the cornice">
+            <img src="assets/furniture/living-and-dining-room-900.webp" srcset="assets/furniture/living-and-dining-room-600.webp 600w, assets/furniture/living-and-dining-room-900.webp 900w, assets/furniture/living-and-dining-room.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Living and dining: One open room for long dinners, lit from the cornice">
           </button>
           <figcaption><span class="it">La sala da pranzo</span><b>Living and dining</b><span class="d">One open room for long dinners, lit from the cornice.</span></figcaption>
         </figure>
         <figure class="int int-3">
           <button type="button" class="int-img framed" data-full="assets/furniture/primary-bedroom.webp" aria-label="Enlarge: Primary bedroom">
-            <img src="assets/furniture/primary-bedroom-900.webp" srcset="assets/furniture/primary-bedroom-900.webp 900w, assets/furniture/primary-bedroom.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Primary bedroom: Linen, walnut and soft morning light">
+            <img src="assets/furniture/primary-bedroom-900.webp" srcset="assets/furniture/primary-bedroom-600.webp 600w, assets/furniture/primary-bedroom-900.webp 900w, assets/furniture/primary-bedroom.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Primary bedroom: Linen, walnut and soft morning light">
           </button>
           <figcaption><span class="it">La camera</span><b>Primary bedroom</b><span class="d">Linen, walnut and soft morning light.</span></figcaption>
         </figure>
         <figure class="int int-4">
           <button type="button" class="int-img framed" data-full="assets/furniture/primary-bathroom-freestanding-tub.webp" aria-label="Enlarge: Primary bathroom">
-            <img src="assets/furniture/primary-bathroom-freestanding-tub-900.webp" srcset="assets/furniture/primary-bathroom-freestanding-tub-900.webp 900w, assets/furniture/primary-bathroom-freestanding-tub.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Primary bathroom: A freestanding tub facing the trees">
+            <img src="assets/furniture/primary-bathroom-freestanding-tub-900.webp" srcset="assets/furniture/primary-bathroom-freestanding-tub-600.webp 600w, assets/furniture/primary-bathroom-freestanding-tub-900.webp 900w, assets/furniture/primary-bathroom-freestanding-tub.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Primary bathroom: A freestanding tub facing the trees">
           </button>
           <figcaption><span class="it">Il bagno</span><b>Primary bathroom</b><span class="d">A freestanding tub facing the trees.</span></figcaption>
         </figure>
         <figure class="int int-5">
           <button type="button" class="int-img framed" data-full="assets/furniture/entry-hall-console.webp" aria-label="Enlarge: Entrance hall">
-            <img src="assets/furniture/entry-hall-console-900.webp" srcset="assets/furniture/entry-hall-console-900.webp 900w, assets/furniture/entry-hall-console.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Entrance hall: Herringbone oak and a walnut console to welcome you home">
+            <img src="assets/furniture/entry-hall-console-900.webp" srcset="assets/furniture/entry-hall-console-600.webp 600w, assets/furniture/entry-hall-console-900.webp 900w, assets/furniture/entry-hall-console.webp 1672w" sizes="(min-width:1000px) 33vw, (min-width:600px) 84vw, 300px" width="1672" height="941" loading="lazy" decoding="async" alt="Entrance hall: Herringbone oak and a walnut console to welcome you home">
           </button>
           <figcaption><span class="it">L'ingresso</span><b>Entrance hall</b><span class="d">Herringbone oak and a walnut console to welcome you home.</span></figcaption>
         </figure>
@@ -1094,7 +1110,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
         <div><span>Email</span><a data-mail href="mailto:sales@aurorabyvincitore.ae" data-mail-text>sales@aurorabyvincitore.ae</a></div>
       </div>
       <div class="contact-media rv" style="margin-top:56px">
-        <div class="arch framed" style="position:absolute;inset:0"><img src="images/swimming-pool-loungers-900.webp" srcset="images/swimming-pool-loungers-900.webp 900w, images/swimming-pool-loungers.webp 1920w" sizes="(min-width:1000px) 45vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:60% 50%" loading="lazy" decoding="async" alt="Residents relaxing on loungers by the courtyard pool" data-parallax></div>
+        <div class="arch framed" style="position:absolute;inset:0"><img src="images/swimming-pool-loungers-900.webp" srcset="images/swimming-pool-loungers-600.webp 600w, images/swimming-pool-loungers-900.webp 900w, images/swimming-pool-loungers.webp 1920w" sizes="(min-width:1000px) 45vw, (min-width:600px) 90vw, 300px" width="1920" height="1080" style="object-position:60% 50%" loading="lazy" decoding="async" alt="Residents relaxing on loungers by the courtyard pool" data-parallax></div>
       </div>
     </div>
     <div class="contact-form card-sticky rv" id="enquire">
@@ -1516,7 +1532,7 @@ const PLACES = [
       if (e.isIntersecting && !loaded) {
         loaded = true;
         v.poster = small ? "assets/videos/aurora-teaser-poster-720.webp" : "assets/videos/aurora-teaser-poster.webp";
-        v.innerHTML = '<source src="assets/videos/aurora-teaser-' + q + '.webm" type="video/webm"><source src="assets/videos/aurora-teaser-' + q + '.mp4" type="video/mp4">';
+        v.innerHTML = '<source src="assets/videos/aurora-teaser-' + q + '.webm" type="video/webm"><source src="assets/videos/aurora-teaser-' + q + '.mp4" type="video/mp4"><track kind="captions" src="assets/videos/aurora-teaser-captions.vtt" srclang="en" label="English" default>';
         v.preload = "auto"; v.load();
       }
     }), { rootMargin: "800px 0px" }).observe(v);
