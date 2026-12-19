@@ -5,6 +5,7 @@
  *   1. adds a row to the "Leads" tab (newest at the bottom, Dubai time),
  *   2. marks repeat leads (same phone or email as an earlier lead),
  *   3. emails you straight away with Call, WhatsApp, Reply and Open-in-sheet buttons.
+ *   4. sends the visitor a welcome email with the brochure (from your own Gmail).
  * It also keeps a "Dashboard" tab up to date and can email a summary every morning.
  *
  * Setup in short (full steps in apps-script/README.md):
@@ -33,7 +34,30 @@ const SETTINGS = {
   senderName: 'AURORA Leads',
 
   // Country code added to local numbers (050 123 4567) for WhatsApp links.
-  countryCode: '971'
+  countryCode: '971',
+
+  /* ---------- Welcome email to the visitor ---------- */
+  // true: everyone who sends the form gets a welcome email. false: switch it off.
+  welcomeEmail: true,
+
+  // Name the visitor sees as the sender. The email is sent from the Google account that owns this sheet.
+  welcomeSenderName: 'AURORA by Vincitore',
+
+  // When the visitor presses Reply, it goes here. Leave empty ('') for the Google account that owns this sheet.
+  welcomeReplyTo: '',
+
+  // The brochure. Fill in one (or both) when it is ready:
+  //   brochureUrl:    a link that opens it (a Google Drive share link set to "Anyone with the link", or a web page)
+  //   brochureFileId: the ID of a PDF in your Google Drive, to attach it to the email
+  //                   (the long code in its link: drive.google.com/file/d/THIS_PART/view)
+  // While both are empty, the email says the brochure will follow from an advisor.
+  brochureUrl: '',
+  brochureFileId: '',
+
+  // Shown in the welcome email (the placeholders from the website for now)
+  website: 'https://ahmed-alnoor.github.io/Vincitore/',
+  salesPhone: '+971 4 555 0123',
+  salesWhatsApp: '+971 50 555 0123'
 };
 
 /* =====================================================================
@@ -128,6 +152,11 @@ function doPost(e) {
     sendLeadEmail(lead);
   } catch (error) {
     console.error('Lead ' + lead.lead_id + ' saved, but the email failed: ' + error);
+  }
+  try {
+    if (SETTINGS.welcomeEmail) sendWelcomeEmail(lead);
+  } catch (error) {
+    console.error('Lead ' + lead.lead_id + ' saved, but the welcome email failed: ' + error);
   }
   return reply({ status: 'success', lead_id: lead.lead_id });
 }
@@ -280,6 +309,111 @@ function sendLeadEmail(lead) {
   const text = tag + '\n\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + '\n\nOpen in the sheet: ' + lead.sheetUrl;
 
   MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, body: text, name: SETTINGS.senderName, replyTo: lead.email });
+}
+
+/* =====================================================================
+   2b. THE WELCOME EMAIL TO THE VISITOR
+   ===================================================================== */
+const HOME_FACTS = {
+  'Studio': 'Studios from AED 720,000 · 518 to 665 sq ft',
+  '1 Bedroom': 'One-bedroom residences from AED 1,150,000 · 799 to 1,046 sq ft',
+  '2 Bedroom': 'Two-bedroom residences from AED 1,720,000 · 1,171 to 1,788 sq ft'
+};
+
+function sendWelcomeEmail(lead) {
+  if (!lead.email) return;
+  const first = lead.full_name.split(/\s+/)[0];
+  const site = SETTINGS.website.replace(/\/?$/, '/');
+  const wa = whatsappNumber(SETTINGS.salesWhatsApp);
+  const broker = lead.buyer_type === 'Broker';
+
+  // The brochure: attach the PDF from Drive and/or link to it
+  const attachments = [];
+  let brochureLink = SETTINGS.brochureUrl;
+  if (SETTINGS.brochureFileId) {
+    try {
+      const file = DriveApp.getFileById(SETTINGS.brochureFileId);
+      attachments.push(file.getAs(MimeType.PDF).setName('AURORA by Vincitore - Brochure.pdf'));
+      if (!brochureLink) brochureLink = file.getUrl();
+    } catch (error) {
+      console.error('Brochure PDF not found or not shared with this script: ' + error);
+    }
+  }
+  const hasBrochure = brochureLink || attachments.length;
+
+  const interest = HOME_FACTS[lead.unit_interest]
+    ? HOME_FACTS[lead.unit_interest]
+    : 'Studios, one and two-bedroom residences from AED 720,000';
+
+  const btn = function (href, text, gold) {
+    return '<a href="' + esc(href) + '" style="display:inline-block;margin:0 8px 10px 0;padding:14px 22px;font:600 12px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;text-decoration:none;' +
+      (gold ? 'background:#B79A5B;color:#141826' : 'background:#22283E;color:#F4EFE6') + '">' + text + '</a>';
+  };
+  const fact = function (label, value) {
+    return '<td style="padding:14px 10px;border-top:1px solid #E5DCCB;vertical-align:top;width:25%">' +
+      '<div style="font:600 10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#7D6538">' + label + '</div>' +
+      '<div style="font:20px Georgia,serif;color:#141826;margin-top:6px">' + value + '</div></td>';
+  };
+
+  const brochureBlock = hasBrochure
+    ? '<p style="margin:0 0 18px">' + (attachments.length ? 'Your brochure is attached to this email' + (brochureLink ? ', and you can also open it here:' : '.') : 'Your brochure is ready to open:') + '</p>' +
+      (brochureLink ? btn(brochureLink, 'Open the brochure', true) : '')
+    : '<p style="margin:0 0 18px">Your advisor will send the brochure, floor plans and launch prices shortly.</p>';
+
+  const html =
+    '<div style="background:#F4EFE6;padding:28px 12px;font-family:Arial,sans-serif;color:#22283E">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#FBF8F2">' +
+    // header
+    '<tr><td style="padding:30px 32px 22px;text-align:center">' +
+    '<div style="font:300 30px Arial,sans-serif;letter-spacing:12px;padding-left:12px;color:#141826">AURORA</div>' +
+    '<div style="font:600 10px Arial,sans-serif;letter-spacing:4px;text-transform:uppercase;color:#7D6538;margin-top:10px">' +
+    '<span style="display:inline-block;width:34px;height:1px;background:#B79A5B;vertical-align:middle;margin-right:12px"></span>By Vincitore' +
+    '<span style="display:inline-block;width:34px;height:1px;background:#B79A5B;vertical-align:middle;margin-left:12px"></span></div></td></tr>' +
+    // picture
+    '<tr><td><a href="' + esc(site) + '"><img src="' + esc(site) + 'images/email/welcome-hero.jpg" width="600" alt="The AURORA palazzo in Arjan, Dubai" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
+    // letter
+    '<tr><td style="padding:32px 32px 8px;font-size:15px;line-height:1.7">' +
+    '<div style="font:italic 22px Georgia,serif;color:#7D6538;margin-bottom:6px">Benvenuti, ' + esc(first) + '.</div>' +
+    '<div style="font:30px/1.15 Georgia,serif;color:#141826;margin-bottom:18px">Thank you for your interest in AURORA.</div>' +
+    '<p style="margin:0 0 14px">AURORA is an Italian palazzo of 180 residences in Arjan, Dubai: cream travertine, arcaded cafés on the boulevard and a resort courtyard inside its walls.</p>' +
+    '<p style="margin:0 0 18px"><b>' + esc(interest) + '.</b>' + (broker ? ' Our broker desk will contact you about allocation and commission.' : ' A private advisor will contact you on WhatsApp within one working day.') + '</p>' +
+    brochureBlock +
+    '</td></tr>' +
+    // facts
+    '<tr><td style="padding:10px 22px 6px"><table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>' +
+    fact('From', 'AED 720K') + fact('Payment', '20/40/40') + fact('Handover', 'Q4 2028') + fact('Ownership', 'Freehold') +
+    '</tr></table></td></tr>' +
+    // actions
+    '<tr><td style="padding:22px 32px 8px">' +
+    (wa ? btn('https://wa.me/' + wa + '?text=' + encodeURIComponent('Hello, I am ' + lead.full_name + '. I would like to know more about AURORA.'), 'WhatsApp an advisor', false) : '') +
+    btn(site + '#case', 'See the floor plans', false) +
+    '</td></tr>' +
+    // contact
+    '<tr><td style="padding:14px 32px 30px;font-size:13px;line-height:1.7;color:#55586A">' +
+    '<b style="color:#22283E">AURORA Sales Gallery</b><br>Arjan, Al Barsha South, Dubai · Every day, 10:00 to 20:00<br>' +
+    'Telephone ' + esc(SETTINGS.salesPhone) + ' · WhatsApp ' + esc(SETTINGS.salesWhatsApp) + '</td></tr>' +
+    '<tr><td style="height:3px;background:#B79A5B"></td></tr>' +
+    '<tr><td style="padding:18px 32px 24px;font-size:11px;line-height:1.6;color:#8A8A95">' +
+    'You are receiving this because you asked about AURORA on our website (reference ' + esc(lead.lead_id) + '). Reply to this email if you no longer wish to hear from us.<br>' +
+    'AURORA Residences is a fictional project created for a candidate assessment. Sizes, prices, dates and contact details are illustrative placeholders.' +
+    '</td></tr></table></div>';
+
+  const text =
+    'Benvenuti, ' + first + '.\n\nThank you for your interest in AURORA, an Italian palazzo of 180 residences in Arjan, Dubai.\n\n' +
+    interest + '.\n' + (broker ? 'Our broker desk will contact you about allocation and commission.' : 'A private advisor will contact you on WhatsApp within one working day.') + '\n\n' +
+    (brochureLink ? 'Brochure: ' + brochureLink + '\n' : attachments.length ? 'Your brochure is attached.\n' : 'Your advisor will send the brochure, floor plans and launch prices shortly.\n') +
+    'Floor plans: ' + site + '#case\n\nFrom AED 720,000 · Payment plan 20/40/40 · Handover Q4 2028 · Freehold\n\n' +
+    'AURORA Sales Gallery, Arjan, Al Barsha South, Dubai\nTelephone ' + SETTINGS.salesPhone + ' · WhatsApp ' + SETTINGS.salesWhatsApp + '\n\nReference ' + lead.lead_id;
+
+  const mail = {
+    to: lead.email,
+    subject: 'Benvenuti ad AURORA, ' + first + (hasBrochure ? ': your brochure' : ''),
+    htmlBody: html, body: text, name: SETTINGS.welcomeSenderName
+  };
+  const replyTo = SETTINGS.welcomeReplyTo || Session.getEffectiveUser().getEmail();
+  if (replyTo) mail.replyTo = replyTo;
+  if (attachments.length) mail.attachments = attachments;
+  MailApp.sendEmail(mail);
 }
 
 function esc(v) {
@@ -499,6 +633,6 @@ function sendTestLead() {
     utm_source: 'test', utm_medium: 'manual', utm_campaign: 'setup_check', page_url: 'https://ahmed-alnoor.github.io/Vincitore/'
   } });
   const res = JSON.parse(out.getContent());
-  const msg = res.status === 'success' ? 'Test lead ' + res.lead_id + ' added. Check your inbox, then delete the row.' : 'Problem: ' + res.message;
+  const msg = res.status === 'success' ? 'Test lead ' + res.lead_id + ' added. You should get two emails: the lead alert and the welcome email. Then delete the row.' : 'Problem: ' + res.message;
   try { SpreadsheetApp.getActiveSpreadsheet().toast(msg, 'AURORA', 8); } catch (e) { console.log(msg); }
 }
