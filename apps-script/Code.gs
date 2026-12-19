@@ -51,8 +51,11 @@ const SETTINGS = {
   //   brochureFileId: the ID of a PDF in your Google Drive, to attach it to the email
   //                   (the long code in its link: drive.google.com/file/d/THIS_PART/view)
   // While both are empty, the email says the brochure will follow from an advisor.
-  brochureUrl: '',
+  brochureUrl: 'https://ahmed-alnoor.github.io/Vincitore/assets/brochure/AURORA-brochure.pdf',
   brochureFileId: '',
+
+  // true: also attach the PDF that brochureUrl points to (when it is a .pdf link)
+  attachBrochure: true,
 
   // Shown in the welcome email (the placeholders from the website for now)
   website: 'https://ahmed-alnoor.github.io/Vincitore/',
@@ -337,6 +340,14 @@ function sendWelcomeEmail(lead) {
       if (!brochureLink) brochureLink = file.getUrl();
     } catch (error) {
       console.error('Brochure PDF not found or not shared with this script: ' + error);
+    }
+  }
+  if (!attachments.length && SETTINGS.attachBrochure && /\.pdf($|\?)/i.test(brochureLink || '')) {
+    try {
+      const res = UrlFetchApp.fetch(brochureLink, { muteHttpExceptions: true });
+      if (res.getResponseCode() === 200) attachments.push(res.getBlob().setName('AURORA by Vincitore - Brochure.pdf'));
+    } catch (error) {
+      console.error('Could not fetch the brochure to attach it: ' + error);
     }
   }
   const hasBrochure = brochureLink || attachments.length;

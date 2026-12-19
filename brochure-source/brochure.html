@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>AURORA by Vincitore · Brochure</title>
+<style>
+@font-face{font-family:"Montserrat";font-weight:200 600;src:url(montserrat-latin.woff2) format("woff2")}
+@font-face{font-family:"Cormorant";font-weight:300 700;src:url(cormorant-latin.woff2) format("woff2")}
+@font-face{font-family:"Cormorant";font-style:italic;font-weight:300 700;src:url(cormorant-italic-latin.woff2) format("woff2")}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#F4EFE6}
+body{font-family:"Montserrat",sans-serif;font-weight:300;color:#22283E;font-size:9.6pt;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;background:#F4EFE6}
+.pg:last-child{page-break-after:auto}
+.pad{padding:0 18mm}
+.ey{font-size:7pt;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#7D6538;display:flex;align-items:center;gap:10px}
+.ey i{font-style:normal;font-weight:300;letter-spacing:.12em}
+.ey i::after{content:"";display:inline-block;width:22px;height:1px;background:#B79A5B;vertical-align:middle;margin-left:10px}
+h2{font-family:"Cormorant",serif;font-weight:400;font-size:30pt;line-height:1;letter-spacing:-.01em;color:#141826;margin:5mm 0 4mm}
+h2 b{font-weight:650}
+h2 em{display:block;font-style:italic;font-weight:500;font-size:16pt;color:#7D6538;margin-bottom:1.5mm}
+p.lead{font-size:9.6pt;color:#4E5163;max-width:150mm}
+.rule{height:1px;background:#D9CDB4}
+/* cover */
+.cv-top{text-align:center;padding-top:30mm}
+.cv-name{font-weight:200;font-size:48pt;letter-spacing:.16em;padding-left:.16em;color:#141826;line-height:1}
+.cv-by{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:6mm;font-size:8pt;font-weight:500;letter-spacing:.42em;text-transform:uppercase}
+.cv-by::before,.cv-by::after{content:"";width:16mm;height:1px;background:#B79A5B}
+.cv-h{font-family:"Cormorant",serif;font-size:25pt;line-height:1.08;margin-top:16mm;color:#141826}
+.cv-h em{font-style:italic;color:#7D6538}
+.cv-img{position:absolute;left:0;right:0;top:118mm;height:104mm;background:url(img/cover.jpg) center/cover}
+.facts{position:absolute;left:18mm;right:18mm;bottom:22mm;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #B79A5B}
+.facts div{padding:5mm 0 0}
+.facts small{display:block;font-size:6.5pt;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#7D6538}
+.facts b{display:block;font-family:"Cormorant",serif;font-weight:500;font-size:18pt;color:#141826;margin-top:1.5mm;line-height:1}
+.cv-foot{position:absolute;left:0;right:0;bottom:9mm;text-align:center;font-size:6.5pt;letter-spacing:.3em;text-transform:uppercase;color:#7D6538}
+/* page 2 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:7mm}
+.grid figure{margin:0}
+.grid .ph{height:46mm;background-size:cover;background-position:center}
+.grid figcaption{font-size:7.6pt;color:#4E5163;margin-top:2mm;line-height:1.45}
+.grid figcaption b{display:block;font-family:"Cormorant",serif;font-style:italic;font-weight:600;font-size:12pt;color:#141826}
+.am{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.6mm 6mm;margin-top:5mm;font-size:8pt}
+.am span{border-top:1px solid #D9CDB4;padding-top:1.6mm}
+.am span::before{content:"";display:inline-block;width:4px;height:4px;background:#B79A5B;transform:rotate(45deg);margin-right:7px;vertical-align:middle}
+.quote{margin-top:8mm;padding-top:6mm;border-top:1px solid #B79A5B;font-family:"Cormorant",serif;font-style:italic;font-size:17pt;color:#141826;text-align:center}
+.quote small{display:block;font-family:"Montserrat",sans-serif;font-style:normal;font-size:6.5pt;letter-spacing:.3em;text-transform:uppercase;color:#7D6538;margin-top:2mm}
+/* page 3 */
+.homes{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin-top:6mm}
+.home{background:#FBF8F2;border:1px solid #E5DCCB;padding:4mm 4mm 4.5mm}
+.home .pl{height:50mm;background:#fff center/contain no-repeat;margin-bottom:3.5mm}
+.home h3{font-family:"Cormorant",serif;font-weight:600;font-size:15pt;color:#141826;line-height:1}
+.home h3 em{font-weight:500;font-size:10pt;color:#7D6538;margin-left:2mm}
+.home dl{margin-top:2.5mm;font-size:7.8pt}
+.home dl div{display:flex;justify-content:space-between;border-top:1px solid #E5DCCB;padding:1.2mm 0}
+.home dt{color:#7A7A85}
+.home dd{font-weight:500;color:#22283E}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:10mm;margin-top:9mm}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-top:3mm}
+.pay div{border-top:1px solid #B79A5B;padding-top:2.5mm}
+.pay b{font-family:"Cormorant",serif;font-weight:500;font-size:24pt;line-height:1;color:#141826}
+.pay small{display:block;font-size:7.2pt;color:#4E5163;margin-top:1mm;line-height:1.4}
+.loc{margin-top:3mm;font-size:8pt}
+.loc div{display:flex;justify-content:space-between;border-top:1px solid #D9CDB4;padding:1.5mm 0}
+.loc b{font-weight:500}
+.contact{position:absolute;left:0;right:0;bottom:0;background:#141826;color:#E5D3A8;padding:9mm 18mm 8mm;display:grid;grid-template-columns:1.2fr 1fr;gap:8mm;align-items:end}
+.contact .nm{font-weight:200;font-size:22pt;letter-spacing:.16em;color:#F4EFE6;line-height:1}
+.contact .nm span{display:block;font-size:6.5pt;font-weight:500;letter-spacing:.4em;text-transform:uppercase;color:#B79A5B;margin-top:2.5mm}
+.contact p{font-size:8pt;line-height:1.75;color:#D8CDB6}
+.contact p b{color:#F4EFE6;font-weight:500}
+.disc{grid-column:1/-1;font-size:6pt;line-height:1.5;color:#8C8A86;border-top:1px solid #3A3F55;padding-top:3mm}
+.pnum{position:absolute;top:10mm;right:18mm;font-size:6.5pt;letter-spacing:.3em;color:#7D6538}
+.brand{position:absolute;top:10mm;left:18mm;font-size:7pt;font-weight:300;letter-spacing:.42em;color:#141826}
+</style></head><body>
+
+<!-- 1. COVER -->
+<section class="pg">
+  <div class="cv-top">
+    <div class="cv-name">AURORA</div>
+    <div class="cv-by">By Vincitore</div>
+    <div class="cv-h">An Italian palazzo<br><em>in the heart of Arjan, Dubai</em></div>
+  </div>
+  <div class="cv-img"></div>
+  <div class="facts">
+    <div><small>From</small><b>AED 720,000</b></div>
+    <div><small>Payment plan</small><b>20 / 40 / 40</b></div>
+    <div><small>Handover</small><b>Q4 2028</b></div>
+    <div><small>Ownership</small><b>Freehold</b></div>
+  </div>
+  <div class="cv-foot">180 residences &middot; Studios, one and two bedrooms</div>
+</section>
+
+<!-- 2. THE PALAZZO AND LIFE -->
+<section class="pg">
+  <div class="brand">AURORA</div><div class="pnum">02</div>
+  <div class="pad" style="padding-top:24mm">
+    <div class="ey"><i>I</i>Il Palazzo</div>
+    <h2><em>Benvenuti ad Aurora</em>Arches, stone and <b>a courtyard at its heart.</b></h2>
+    <p class="lead">A U-shaped palazzo of G+9 floors in cream travertine, inspired by the palazzi of Rome and Florence. Arcaded cafés line the boulevard, and 180 residences gather around one quiet resort courtyard.</p>
+    <div class="grid">
+      <figure><div class="ph" style="background-image:url(img/court.jpg)"></div><figcaption><b>Il Cortile</b>Olive trees, clipped hedges and a 33-metre resort pool.</figcaption></figure>
+      <figure><div class="ph" style="background-image:url(img/cafes.jpg)"></div><figcaption><b>La Galleria</b>Arched shopfronts and cafés at your front door.</figcaption></figure>
+      <figure><div class="ph" style="background-image:url(img/roof.jpg)"></div><figcaption><b>Il Salotto</b>A rooftop sky lounge with open views across Dubai.</figcaption></figure>
+      <figure><div class="ph" style="background-image:url(img/living.jpg)"></div><figcaption><b>La Casa</b>Walnut, travertine and linen, with full-height windows.</figcaption></figure>
+    </div>
+    <div class="ey" style="margin-top:9mm"><i>II</i>La Vita &middot; 12 amenities</div>
+    <div class="am">
+      <span>Resort pool</span><span>Glass gym</span><span>Ladies' indoor pool</span>
+      <span>Rooftop yoga deck</span><span>Sky lounge</span><span>Garden terraces</span>
+      <span>Outdoor gym</span><span>Running track</span><span>Boutiques and cafés</span>
+      <span>Pool cabanas</span><span>24/7 concierge</span><span>EV parking</span>
+    </div>
+    <div class="quote">“A smaller address, made with more care.”<small>Vincitore</small></div>
+  </div>
+</section>
+
+<!-- 3. RESIDENCES, PLAN, CONTACT -->
+<section class="pg">
+  <div class="brand">AURORA</div><div class="pnum">03</div>
+  <div class="pad" style="padding-top:24mm">
+    <div class="ey"><i>III</i>Le Case</div>
+    <h2>Choose <b>your residence.</b></h2>
+    <p class="lead">Nine layouts across three home types. Every home has full-height windows, a balcony or terrace and smart-home controls.</p>
+    <div class="homes">
+      <div class="home"><div class="pl" style="background-image:url(img/p0.jpg)"></div><h3>Studio<em>Monolocale</em></h3>
+        <dl><div><dt>From</dt><dd>AED 720,000</dd></div><div><dt>Size</dt><dd>518 to 665 sq ft</dd></div><div><dt>Homes</dt><dd>54</dd></div></dl></div>
+      <div class="home"><div class="pl" style="background-image:url(img/p1.jpg)"></div><h3>1 Bedroom<em>Bilocale</em></h3>
+        <dl><div><dt>From</dt><dd>AED 1,150,000</dd></div><div><dt>Size</dt><dd>799 to 1,046 sq ft</dd></div><div><dt>Homes</dt><dd>72</dd></div></dl></div>
+      <div class="home"><div class="pl" style="background-image:url(img/p2.jpg)"></div><h3>2 Bedroom<em>Trilocale</em></h3>
+        <dl><div><dt>From</dt><dd>AED 1,720,000</dd></div><div><dt>Size</dt><dd>1,171 to 1,788 sq ft</dd></div><div><dt>Homes</dt><dd>54</dd></div></dl></div>
+    </div>
+    <div class="two">
+      <div><div class="ey"><i>IV</i>Il Piano</div>
+        <div class="pay">
+          <div><b>20%</b><small>On booking, with the sale agreement</small></div>
+          <div><b>40%</b><small>During construction, in instalments</small></div>
+          <div><b>40%</b><small>On handover, Q4 2028</small></div>
+        </div></div>
+      <div><div class="ey"><i>V</i>Il Quartiere &middot; Arjan</div>
+        <div class="loc">
+          <div><span>Al Khail Road</span><b>3 min</b></div>
+          <div><span>Mall of the Emirates</span><b>12 min</b></div>
+          <div><span>Downtown Dubai</span><b>22 min</b></div>
+          <div><span>Dubai International Airport</span><b>28 min</b></div>
+        </div></div>
+    </div>
+  </div>
+  <div class="contact">
+    <div class="nm">AURORA<span>By Vincitore</span></div>
+    <p><b>Sales Gallery</b> &middot; Arjan, Al Barsha South, Dubai<br>Every day 10:00 to 20:00 &middot; Private visits by appointment<br>
+      <b>T</b> +971 4 555 0123 &middot; <b>WhatsApp</b> +971 50 555 0123<br>sales@aurorabyvincitore.ae</p>
+    <div class="disc">AURORA Residences is a fictional project created for a candidate assessment. Sizes, prices, dates, the address and contact details are illustrative placeholders. Images and floor plans are concept renders and may change. The RERA project number and escrow account details will be shown at launch.</div>
+  </div>
+</section>
+</body></html>
