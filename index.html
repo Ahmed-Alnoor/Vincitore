@@ -37,7 +37,7 @@ ym(115211781,"init",{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",
 
 <!-- The palazzo, cut out of its sky, loads first: the hero is built on it -->
 <link rel="preload" as="image" fetchpriority="high" media="(min-width:900px)" imagesrcset="images/palazzo-wide-1700.webp 1700w, images/palazzo-wide-2500.webp 2500w, images/palazzo-wide-3315.webp 3315w" imagesizes="130vw">
-<link rel="preload" as="image" fetchpriority="high" media="(max-width:899px)" imagesrcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w, images/palazzo-front-1900.webp 1900w" imagesizes="230vw">
+<link rel="preload" as="image" fetchpriority="high" media="(max-width:899px)" imagesrcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w, images/palazzo-front-1660.webp 1660w, images/palazzo-front-1900.webp 1900w" imagesizes="230vw">
 <link rel="preload" as="image" media="(min-width:900px)" href="images/palazzo-sky-1600.webp">
 <link rel="preload" as="image" media="(max-width:899px)" href="images/palazzo-sky-900.webp">
 
@@ -497,7 +497,7 @@ html.still .pal-bar,html.no-js .pal-bar{display:none}
 .vita-list li{padding:34px 0 34px;border-top:1px solid var(--line);min-height:32vh;display:flex;flex-direction:column;justify-content:center;transition:opacity .6s}
 @media (min-width:900px){.vita-list li{min-height:44vh}}
 .vita-list li:last-child{border-bottom:1px solid var(--line)}
-html.js:not(.still) .vita-list li h3{color:var(--muted);transition:color .8s var(--out)}
+html.js:not(.still) .vita-list li h3{color:var(--muted)}
 html.js:not(.still) .vita-list li.on h3{color:var(--navy)}
 html.js:not(.still) .vita-list li.on{border-top-color:var(--gold)}
 /* Phones: the pinned picture sits on an ivory wall that runs from the header down,
@@ -724,7 +724,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
     <div class="hero-clip" id="heroClip" aria-hidden="true"><p class="hero-name" id="heroName"><span class="hn-w">AURORA</span><span class="hn-s">By Vincitore</span></p></div>
     <picture>
       <source media="(min-width:900px)" srcset="images/palazzo-wide-1700.webp 1700w, images/palazzo-wide-2500.webp 2500w, images/palazzo-wide-3315.webp 3315w" sizes="130vw">
-      <source media="(max-width:899px)" srcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w, images/palazzo-front-1900.webp 1900w" sizes="230vw">
+      <source media="(max-width:899px)" srcset="images/palazzo-front-1000.webp 1000w, images/palazzo-front-1300.webp 1300w, images/palazzo-front-1660.webp 1660w, images/palazzo-front-1900.webp 1900w" sizes="230vw">
       <img class="hero-bldg" id="heroBldg" src="images/palazzo-wide-2500.webp" width="3315" height="816" alt="The AURORA palazzo in Arjan: two stone towers, palm gardens and a pool terrace above an arcade of shops" fetchpriority="high">
     </picture>
     <div class="hero-fade" aria-hidden="true"></div>
