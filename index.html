@@ -351,12 +351,11 @@ main,.ftr{position:relative;z-index:1}
 /* AURORA in travertine: the name is pressed into the wall (a pale imprint), and each stone letter
    comes out of it, casting its own shadow in the sun from the upper left */
 .mon-word{position:relative;display:block;width:96vw;aspect-ratio:2097/361;margin:34px auto 0}
-.mon-word::before{content:"";position:absolute;inset:0;background:var(--ghost,none) center/100% 100% no-repeat}
-.monumento.lit,html.no-js .monumento{--ghost:url(assets/statues/aurora-stone-ghost.webp);--stone:url(assets/statues/aurora-stone-1200.webp);--shd:url(assets/statues/aurora-stone-shadow.webp)}
+.monumento.lit,html.no-js .monumento{--stone:url(assets/statues/aurora-stone-1200.webp);--shd:url(assets/statues/aurora-stone-shadow.webp)}
 .mw-l{position:absolute;top:0;height:100%}
 .mw-st,.mw-sh{position:absolute;display:block;background-repeat:no-repeat}
-.mw-st{inset:0;z-index:2;background-image:var(--stone,none)}
-.mw-sh{z-index:1;background-image:var(--shd,none)}
+.mw-st{inset:0;z-index:2;background-image:var(--stone,none);backface-visibility:hidden}
+.mw-sh{z-index:1;background-image:var(--shd,none);backface-visibility:hidden}
 .mon-stage{position:relative;z-index:1;width:112vw;margin:-7vw -6vw 0}
 .mon-title{font-family:var(--serif);font-weight:400;font-size:clamp(32px,2.8vw,44px);line-height:1.08;letter-spacing:-.01em;color:var(--midnight)}
 .mon-title strong{font-weight:650}
@@ -367,11 +366,11 @@ main,.ftr{position:relative;z-index:1}
 .mon-link:hover{color:var(--navy)}
 .mon-meta{position:relative;z-index:2;margin:30px 0 0;display:grid;gap:8px;font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-ink)}
 @media (min-width:900px){
-  .mon-scene{height:100vh;min-height:700px;padding:0}
-  .mon-eyebrow{position:absolute;top:12vh;left:0;right:0}
-  .mon-word{position:absolute;left:0;right:0;top:calc(12vh + 50px);margin:auto;width:min(86vw,136vh)}
+  .mon-scene{--sw:min(90vw,160vh);--ww:min(86vw,136vh);--wb:calc(1vh + var(--sw) * .53 * .56 - var(--ww) * .0861);height:100vh;min-height:700px;padding:0}
+  .mon-eyebrow{position:absolute;bottom:calc(var(--wb) + var(--ww) * .1722 + 34px);left:0;right:0}
+  .mon-word{position:absolute;left:0;right:0;bottom:var(--wb);margin:auto;width:var(--ww)}
   .monumento.lit,html.no-js .monumento{--stone:url(assets/statues/aurora-stone.webp)}
-  .mon-stage{position:absolute;left:0;right:0;bottom:1vh;margin:auto;width:min(90vw,160vh)}
+  .mon-stage{position:absolute;left:0;right:0;bottom:1vh;margin:auto;width:var(--sw)}
   .mon-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding-top:26px}
   .mon-side{margin:0;padding:0;text-align:left;max-width:none}
   .mon-rule{margin:24px 0 14px}
@@ -1844,16 +1843,16 @@ const PLACES = [
        climbs up in front of the name and the words settle in at the sides. */
     const stones = $$(".mw-st"), shadows = $$(".mw-sh");
     const emerge = (tl, at, dur, stag) => tl
-      .fromTo(stones, { opacity: 0, scale: .9, yPercent: 4 }, { opacity: 1, scale: 1, yPercent: 0, ease: "power2.out", duration: dur, stagger: stag }, at)
-      .fromTo(shadows, { opacity: 0, scale: .94, xPercent: -2.2, yPercent: -4.6 }, { opacity: 1, scale: 1, xPercent: 0, yPercent: 0, ease: "power1.inOut", duration: dur * 1.15, stagger: stag }, at);
+      .fromTo(stones, { autoAlpha: 0, yPercent: 6 }, { autoAlpha: 1, yPercent: 0, ease: "power2.out", duration: dur, stagger: stag, force3D: true }, at)
+      .fromTo(shadows, { autoAlpha: 0, xPercent: -2.2, yPercent: -4.6 }, { autoAlpha: 1, xPercent: 0, yPercent: 0, ease: "power1.out", duration: dur * .7, stagger: stag, force3D: true }, at + dur);
     const mm = gsap.matchMedia();
     mm.add("(min-width: 900px)", () => {
       // the letters come out while the scene scrolls into view, so the name is stone before it settles
-      emerge(gsap.timeline({ scrollTrigger: { trigger: "#monScene", start: "top 85%", end: "top 20%", scrub: .5 } }), 0, .5, .07);
+      emerge(gsap.timeline({ scrollTrigger: { trigger: ".mon-word", start: "top 100%", end: "top 72%", scrub: .4 } }), 0, .5, .06);
       // then a short hold: the column climbs in front of the name and the words settle at the sides
       gsap.timeline({ scrollTrigger: { trigger: "#monScene", start: "top top", end: "+=80%", pin: true, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true } })
         .fromTo("#monStage", { yPercent: 64 }, { yPercent: 0, ease: "power2.out", duration: 1 }, 0)
-        .fromTo(".mon-word", { scale: 1 }, { scale: .95, transformOrigin: "50% 100%", ease: "none", duration: 1 }, 0);
+        .to(".mon-eyebrow", { autoAlpha: 0, ease: "none", duration: .3 }, .12);
     });
     mm.add("(max-width: 899px)", () => {
       emerge(gsap.timeline({ scrollTrigger: { trigger: ".mon-word", start: "top 98%", end: "top 55%", scrub: .5 } }), 0, .5, .07);
@@ -1981,7 +1980,7 @@ const PLACES = [
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261219a").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261219b").catch(function () {}); });
 }
 </script>
 </body>
