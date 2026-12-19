@@ -1234,6 +1234,13 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
    ===================================================================== */
 const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxJNNVo177I4wzQ35vLtStJNPYUtL-3lKs20HrsKym3JXIoHyLqySMXegALhvSkDg/exec";
 
+/* VISITOR TRACKING: paste an ID between the quotes to switch a tool on. Empty = off.
+   CLARITY_ID: Microsoft Clarity project ID (10 letters/numbers) -> visits, heatmaps, session recordings.
+   GA4_ID: Google Analytics 4 measurement ID (starts with G-) -> visits by source, UTM campaigns, leads.
+   Both load only after the page has finished loading, so they don't slow the first view. */
+const CLARITY_ID = "";
+const GA4_ID = "";
+
 const CONFIG = {
   phone: "+97145550123",          // click-to-call number (placeholder)
   phoneDisplay: "+971 4 555 0123", // how it is shown
@@ -1369,6 +1376,8 @@ const PLACES = [
       // Event for Google Tag Manager / GA4 / Meta Pixel to count as a conversion
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: "lead_submitted", buyer_type: form.elements.buyer_type.value, unit_interest: form.elements.unit_interest.value, form_location: form.elements.form_location.value, utm_source: form.elements.utm_source.value, utm_campaign: form.elements.utm_campaign.value });
+      if (window.gtag) gtag("event", "generate_lead", { buyer_type: form.elements.buyer_type.value, unit_interest: form.elements.unit_interest.value, form_location: form.elements.form_location.value });
+      if (window.clarity) { clarity("event", "lead_submitted"); clarity("set", "lead_unit", form.elements.unit_interest.value); }
       form.closest("[data-lead-box]").classList.add("sent");
     } catch (err) {
       msg.textContent = "Sorry, something went wrong. Please try again or call us.";
@@ -1975,6 +1984,30 @@ const PLACES = [
     document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 })();
+</script>
+<script>
+/* Visitor tracking loader (IDs are set in STEP 1. SETTINGS). Waits for the page to load, then adds the tools. */
+addEventListener("load", function () {
+  var go = function () {
+    if (CLARITY_ID) {
+      (function (c, l, a, r, i, t, y) {
+        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+        t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", CLARITY_ID);
+      var q = new URLSearchParams(location.search);
+      ["utm_source", "utm_medium", "utm_campaign"].forEach(function (k) { if (q.get(k)) clarity("set", k, q.get(k)); });
+    }
+    if (GA4_ID) {
+      var g = document.createElement("script"); g.async = true;
+      g.src = "https://www.googletagmanager.com/gtag/js?id=" + GA4_ID; document.head.appendChild(g);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag("js", new Date()); gtag("config", GA4_ID);
+    }
+  };
+  ("requestIdleCallback" in window) ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500);
+});
 </script>
 <script>
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
