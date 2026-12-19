@@ -1740,6 +1740,7 @@ const PLACES = [
         frame.addEventListener("load", send3D);
         walkDlg.appendChild(frame);
       }
+      if (window.ym) ym(115211781, "reachGoal", "3d_tour_opened");
       lastFocus = document.activeElement;
       walkDlg.classList.add("open"); lenis && lenis.stop(); root.style.overflow = "hidden";
       $("#walkClose").focus();
@@ -1758,6 +1759,7 @@ const PLACES = [
     addEventListener("message", e => {
       if (!frame || e.source !== frame.contentWindow || !e.data || e.data.type !== "aurora:enquire") return;
       const u = e.data.unit || {}, cat = Object.keys(CAT).find(k => String(u.type || "").indexOf(k) === 0);
+      if (window.ym) ym(115211781, "reachGoal", "3d_enquire_clicked", { residence: u.no || "" });
       close3D();
       const b = document.createElement("button");
       b.dataset.lead = "3D walkthrough: residence " + (u.no || "");
