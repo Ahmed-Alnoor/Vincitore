@@ -68,7 +68,7 @@ const SETTINGS = {
    (It is first in the file, so it is the one already selected.)
    ===================================================================== */
 function setup() {
-  setupSheet();
+  setupSheet_();
 }
 
 /* =====================================================================
@@ -116,14 +116,14 @@ const COLUMNS = [
   { key: 'consent', label: 'Consent', width: 80 }
 ];
 
-// Column number (1, 2, 3...) and letter (A, B, C...) of a field
-function col(key) {
+// Column number (1, 2, 3...) and letter_ (A, B, C...) of a field
+function col_(key) {
   const i = COLUMNS.findIndex(function (c) { return c.key === key; });
   if (i < 0) throw new Error('Unknown column: ' + key);
   return i + 1;
 }
-function letter(key) {
-  let n = col(key), s = '';
+function letter_(key) {
+  let n = col_(key), s = '';
   while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
   return s;
 }
@@ -136,12 +136,12 @@ function doPost(e) {
 
   // Spam trap: people never see the "website" field, bots fill it in.
   // Answer "success" so the bot moves on, but save nothing.
-  if (data.website) return reply({ status: 'success' });
+  if (data.website) return reply_({ status: 'success' });
 
   // Server-side check, in case someone posts to the webhook without the page
   ['full_name', 'phone', 'email'].forEach(function (k) { data[k] = String(data[k] || '').trim(); });
   if (!data.full_name || !data.phone || !data.email || data.consent !== 'yes') {
-    return reply({ status: 'error', message: 'Missing required fields or consent' });
+    return reply_({ status: 'error', message: 'Missing required fields or consent' });
   }
 
   let lead;
@@ -149,10 +149,10 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    lead = saveLead(data);
+    lead = saveLead_(data);
   } catch (error) {
     console.error(error);
-    return reply({ status: 'error', message: String(error) });
+    return reply_({ status: 'error', message: String(error) });
   } finally {
     lock.releaseLock();
   }
@@ -160,61 +160,61 @@ function doPost(e) {
   // The lead is saved. If the email fails (for example the daily quota is used up),
   // the visitor still sees "thank you" and the lead stays in the sheet.
   try {
-    sendLeadEmail(lead);
+    sendLeadEmail_(lead);
   } catch (error) {
     console.error('Lead ' + lead.lead_id + ' saved, but the email failed: ' + error);
   }
   try {
-    if (SETTINGS.welcomeEmail) sendWelcomeEmail(lead);
+    if (SETTINGS.welcomeEmail) sendWelcomeEmail_(lead);
   } catch (error) {
     console.error('Lead ' + lead.lead_id + ' saved, but the welcome email failed: ' + error);
   }
-  return reply({ status: 'success', lead_id: lead.lead_id });
+  return reply_({ status: 'success', lead_id: lead.lead_id });
 }
 
 // Open the web app address in a browser to check it is live
 function doGet() {
-  return reply({ status: 'ok', message: 'AURORA lead webhook is running' });
+  return reply_({ status: 'ok', message: 'AURORA lead webhook is running' });
 }
 
-function reply(object) {
+function reply_(object) {
   return ContentService.createTextOutput(JSON.stringify(object)).setMimeType(ContentService.MimeType.JSON);
 }
 
 /* Writes one lead to the Leads tab and returns everything the email needs */
-function saveLead(data) {
+function saveLead_(data) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = getLeadsSheet(ss);
+  const sheet = getLeadsSheet_(ss);
 
   const lead = {};
   COLUMNS.forEach(function (c) { lead[c.key] = String(data[c.key] || '').trim(); });
   lead.buyer_type = lead.buyer_type || 'Home buyer';
   lead.lead_status = 'New';
   lead.timestamp = new Date();
-  lead.lead_id = nextLeadId();
-  lead.repeat = findRepeat(sheet, lead.phone, lead.email);
+  lead.lead_id = nextLeadId_();
+  lead.repeat = findRepeat_(sheet, lead.phone, lead.email);
 
   const row = COLUMNS.map(function (c) {
     if (c.key === 'timestamp') return lead.timestamp;
     if (c.key === 'whatsapp') return '';
     if (['lead_status', 'lead_id', 'repeat'].indexOf(c.key) >= 0) return lead[c.key];
     if (c.key === 'phone') return "'" + lead.phone; // always text, so 050... keeps its 0
-    return asText(lead[c.key]);
+    return asText_(lead[c.key]);
   });
   sheet.appendRow(row);
 
   lead.row = sheet.getLastRow();
-  lead.wa = whatsappNumber(lead.phone);
+  lead.wa = whatsappNumber_(lead.phone);
   if (lead.wa) {
-    sheet.getRange(lead.row, col('whatsapp')).setFormula('=HYPERLINK("https://wa.me/' + lead.wa + '","Chat")');
+    sheet.getRange(lead.row, col_('whatsapp')).setFormula('=HYPERLINK("https://wa.me/' + lead.wa + '","Chat")');
   }
-  sheet.getRange(lead.row, col('timestamp')).setNumberFormat('dd mmm yyyy, hh:mm');
+  sheet.getRange(lead.row, col_('timestamp')).setNumberFormat('dd mmm yyyy, hh:mm');
   lead.sheetUrl = ss.getUrl() + '#gid=' + sheet.getSheetId() + '&range=A' + lead.row;
   return lead;
 }
 
 /* AUR-0001, AUR-0002... The counter is kept by the script, so IDs never repeat even if rows are deleted */
-function nextLeadId() {
+function nextLeadId_() {
   const props = PropertiesService.getScriptProperties();
   const n = Number(props.getProperty('lastLeadNumber') || 0) + 1;
   props.setProperty('lastLeadNumber', String(n));
@@ -222,25 +222,25 @@ function nextLeadId() {
 }
 
 /* Finds an earlier lead with the same phone (last 9 digits) or the same email */
-function findRepeat(sheet, phone, email) {
+function findRepeat_(sheet, phone, email) {
   const last = sheet.getLastRow();
   if (last < 2) return '';
   const rows = sheet.getRange(2, 1, last - 1, COLUMNS.length).getValues();
-  const p = digits(phone).slice(-9), m = email.toLowerCase();
+  const p = digits_(phone).slice(-9), m = email.toLowerCase();
   for (let i = rows.length - 1; i >= 0; i--) {
     const r = rows[i];
-    const sameP = p.length >= 7 && digits(r[col('phone') - 1]).slice(-9) === p;
-    const sameE = m && String(r[col('email') - 1]).toLowerCase().trim() === m;
-    if (sameP || sameE) return 'Yes, see ' + r[col('lead_id') - 1];
+    const sameP = p.length >= 7 && digits_(r[col_('phone') - 1]).slice(-9) === p;
+    const sameE = m && String(r[col_('email') - 1]).toLowerCase().trim() === m;
+    if (sameP || sameE) return 'Yes, see ' + r[col_('lead_id') - 1];
   }
   return '';
 }
 
-function digits(v) { return String(v || '').replace(/\D/g, ''); }
+function digits_(v) { return String(v || '').replace(/\D/g, ''); }
 
 /* 0501234567 -> 971501234567, +971 50... -> 97150..., 00971... -> 971... */
-function whatsappNumber(phone) {
-  let d = digits(phone);
+function whatsappNumber_(phone) {
+  let d = digits_(phone);
   if (!d) return '';
   if (d.indexOf('00') === 0) d = d.slice(2);
   else if (d.charAt(0) === '0') d = SETTINGS.countryCode + d.slice(1);
@@ -249,7 +249,7 @@ function whatsappNumber(phone) {
 
 /* Keeps visitor text as plain text: a leading apostrophe stops Sheets from dropping
    the + of a phone number or running text that starts with = as a formula */
-function asText(value) {
+function asText_(value) {
   const text = String(value || '').trim();
   return /^[=+\-@]/.test(text) ? "'" + text : text;
 }
@@ -257,13 +257,13 @@ function asText(value) {
 /* =====================================================================
    2. THE EMAIL FOR EACH NEW LEAD
    ===================================================================== */
-function recipients(list) {
+function recipients_(list) {
   const own = Session.getEffectiveUser().getEmail();
   return (list || own || '').split(',').map(function (s) { return s.trim(); }).filter(String).join(',');
 }
 
-function sendLeadEmail(lead) {
-  let to = recipients(SETTINGS.notifyEmails);
+function sendLeadEmail_(lead) {
+  let to = recipients_(SETTINGS.notifyEmails);
   if (lead.buyer_type === 'Broker' && SETTINGS.brokerEmails) to += ',' + SETTINGS.brokerEmails;
   if (!to) throw new Error('No email address to send to. Fill in SETTINGS.notifyEmails.');
 
@@ -287,11 +287,11 @@ function sendLeadEmail(lead) {
   ].filter(function (r) { return r[1]; });
 
   const button = function (href, text, dark) {
-    return '<a href="' + esc(href) + '" style="display:inline-block;margin:0 8px 10px 0;padding:12px 18px;font:600 12px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;' +
+    return '<a href="' + esc_(href) + '" style="display:inline-block;margin:0 8px 10px 0;padding:12px 18px;font:600 12px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;' +
       (dark ? 'background:#22283E;color:#F4EFE6' : 'background:#B79A5B;color:#141826') + '">' + text + '</a>';
   };
   const buttons = [
-    button('tel:+' + (lead.wa || digits(lead.phone)), 'Call', false),
+    button('tel:+' + (lead.wa || digits_(lead.phone)), 'Call', false),
     lead.wa ? button('https://wa.me/' + lead.wa, 'WhatsApp', false) : '',
     button('mailto:' + lead.email + '?subject=' + encodeURIComponent('AURORA by Vincitore'), 'Reply by email', true),
     button(lead.sheetUrl, 'Open in the sheet', true)
@@ -305,16 +305,16 @@ function sendLeadEmail(lead) {
     '<tr><td style="height:3px;background:#B79A5B"></td></tr>' +
     '<tr><td style="padding:26px 28px 8px">' +
     '<div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#7D6538">' + tag + (lead.buyer_type === 'Broker' ? ' · Broker' : '') + '</div>' +
-    '<div style="font-size:26px;font-weight:300;margin:8px 0 18px">' + esc(lead.full_name) + '</div>' +
+    '<div style="font-size:26px;font-weight:300;margin:8px 0 18px">' + esc_(lead.full_name) + '</div>' +
     buttons +
     '</td></tr><tr><td style="padding:8px 28px 26px"><table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="font-size:14px">' +
     rows.map(function (r) {
-      return '<tr><td style="padding:9px 0;border-top:1px solid #E5DCCB;color:#7A7A85;width:40%;vertical-align:top">' + esc(r[0]) +
-        '</td><td style="padding:9px 0;border-top:1px solid #E5DCCB">' + esc(r[1]) + '</td></tr>';
+      return '<tr><td style="padding:9px 0;border-top:1px solid #E5DCCB;color:#7A7A85;width:40%;vertical-align:top">' + esc_(r[0]) +
+        '</td><td style="padding:9px 0;border-top:1px solid #E5DCCB">' + esc_(r[1]) + '</td></tr>';
     }).join('') +
     '</table></td></tr>' +
     '<tr><td style="padding:0 28px 24px;font-size:12px;color:#7A7A85">Status is <b>New</b>. Change it in the sheet once the lead has been called.' +
-    (lead.page_url ? '<br>Page: ' + esc(lead.page_url) : '') + '</td></tr>' +
+    (lead.page_url ? '<br>Page: ' + esc_(lead.page_url) : '') + '</td></tr>' +
     '</table></div>';
 
   const text = tag + '\n\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + '\n\nOpen in the sheet: ' + lead.sheetUrl;
@@ -331,11 +331,11 @@ const HOME_FACTS = {
   '2 Bedroom': 'Two-bedroom residences from AED 1,720,000 · 1,171 to 1,788 sq ft'
 };
 
-function sendWelcomeEmail(lead) {
+function sendWelcomeEmail_(lead) {
   if (!lead.email) return;
   const first = lead.full_name.split(/\s+/)[0];
   const site = SETTINGS.website.replace(/\/?$/, '/');
-  const wa = whatsappNumber(SETTINGS.salesWhatsApp);
+  const wa = whatsappNumber_(SETTINGS.salesWhatsApp);
   const broker = lead.buyer_type === 'Broker';
 
   // The brochure: attach the PDF from Drive and/or link to it
@@ -365,7 +365,7 @@ function sendWelcomeEmail(lead) {
     : 'Studios, one and two-bedroom residences from AED 720,000';
 
   const btn = function (href, text, gold) {
-    return '<a href="' + esc(href) + '" style="display:inline-block;margin:0 8px 10px 0;padding:14px 22px;font:600 12px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;text-decoration:none;' +
+    return '<a href="' + esc_(href) + '" style="display:inline-block;margin:0 8px 10px 0;padding:14px 22px;font:600 12px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;text-decoration:none;' +
       (gold ? 'background:#B79A5B;color:#141826' : 'background:#22283E;color:#F4EFE6') + '">' + text + '</a>';
   };
   const fact = function (label, value) {
@@ -389,13 +389,13 @@ function sendWelcomeEmail(lead) {
     '<span style="display:inline-block;width:34px;height:1px;background:#B79A5B;vertical-align:middle;margin-right:12px"></span>By Vincitore' +
     '<span style="display:inline-block;width:34px;height:1px;background:#B79A5B;vertical-align:middle;margin-left:12px"></span></div></td></tr>' +
     // picture
-    '<tr><td><a href="' + esc(site) + '"><img src="' + esc(site) + 'images/email/welcome-hero.jpg" width="600" alt="The AURORA palazzo in Arjan, Dubai" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
+    '<tr><td><a href="' + esc_(site) + '"><img src="' + esc_(site) + 'images/email/welcome-hero.jpg" width="600" alt="The AURORA palazzo in Arjan, Dubai" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
     // letter
     '<tr><td style="padding:32px 32px 8px;font-size:15px;line-height:1.7">' +
-    '<div style="font:italic 22px Georgia,serif;color:#7D6538;margin-bottom:6px">Benvenuti, ' + esc(first) + '.</div>' +
+    '<div style="font:italic 22px Georgia,serif;color:#7D6538;margin-bottom:6px">Benvenuti, ' + esc_(first) + '.</div>' +
     '<div style="font:30px/1.15 Georgia,serif;color:#141826;margin-bottom:18px">Thank you for your interest in AURORA.</div>' +
     '<p style="margin:0 0 14px">AURORA is an Italian palazzo of 180 residences in Arjan, Dubai: cream travertine, arcaded cafés on the boulevard and a resort courtyard inside its walls.</p>' +
-    '<p style="margin:0 0 18px"><b>' + esc(interest) + '.</b>' + (broker ? ' Our broker desk will contact you about allocation and commission.' : ' A private advisor will contact you on WhatsApp within one working day.') + '</p>' +
+    '<p style="margin:0 0 18px"><b>' + esc_(interest) + '.</b>' + (broker ? ' Our broker desk will contact you about allocation and commission.' : ' A private advisor will contact you on WhatsApp within one working day.') + '</p>' +
     brochureBlock +
     '</td></tr>' +
     // facts
@@ -410,10 +410,10 @@ function sendWelcomeEmail(lead) {
     // contact
     '<tr><td style="padding:14px 32px 30px;font-size:13px;line-height:1.7;color:#55586A">' +
     '<b style="color:#22283E">AURORA Sales Gallery</b><br>Arjan, Al Barsha South, Dubai · Every day, 10:00 to 20:00<br>' +
-    'Telephone ' + esc(SETTINGS.salesPhone) + ' · WhatsApp ' + esc(SETTINGS.salesWhatsApp) + '</td></tr>' +
+    'Telephone ' + esc_(SETTINGS.salesPhone) + ' · WhatsApp ' + esc_(SETTINGS.salesWhatsApp) + '</td></tr>' +
     '<tr><td style="height:3px;background:#B79A5B"></td></tr>' +
     '<tr><td style="padding:18px 32px 24px;font-size:11px;line-height:1.6;color:#8A8A95">' +
-    'You are receiving this because you asked about AURORA on our website (reference ' + esc(lead.lead_id) + '). Reply to this email if you no longer wish to hear from us.<br>' +
+    'You are receiving this because you asked about AURORA on our website (reference ' + esc_(lead.lead_id) + '). Reply to this email if you no longer wish to hear from us.<br>' +
     'AURORA Residences is a fictional project created for a candidate assessment. Sizes, prices, dates and contact details are illustrative placeholders.' +
     '</td></tr></table></div>';
 
@@ -435,7 +435,7 @@ function sendWelcomeEmail(lead) {
   MailApp.sendEmail(mail);
 }
 
-function esc(v) {
+function esc_(v) {
   return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
 }
 
@@ -444,11 +444,11 @@ function esc(v) {
    ===================================================================== */
 function sendDailySummary() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = getLeadsSheet(ss);
+  const sheet = getLeadsSheet_(ss);
   const last = sheet.getLastRow();
   const rows = last < 2 ? [] : sheet.getRange(2, 1, last - 1, COLUMNS.length).getValues();
   const now = new Date(), day = 24 * 3600 * 1000;
-  const v = function (r, k) { return r[col(k) - 1]; };
+  const v = function (r, k) { return r[col_(k) - 1]; };
 
   const recent = rows.filter(function (r) { const t = v(r, 'timestamp'); return t instanceof Date && now - t < day; });
   const waiting = rows.filter(function (r) { const t = v(r, 'timestamp'); return v(r, 'lead_status') === 'New' && t instanceof Date && now - t >= day; });
@@ -462,8 +462,8 @@ function sendDailySummary() {
     if (!items.length) return '';
     return '<h3 style="font:600 12px Arial;letter-spacing:2px;text-transform:uppercase;color:#7D6538;margin:22px 0 8px">' + title + ' (' + items.length + ')</h3>' +
       items.slice(0, 40).map(function (r) {
-        return '<div style="padding:8px 0;border-top:1px solid #E5DCCB;font-size:14px"><b>' + esc(v(r, 'full_name')) + '</b> · ' + esc(v(r, 'phone')) +
-          ' · ' + esc(v(r, 'unit_interest') || 'Any home') + ' · ' + esc(v(r, 'buyer_type')) + ' <span style="color:#7A7A85">(' + esc(v(r, 'lead_id')) + ', ' + esc(v(r, 'lead_status')) + ')</span></div>';
+        return '<div style="padding:8px 0;border-top:1px solid #E5DCCB;font-size:14px"><b>' + esc_(v(r, 'full_name')) + '</b> · ' + esc_(v(r, 'phone')) +
+          ' · ' + esc_(v(r, 'unit_interest') || 'Any home') + ' · ' + esc_(v(r, 'buyer_type')) + ' <span style="color:#7A7A85">(' + esc_(v(r, 'lead_id')) + ', ' + esc_(v(r, 'lead_status')) + ')</span></div>';
       }).join('');
   };
   const counts = STATUSES.map(function (s) { return s + ': ' + rows.filter(function (r) { return v(r, 'lead_status') === s; }).length; }).join(' · ');
@@ -477,7 +477,7 @@ function sendDailySummary() {
     '<p style="margin-top:22px"><a href="' + ss.getUrl() + '" style="background:#22283E;color:#F4EFE6;padding:12px 18px;text-decoration:none;font:600 12px Arial;letter-spacing:1.5px;text-transform:uppercase">Open the sheet</a></p></div></div>';
 
   MailApp.sendEmail({
-    to: recipients(SETTINGS.notifyEmails),
+    to: recipients_(SETTINGS.notifyEmails),
     subject: 'AURORA leads: ' + recent.length + ' new, ' + waiting.length + ' waiting, ' + due.length + ' follow-ups due',
     htmlBody: html, name: SETTINGS.senderName
   });
@@ -488,12 +488,12 @@ function sendDailySummary() {
    Run it once from the editor (it also asks for Google's permissions).
    Safe to run again: it never deletes leads.
    ===================================================================== */
-function setupSheet() {
+function setupSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.setSpreadsheetTimeZone('Asia/Dubai');
-  const sheet = getLeadsSheet(ss);
-  styleLeadsSheet(sheet);
-  buildDashboard(ss);
+  const sheet = getLeadsSheet_(ss);
+  styleLeadsSheet_(sheet);
+  buildDashboard_(ss);
   installDailySummary();
 
   // Remove the empty "Sheet1" Google adds to a new spreadsheet
@@ -503,17 +503,17 @@ function setupSheet() {
   try { ss.toast('Leads, Dashboard and email alerts are ready.', 'AURORA', 6); } catch (e) { /* run from the editor */ }
 }
 
-function getLeadsSheet(ss) {
+function getLeadsSheet_(ss) {
   let sheet = ss.getSheetByName(LEADS_TAB);
   if (!sheet) sheet = ss.insertSheet(LEADS_TAB, 0);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(COLUMNS.map(function (c) { return c.label; }));
-    styleLeadsSheet(sheet);
+    styleLeadsSheet_(sheet);
   }
   return sheet;
 }
 
-function styleLeadsSheet(sheet) {
+function styleLeadsSheet_(sheet) {
   const n = COLUMNS.length, max = Math.max(sheet.getMaxRows(), 1000);
   if (sheet.getMaxRows() < max) sheet.insertRowsAfter(sheet.getMaxRows(), max - sheet.getMaxRows());
 
@@ -524,30 +524,30 @@ function styleLeadsSheet(sheet) {
   sheet.setFrozenColumns(1);
   COLUMNS.forEach(function (c, i) { if (c.width) sheet.setColumnWidth(i + 1, c.width); });
   sheet.getRange(2, 1, max - 1, n).setFontFamily('Arial').setFontSize(10).setVerticalAlignment('middle');
-  sheet.getRange(2, col('full_name'), max - 1, 1).setFontWeight('bold');
+  sheet.getRange(2, col_('full_name'), max - 1, 1).setFontWeight('bold');
 
   // Dates
-  sheet.getRange(2, col('timestamp'), max - 1, 1).setNumberFormat('dd mmm yyyy, hh:mm');
-  sheet.getRange(2, col('status_changed'), max - 1, 1).setNumberFormat('dd mmm yyyy, hh:mm');
-  sheet.getRange(2, col('next_follow_up'), max - 1, 1).setNumberFormat('dd mmm yyyy')
+  sheet.getRange(2, col_('timestamp'), max - 1, 1).setNumberFormat('dd mmm yyyy, hh:mm');
+  sheet.getRange(2, col_('status_changed'), max - 1, 1).setNumberFormat('dd mmm yyyy, hh:mm');
+  sheet.getRange(2, col_('next_follow_up'), max - 1, 1).setNumberFormat('dd mmm yyyy')
     .setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false).setHelpText('Pick a date').build());
 
   // Status: a drop-down list with a colour for each stage
-  sheet.getRange(2, col('lead_status'), max - 1, 1)
+  sheet.getRange(2, col_('lead_status'), max - 1, 1)
     .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(false).build());
 
-  const statusRange = sheet.getRange(2, col('lead_status'), max - 1, 1);
+  const statusRange = sheet.getRange(2, col_('lead_status'), max - 1, 1);
   const rules = STATUSES.map(function (s) {
     return SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(s)
       .setBackground(STATUS_COLOURS[s][0]).setFontColor(STATUS_COLOURS[s][1]).setRanges([statusRange]).build();
   });
   // Repeat leads in gold; follow-up dates that are due in red (unless Reserved or Lost)
   rules.push(SpreadsheetApp.newConditionalFormatRule().whenCellNotEmpty()
-    .setFontColor('#7D6538').setBold(true).setRanges([sheet.getRange(2, col('repeat'), max - 1, 1)]).build());
-  const f = letter('next_follow_up'), s = letter('lead_status');
+    .setFontColor('#7D6538').setBold(true).setRanges([sheet.getRange(2, col_('repeat'), max - 1, 1)]).build());
+  const f = letter_('next_follow_up'), s = letter_('lead_status');
   rules.push(SpreadsheetApp.newConditionalFormatRule()
     .whenFormulaSatisfied('=AND($' + f + '2<>"",$' + f + '2<=TODAY(),$' + s + '2<>"Reserved",$' + s + '2<>"Lost")')
-    .setBackground('#F6D9D3').setFontColor('#8C2F1F').setRanges([sheet.getRange(2, col('next_follow_up'), max - 1, 1)]).build());
+    .setBackground('#F6D9D3').setFontColor('#8C2F1F').setRanges([sheet.getRange(2, col_('next_follow_up'), max - 1, 1)]).build());
   sheet.setConditionalFormatRules(rules);
 
   // A filter on the heading row, for sorting and filtering by status, source or date
@@ -555,11 +555,11 @@ function styleLeadsSheet(sheet) {
 }
 
 /* The Dashboard tab: live formulas that read the Leads tab */
-function buildDashboard(ss) {
+function buildDashboard_(ss) {
   let d = ss.getSheetByName(DASHBOARD_TAB);
   if (!d) d = ss.insertSheet(DASHBOARD_TAB, 1);
   d.clear();
-  const L = function (k) { return LEADS_TAB + '!$' + letter(k) + '$2:$' + letter(k); };
+  const L = function (k) { return LEADS_TAB + '!$' + letter_(k) + '$2:$' + letter_(k); };
   const name = L('full_name'), when = L('timestamp'), status = L('lead_status');
 
   const rows = [
@@ -591,7 +591,7 @@ function buildDashboard(ss) {
   d.getRange(1, 1, rows.length, 2).setValues(rows);
 
   // Sources and campaigns, largest first (these lists grow by themselves)
-  const src = letter('utm_source'), camp = letter('utm_campaign');
+  const src = letter_('utm_source'), camp = letter_('utm_campaign');
   d.getRange(srcRow, 1).setFormula('=IFERROR(QUERY(' + LEADS_TAB + '!' + src + '2:' + src + ',"select ' + src + ', count(' + src + ') where ' + src + ' <> \'\' group by ' + src + ' order by count(' + src + ') desc label count(' + src + ') \'\'",0),"")');
   d.getRange(1, 4, 2, 1).setValues([['BY CAMPAIGN'], ['']]);
   d.getRange(2, 4).setFormula('=IFERROR(QUERY(' + LEADS_TAB + '!' + camp + '2:' + camp + ',"select ' + camp + ', count(' + camp + ') where ' + camp + ' <> \'\' group by ' + camp + ' order by count(' + camp + ') desc label count(' + camp + ') \'\'",0),"No campaigns yet")');
@@ -636,10 +636,10 @@ function onEdit(e) {
   if (!e || !e.range) return;
   const sheet = e.range.getSheet();
   if (sheet.getName() !== LEADS_TAB || e.range.getRow() < 2) return;
-  const c = col('lead_status');
+  const c = col_('lead_status');
   if (e.range.getColumn() <= c && e.range.getLastColumn() >= c) {
     for (let r = e.range.getRow(); r <= e.range.getLastRow(); r++) {
-      sheet.getRange(r, col('status_changed')).setValue(new Date());
+      sheet.getRange(r, col_('status_changed')).setValue(new Date());
     }
   }
 }
