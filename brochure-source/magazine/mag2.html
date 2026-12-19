@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>AURORA · Il Magazine</title>
+<style>
+@font-face{font-family:"Montserrat";font-weight:200 600;src:url(montserrat-latin.woff2) format("woff2")}
+@font-face{font-family:"Cormorant";font-weight:300 700;src:url(cormorant-latin.woff2) format("woff2")}
+@font-face{font-family:"Cormorant";font-style:italic;font-weight:300 700;src:url(cormorant-italic-latin.woff2) format("woff2")}
+@page{size:320mm 180mm;margin:0}
+:root{--ink:#141826;--navy:#22283E;--gold:#B79A5B;--gi:#7D6538;--ivory:#F3EDE3;--mut:#55586A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#ccc}
+body{font-family:"Montserrat",sans-serif;font-weight:300;color:var(--navy);font-size:8pt;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:320mm;height:180mm;position:relative;overflow:hidden;background:var(--ivory);page-break-after:always;isolation:isolate}
+.pg:last-child{page-break-after:auto}
+.abs{position:absolute}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.tex{position:absolute;inset:0;background:url(/home/user/Vincitore/assets/travertine.webp) 0 0/70mm;opacity:.13;mix-blend-mode:multiply}
+.palm{position:absolute;mix-blend-mode:multiply;pointer-events:none}
+.word{position:absolute;font-style:italic;font-weight:200;line-height:.8;letter-spacing:-.035em;color:rgba(183,154,91,.3);white-space:nowrap}
+.sd{filter:drop-shadow(-2mm 2.5mm 3mm rgba(60,42,18,.25))}
+.stone{background:linear-gradient(170deg,rgba(214,176,118,.62),rgba(176,134,80,.62)),url(/home/user/Vincitore/assets/travertine.webp) 0 0/40mm;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(.5mm .8mm .4mm rgba(60,42,18,.45)) drop-shadow(2.2mm 3mm 2.4mm rgba(70,50,22,.28))}
+.letters{filter:drop-shadow(.6mm 1mm .5mm rgba(60,42,18,.4)) drop-shadow(3mm 4mm 3mm rgba(70,50,22,.28))}
+.frieze{position:absolute;left:0;right:0;height:7mm;background:url(/home/user/Vincitore/images/frieze.webp) 0 0/auto 100% repeat-x}
+.ph{position:absolute;background-size:cover;background-position:center}
+/* words */
+.t{position:absolute;z-index:10}
+.ey{font-size:6pt;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--gi)}
+.ey i{font-style:normal;font-family:"Cormorant",serif;font-weight:500;font-size:10pt;letter-spacing:.06em;margin-right:2.5mm}
+.cap{font-family:"Montserrat";font-weight:200;letter-spacing:.32em;text-transform:uppercase;color:var(--ink);line-height:1.15}
+.h{font-family:"Cormorant",serif;font-weight:400;color:var(--ink);line-height:.98;letter-spacing:-.012em}
+.h b{font-weight:650}
+.h em{font-style:italic;color:var(--gi);font-weight:500}
+.small{font-size:6.6pt;color:var(--mut);line-height:1.55}
+.mini{font-size:5.6pt;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gi)}
+.folio{position:absolute;bottom:7mm;right:12mm;font-size:5.4pt;font-weight:500;letter-spacing:.34em;color:var(--gi);z-index:10}
+.tag{display:inline-block;background:rgba(20,24,38,.72);color:#F4EFE6;font-size:5.2pt;font-weight:600;letter-spacing:.26em;text-transform:uppercase;padding:1.2mm 2.2mm}
+.num{font-family:"Cormorant",serif;font-weight:500;color:var(--ink);line-height:1}
+.lt{color:#F4EFE6}.lt .ey,.lt .mini{color:#E2C98F}.lt .h{color:#F4EFE6}.lt .h em{color:#E8D19C}.lt .small{color:#E6DCCB}
+.row{display:flex;gap:9mm}
+.row div{border-top:1px solid var(--gold);padding-top:1.8mm;min-width:22mm}
+.row b{display:block;font-family:"Cormorant",serif;font-weight:500;font-size:19pt;line-height:1}
+.row small{display:block;font-size:5.4pt;font-weight:600;letter-spacing:.24em;text-transform:uppercase;margin-top:1.2mm;opacity:.85}
+.homes div{display:grid;grid-template-columns:42mm 32mm auto;align-items:baseline;border-top:1px solid rgba(183,154,91,.6);padding:2.6mm 0}
+.homes div:last-child{border-bottom:1px solid rgba(183,154,91,.6)}
+.homes b{font-family:"Cormorant",serif;font-weight:600;font-size:15pt;color:var(--ink);line-height:1}
+.homes b em{font-weight:500;font-size:9.5pt;color:var(--gi);margin-left:1.6mm}
+.homes span{font-size:6.8pt;color:var(--mut)}
+.homes strong{font-family:"Cormorant",serif;font-weight:500;font-size:13pt;color:var(--ink)}
+.am{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm;font-size:6.8pt;color:var(--navy)}
+.am span{border-top:1px solid #D6C9AE;padding:1.2mm 0}
+.am span::before{content:"";display:inline-block;width:3px;height:3px;background:var(--gold);transform:rotate(45deg);margin-right:2.2mm;vertical-align:middle}
+.loc div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #D6C9AE;padding:1.4mm 0;font-size:7pt;width:78mm}
+.loc b{font-family:"Cormorant",serif;font-weight:500;font-size:15pt;color:var(--ink);line-height:1}
+.loc b small{font-family:"Montserrat";font-size:5.6pt;font-weight:500;letter-spacing:.14em;color:var(--gi);margin-left:1mm}
+
+html.print .pg>*:not(.t){display:none !important}
+html.print .pg{background-size:100% 100%;background-repeat:no-repeat}
+html.art .t{visibility:hidden !important}
+</style></head><body>
+
+<!-- 1 · COVER -->
+<section class="pg">
+  <div class="bg" style="background-image:url(u-rings.jpg)"></div>
+  <img class="abs letters" src="/home/user/Vincitore/assets/statues/aurora-stone.webp" style="left:50%;top:38mm;width:196mm;transform:translateX(-50%)">
+  <div class="t mini" style="left:14mm;top:10mm">N° 01 &nbsp;·&nbsp; Inverno 2026</div>
+  <div class="t mini" style="right:14mm;top:10mm">Il Magazine di Vincitore</div>
+  <div class="t" style="left:0;right:0;top:80mm;text-align:center">
+    <div class="cap" style="font-size:9pt;letter-spacing:.6em;padding-left:.6em;font-weight:400;color:var(--gi)">&mdash;&mdash;&nbsp;&nbsp; By Vincitore &nbsp;&nbsp;&mdash;&mdash;</div>
+    <div class="h" style="font-size:17pt;margin-top:4mm"><em>An Italian palazzo in Arjan, Dubai</em></div>
+  </div>
+</section>
+
+<!-- 2 · LA BELLA VITA -->
+<section class="pg">
+  <div class="bg" style="background-image:url(u-woman.jpg)"></div>
+  <div class="t" style="left:14mm;top:20mm">
+    <div class="cap" style="font-size:25pt">La bella<br>vita</div>
+    <div class="mini" style="margin-top:5mm">Arjan &nbsp;·&nbsp; Dubai</div>
+  </div>
+  <div class="t" style="right:12mm;bottom:12mm;width:62mm;text-align:right">
+    <div class="mini" style="color:var(--ink)">The grand life is here</div>
+    <div class="small" style="margin-top:1.5mm;color:#3E3A34">Residences shaped by Italian craft, for a quieter, finer way of living.</div>
+  </div>
+  <div class="folio">02</div>
+</section>
+
+<!-- 3 · IL PALAZZO -->
+<section class="pg lt">
+  <div class="bg" style="background-image:url(/home/user/Vincitore/images/hero-pool-dusk.webp)"></div>
+  <div class="bg" style="background:linear-gradient(90deg,rgba(20,24,38,.72),rgba(20,24,38,.25) 48%,rgba(20,24,38,0) 70%),linear-gradient(0deg,rgba(20,24,38,.55),rgba(20,24,38,0) 45%)"></div>
+  <div class="t" style="left:14mm;top:22mm;width:120mm">
+    <div class="ey"><i>I</i>Il Palazzo</div>
+    <div class="h" style="font-size:40pt;margin-top:5mm">Arches, stone<br>and <b>a courtyard<br>at its heart.</b></div>
+  </div>
+  <div class="t row" style="left:14mm;bottom:14mm;color:#F4EFE6">
+    <div><b>G+9</b><small>Floors</small></div><div><b>180</b><small>Residences</small></div><div><b>33 m</b><small>Resort pool</small></div><div><b>Q4 2028</b><small>Handover</small></div>
+  </div>
+  <div class="folio" style="color:#E2C98F">03</div>
+</section>
+
+<!-- 4 · CALMA -->
+<section class="pg">
+  <div class="bg" style="background-image:url(u-shell.jpg)"></div>
+  <div class="word" style="left:0;right:0;top:20mm;text-align:center;font-size:178pt">Calma</div>
+  <img class="abs sd" src="/home/user/Vincitore/assets/statues/statue-woman-fruit-basket.webp" style="left:50%;bottom:-1mm;width:168mm;transform:translateX(-46%)">
+  <div class="t" style="left:14mm;top:20mm;width:58mm">
+    <div class="ey"><i>II</i>Il Cortile</div>
+    <div class="h" style="font-size:19pt;margin-top:3mm"><em>A garden<br>at the centre<br>of every day.</em></div>
+  </div>
+  <div class="folio">04</div>
+</section>
+
+<!-- 5 · LA VITA -->
+<section class="pg">
+  <div class="bg" style="background:radial-gradient(60% 70% at 78% 85%,rgba(229,205,150,.55),transparent 70%)"></div><div class="tex"></div>
+  <img class="palm" src="/home/user/Vincitore/assets/shadows/shadow-1.webp" style="right:-40mm;top:-50mm;width:200mm;opacity:.3">
+  <div class="ph" style="left:12mm;top:12mm;width:84mm;height:76mm;background-image:url(/home/user/Vincitore/images/courtyard-garden-pool.webp)"></div>
+  <div class="ph" style="left:99mm;top:12mm;width:84mm;height:76mm;background-image:url(/home/user/Vincitore/images/indoor-gym-pool-view.webp)"></div>
+  <div class="ph" style="left:12mm;top:92mm;width:84mm;height:76mm;background-image:url(/home/user/Vincitore/images/rooftop-lounge-skyline.webp)"></div>
+  <div class="ph" style="left:99mm;top:92mm;width:84mm;height:76mm;background-image:url(/home/user/Vincitore/images/private-ladies-indoor-pool.webp)"></div>
+  <div class="word" style="left:190mm;top:78mm;font-size:120pt">Vita</div>
+  <img class="abs sd" src="/home/user/Vincitore/assets/statues/statue-reclining-river-god.webp" style="right:-8mm;bottom:-4mm;width:146mm">
+  <div class="t" style="left:14.5mm;top:81mm"><span class="tag">Il Cortile</span></div>
+  <div class="t" style="left:101.5mm;top:81mm"><span class="tag">La Palestra</span></div>
+  <div class="t" style="left:14.5mm;top:161mm"><span class="tag">Il Salotto</span></div>
+  <div class="t" style="left:101.5mm;top:161mm"><span class="tag">La Piscina</span></div>
+  <div class="t" style="left:196mm;top:16mm;width:110mm">
+    <div class="ey"><i>III</i>La Vita</div>
+    <div class="h" style="font-size:26pt;margin:3mm 0 4mm">A resort, <b>at home.</b></div>
+    <div class="am"><span>Resort pool</span><span>Glass gym</span><span>Ladies' indoor pool</span><span>Rooftop yoga deck</span><span>Sky lounge</span><span>Garden terraces</span><span>Boutiques and cafés</span><span>24/7 concierge</span></div>
+  </div>
+</section>
+
+<!-- 6 · SU MISURA -->
+<section class="pg">
+  <div class="bg" style="background-image:url(u-man.jpg)"></div>
+  <div class="t" style="left:14mm;top:22mm;width:90mm">
+    <div class="cap" style="font-size:23pt">Su misura</div>
+    <div class="h" style="font-size:17pt;margin-top:4mm"><em>A life, made to measure.</em></div>
+  </div>
+  <div class="t" style="left:14mm;bottom:13mm;width:70mm">
+    <div class="small" style="color:#3E3A34">Walnut, travertine and linen. Full-height windows, and light that moves through the rooms all day.</div>
+  </div>
+  <div class="folio">06</div>
+</section>
+
+<!-- 7 · LE CASE -->
+<section class="pg">
+  <div class="bg" style="background-image:url(u-spiral.jpg)"></div>
+  <div class="t" style="left:14mm;top:20mm;width:132mm">
+    <div class="ey"><i>IV</i>Le Case</div>
+    <div class="h" style="font-size:30pt;margin:4mm 0 6mm">Choose <b>your residence.</b></div>
+    <div class="homes">
+      <div><b>Studio<em>Monolocale</em></b><span>518–665 sq ft</span><strong>from AED 720,000</strong></div>
+      <div><b>One bedroom<em>Bilocale</em></b><span>799–1,046 sq ft</span><strong>from AED 1,150,000</strong></div>
+      <div><b>Two bedroom<em>Trilocale</em></b><span>1,171–1,788 sq ft</span><strong>from AED 1,720,000</strong></div>
+    </div>
+  </div>
+  <div class="folio">07</div>
+</section>
+
+<!-- 8 · LA CASA (interiors) -->
+<section class="pg">
+  <div class="tex"></div>
+  <div class="word" style="left:206mm;top:30mm;font-size:118pt">Casa</div>
+  <img class="abs sd" src="/home/user/Vincitore/assets/statues/statue-seated-moses.webp" style="right:-4mm;bottom:-3mm;width:118mm">
+  <div class="ph" style="left:12mm;top:12mm;width:180mm;height:96mm;background-image:url(/home/user/Vincitore/assets/furniture/living-and-dining-room.webp)"></div>
+  <div class="ph" style="left:12mm;top:112mm;width:58mm;height:56mm;background-image:url(/home/user/Vincitore/assets/furniture/primary-bedroom.webp)"></div>
+  <div class="ph" style="left:73mm;top:112mm;width:58mm;height:56mm;background-image:url(/home/user/Vincitore/assets/furniture/kitchen-walnut-island.webp)"></div>
+  <div class="ph" style="left:134mm;top:112mm;width:58mm;height:56mm;background-image:url(/home/user/Vincitore/assets/furniture/primary-bathroom-freestanding-tub.webp)"></div>
+  <div class="t" style="left:14.5mm;top:101mm"><span class="tag">Il Soggiorno</span></div>
+  <div class="t" style="left:14.5mm;top:161mm"><span class="tag">La Camera</span></div>
+  <div class="t" style="left:75.5mm;top:161mm"><span class="tag">La Cucina</span></div>
+  <div class="t" style="left:136.5mm;top:161mm"><span class="tag">Il Bagno</span></div>
+  <div class="t" style="left:204mm;top:14mm;width:60mm"><div class="ey">Interni</div></div>
+  <div class="folio">08</div>
+</section>
+
+<!-- 9 · MADE TO LAST -->
+<section class="pg">
+  <div class="bg" style="background:radial-gradient(55% 60% at 50% 80%,rgba(229,205,150,.75),rgba(243,237,227,0) 72%)"></div><div class="tex"></div>
+  <img class="palm" src="/home/user/Vincitore/assets/shadows/shadow-1.webp" style="right:-40mm;top:-30mm;width:200mm;opacity:.42">
+  <img class="palm" src="/home/user/Vincitore/assets/shadows/shadow-2.webp" style="left:-50mm;top:20mm;width:180mm;opacity:.3;transform:scaleX(-1)">
+  <img class="abs letters" src="/home/user/Vincitore/assets/statues/aurora-stone.webp" style="left:50%;top:70mm;width:236mm;transform:translateX(-50%)">
+  <img class="abs" src="/home/user/Vincitore/assets/statues/aurora-column-monument-clean.webp" style="left:50%;bottom:-6mm;width:196mm;transform:translateX(-50%);filter:drop-shadow(0 3mm 4mm rgba(60,42,18,.22))">
+  <div class="t" style="left:0;right:0;top:16mm;text-align:center">
+    <div class="mini">Firmato Vincitore</div>
+    <div class="h" style="font-size:26pt;margin-top:3mm">Some things are <b>made to last.</b></div>
+  </div>
+  <div class="folio">09</div>
+</section>
+
+<!-- 10 · IL PIANO + IL QUARTIERE -->
+<section class="pg">
+  <div class="bg" style="background:radial-gradient(60% 60% at 30% 55%,rgba(229,205,150,.5),transparent 70%)"></div><div class="tex"></div>
+  <div class="abs stone" style="left:12mm;top:50mm;font-family:Cormorant;font-weight:600;font-size:124pt;line-height:1;letter-spacing:-.01em">20<span style="font-weight:300;font-size:.55em;margin:0 2mm;vertical-align:.35em">/</span>40<span style="font-weight:300;font-size:.55em;margin:0 2mm;vertical-align:.35em">/</span>40</div>
+  <img class="abs" src="/home/user/Vincitore/images/palazzo-front-1900.webp" style="right:6mm;bottom:7mm;width:132mm;filter:drop-shadow(0 2mm 3mm rgba(60,42,18,.2))">
+  <div class="frieze" style="bottom:0"></div>
+  <div class="t" style="left:14mm;top:18mm">
+    <div class="ey"><i>V</i>Il Piano</div>
+    <div class="h" style="font-size:26pt;margin-top:3mm">Twenty percent <b>to begin.</b></div>
+  </div>
+  <div class="t row" style="left:14mm;top:110mm;color:var(--ink)">
+    <div style="width:44mm"><small style="opacity:1;color:var(--gi)">On booking</small><span class="small">20% with the sale agreement</span></div>
+    <div style="width:44mm"><small style="opacity:1;color:var(--gi)">Construction</small><span class="small">40% in instalments</span></div>
+    <div style="width:44mm"><small style="opacity:1;color:var(--gi)">Handover</small><span class="small">40% on the keys, Q4 2028</span></div>
+  </div>
+  <div class="t" style="left:200mm;top:18mm">
+    <div class="ey"><i>VI</i>Il Quartiere</div>
+    <div class="loc" style="margin-top:4mm">
+      <div><span>Al Khail Road</span><b>3<small>min</small></b></div>
+      <div><span>Mall of the Emirates</span><b>12<small>min</small></b></div>
+      <div><span>Downtown Dubai</span><b>22<small>min</small></b></div>
+      <div><span>DXB Airport</span><b>28<small>min</small></b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · BACK COVER -->
+<section class="pg" style="background-color:#141826">
+  <div class="bg" style="background:url(/home/user/Vincitore/assets/stucco-notte.webp) center/120mm;opacity:.9"></div>
+  <div class="bg" style="background:radial-gradient(45% 70% at 26% 60%,rgba(183,154,91,.22),transparent 70%),linear-gradient(90deg,rgba(20,24,38,.15),rgba(20,24,38,.72) 60%)"></div>
+  <img class="abs" src="/home/user/Vincitore/assets/statues/statue-david-bust.webp" style="left:-6mm;bottom:-6mm;width:168mm;filter:drop-shadow(0 0 10mm rgba(0,0,0,.45)) brightness(.92)">
+  <div class="frieze" style="top:0;transform:scaleY(-1);opacity:.85"></div>
+  <div class="t lt" style="left:186mm;right:16mm;top:32mm">
+    <div style="font-weight:200;font-size:32pt;letter-spacing:.3em;color:#F4EFE6;line-height:1">AURORA</div>
+    <div class="mini" style="margin-top:4mm;color:var(--gold);letter-spacing:.44em">By Vincitore</div>
+    <div class="h" style="font-size:22pt;margin-top:12mm">Come and see<br><em>the palazzo for yourself.</em></div>
+    <div class="small" style="margin-top:6mm;line-height:1.85">Sales Gallery · Arjan, Al Barsha South, Dubai<br>Every day 10:00 to 20:00 · By appointment<br>+971 4 555 0123 &nbsp;·&nbsp; WhatsApp +971 50 555 0123<br>sales@aurorabyvincitore.ae</div>
+    <div style="display:inline-block;margin-top:7mm;background:var(--gold);color:var(--ink);font-size:6pt;font-weight:600;letter-spacing:.3em;text-transform:uppercase;padding:2.6mm 6mm">Arrange a private viewing</div>
+  </div>
+  <div class="t" style="left:186mm;right:16mm;bottom:9mm;font-size:5pt;line-height:1.55;color:#8C8A86;border-top:1px solid #3A3F55;padding-top:2.4mm">AURORA Residences is a fictional project created for a candidate assessment. Sizes, prices, dates, the address and contact details are illustrative placeholders. Images and floor plans are concept renders and may change. The RERA project number and escrow account details will be shown at launch.</div>
+</section>
+</body></html>
