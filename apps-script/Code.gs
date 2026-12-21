@@ -98,6 +98,8 @@ const COLUMNS = [
   { key: 'buyer_type', label: 'I am', width: 105 },
   { key: 'agency', label: 'Agency / RERA BRN', width: 170 },
   { key: 'unit_interest', label: 'Interested in', width: 120 },
+  { key: 'visit_date', label: 'Visit date', width: 130 },
+  { key: 'lead_source', label: 'Lead source', width: 170 },
   { key: 'repeat', label: 'Repeat lead', width: 120 },
   { key: 'assigned_to', label: 'Assigned to', width: 120 },
   { key: 'next_follow_up', label: 'Next follow-up', width: 120 },
@@ -114,7 +116,7 @@ const COLUMNS = [
   { key: 'gclid', label: 'Google click ID', width: 130 },
   { key: 'page_url', label: 'Page', width: 220 },
   { key: 'consent', label: 'Consent', width: 80 },
-  { key: 'visit_date', label: 'Visit date', width: 130 }
+  { key: 'referrer', label: 'Came from (website)', width: 220 }
 ];
 
 // Column number (1, 2, 3...) and letter_ (A, B, C...) of a field
@@ -195,6 +197,7 @@ function saveLead_(data) {
   lead.lead_id = nextLeadId_();
   lead.repeat = findRepeat_(sheet, lead.phone, lead.email);
   lead.visit_date = visitDate_(lead.visit_date);
+  lead.lead_source = leadSource_(lead);
 
   const row = COLUMNS.map(function (c) {
     if (c.key === 'timestamp') return lead.timestamp;
@@ -247,6 +250,95 @@ function visitDate_(v) {
   return Utilities.formatDate(d, 'UTC', 'EEE d MMM yyyy');
 }
 
+/* =====================================================================
+   LEAD SOURCE: one plain answer per lead, from the UTM values of the link
+   the visitor came in on, the ad click IDs, or the website that sent them.
+   Examples: "Instagram ad", "Google Ads", "Google search", "WhatsApp", "Direct".
+   ===================================================================== */
+const SOURCE_NAMES = [
+  [/^(ig|insta|instagram)/, 'Instagram'], [/^(fb|facebook|meta)/, 'Facebook'], [/^(google|adwords|gads)/, 'Google'],
+  [/^(tiktok|tt)$/, 'TikTok'], [/^(snap|snapchat)/, 'Snapchat'], [/^(linkedin|li)$/, 'LinkedIn'],
+  [/^(youtube|yt)$/, 'YouTube'], [/^(x|twitter)$/, 'X (Twitter)'], [/^(wa|whatsapp)/, 'WhatsApp'],
+  [/^bayut/, 'Bayut'], [/^(propertyfinder|property_finder|pf)$/, 'Property Finder'], [/^dubizzle/, 'Dubizzle'],
+  [/^(bing|microsoft)/, 'Bing'], [/^(email|newsletter|mailchimp|klaviyo|gmail)/, 'Email'], [/^sms$/, 'SMS'], [/^qr/, 'QR code']
+];
+const REFERRER_NAMES = [
+  [/(^|\.)google\./, 'Google search'], [/(^|\.)bing\.com$/, 'Bing search'], [/duckduckgo|yahoo|yandex|ecosia/, 'Other search engine'],
+  [/instagram\.com$/, 'Instagram'], [/(facebook\.com|fb\.com|fb\.me)$/, 'Facebook'], [/^(t\.co|x\.com|twitter\.com)$/, 'X (Twitter)'],
+  [/(linkedin\.com|lnkd\.in)$/, 'LinkedIn'], [/(youtube\.com|youtu\.be)$/, 'YouTube'], [/tiktok\.com$/, 'TikTok'],
+  [/snapchat\.com$/, 'Snapchat'], [/(wa\.me|whatsapp\.com)$/, 'WhatsApp'], [/bayut\.com$/, 'Bayut'],
+  [/propertyfinder\./, 'Property Finder'], [/dubizzle\./, 'Dubizzle'], [/(mail\.|outlook\.|gmail)/, 'Email']
+];
+
+function leadSource_(l, beforeTracking) {
+  const src = String(l.utm_source || '').toLowerCase().trim();
+  const med = String(l.utm_medium || '').toLowerCase().trim();
+  const paid = /(cpc|ppc|paid|ads?|display|banner|sponsored|cpm|boost)/.test(med);
+  if (src) {
+    let name = '';
+    for (let i = 0; i < SOURCE_NAMES.length && !name; i++) if (SOURCE_NAMES[i][0].test(src)) name = SOURCE_NAMES[i][1];
+    if (!name) name = src.charAt(0).toUpperCase() + src.slice(1);
+    if (paid || (name === 'Google' && l.gclid)) return name === 'Google' || name === 'Bing' ? name + ' Ads' : name + ' ad';
+    if (name === 'Google' && med === 'organic') return 'Google search';
+    if (/(social|organic|post|bio|story|reel)/.test(med)) return name + ' post';
+    return med && med !== src && name !== 'Email' ? name + ' · ' + med : name;
+  }
+  if (l.gclid) return 'Google Ads';
+  if (l.fbclid) return 'Facebook / Instagram';
+  let host = '';
+  try { host = String(l.referrer || '').replace(/^https?:\/\//, '').split('/')[0].replace(/^www\./, '').toLowerCase(); } catch (e) { host = ''; }
+  if (host) {
+    for (let i = 0; i < REFERRER_NAMES.length; i++) if (REFERRER_NAMES[i][0].test(host)) return REFERRER_NAMES[i][1];
+    return 'Website: ' + host;
+  }
+  return beforeTracking ? 'Not tracked' : 'Direct';
+}
+
+/* Brings an older Leads tab up to the current COLUMNS: adds new columns and moves
+   columns into place, keeping every lead's data with it. Runs only when the headings differ. */
+function updateColumns_(sheet) {
+  const labels = COLUMNS.map(function (c) { return c.label; });
+  const width = Math.max(sheet.getLastColumn(), 1);
+  const head = sheet.getRange(1, 1, 1, width).getValues()[0].map(String);
+  if (labels.every(function (l, i) { return head[i] === l; })) return;
+
+  const hadSource = head.indexOf('Lead source') >= 0;
+  const filter = sheet.getFilter();
+  if (filter) filter.remove();
+  COLUMNS.forEach(function (c, i) {
+    while (head.length < i) head.push('');
+    const at = head.indexOf(c.label);
+    if (at === i) return;
+    if (at === -1) {
+      if (i < head.length) sheet.insertColumnBefore(i + 1);
+      else if (sheet.getMaxColumns() < i + 1) sheet.insertColumnsAfter(sheet.getMaxColumns(), i + 1 - sheet.getMaxColumns());
+      sheet.getRange(1, i + 1).setValue(c.label);
+      head.splice(i, 0, c.label);
+    } else {
+      sheet.moveColumns(sheet.getRange(1, at + 1), i + 1);
+      head.splice(at, 1);
+      head.splice(i, 0, c.label);
+    }
+  });
+  styleLeadsSheet_(sheet);
+  if (!hadSource) fillOldSources_(sheet);
+  buildDashboard_(sheet.getParent());
+}
+
+/* Gives leads that arrived before the Lead source column their source, from their UTM values */
+function fillOldSources_(sheet) {
+  const last = sheet.getLastRow();
+  if (last < 2) return;
+  const rows = sheet.getRange(2, 1, last - 1, COLUMNS.length).getValues();
+  const out = rows.map(function (r) {
+    if (!r[col_('full_name') - 1] || r[col_('lead_source') - 1]) return [r[col_('lead_source') - 1]];
+    const l = {};
+    ['utm_source', 'utm_medium', 'gclid', 'fbclid', 'referrer'].forEach(function (k) { l[k] = r[col_(k) - 1]; });
+    return [leadSource_(l, true)];
+  });
+  sheet.getRange(2, col_('lead_source'), out.length, 1).setValues(out);
+}
+
 function digits_(v) { return String(v || '').replace(/\D/g, ''); }
 
 /* 0501234567 -> 971501234567, +971 50... -> 97150..., 00971... -> 971... */
@@ -292,7 +384,8 @@ function sendLeadEmail_(lead) {
     ['Visit date', lead.visit_date],
     ['Repeat lead', lead.repeat],
     ['Form', lead.form_location],
-    ['Source', [lead.utm_source, lead.utm_medium].filter(String).join(' / ') || 'Direct (no campaign)'],
+    ['Lead source', lead.lead_source],
+    ['UTM', [lead.utm_source, lead.utm_medium].filter(String).join(' / ')],
     ['Campaign', [lead.utm_campaign, lead.utm_content, lead.utm_term].filter(String).join(' / ')],
     ['Received', when],
     ['Lead ID', lead.lead_id]
@@ -523,11 +616,8 @@ function getLeadsSheet_(ss) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(COLUMNS.map(function (c) { return c.label; }));
     styleLeadsSheet_(sheet);
-  } else if (sheet.getLastColumn() < COLUMNS.length) {
-    // A column was added to COLUMNS since the sheet was made: add its heading and widen the filter
-    const filter = sheet.getFilter();
-    if (filter) filter.remove();
-    styleLeadsSheet_(sheet);
+  } else {
+    updateColumns_(sheet);
   }
   return sheet;
 }
@@ -604,13 +694,12 @@ function buildDashboard_(ss) {
   rows.push(['', ''], ['BY HOME TYPE', '']);
   ['Studio', '1 Bedroom', '2 Bedroom', 'All home types'].forEach(function (h) { rows.push([h, '=COUNTIF(' + L('unit_interest') + ',"' + h + '")']); });
   rows.push(['', ''], ['BY SOURCE', '']);
-  rows.push(['Direct (no campaign)', '=COUNTIFS(' + name + ',"<>",' + L('utm_source') + ',"")']);
   const srcRow = rows.length + 1;
   rows.push(['', '']);
   d.getRange(1, 1, rows.length, 2).setValues(rows);
 
   // Sources and campaigns, largest first (these lists grow by themselves)
-  const src = letter_('utm_source'), camp = letter_('utm_campaign');
+  const src = letter_('lead_source'), camp = letter_('utm_campaign');
   d.getRange(srcRow, 1).setFormula('=IFERROR(QUERY(' + LEADS_TAB + '!' + src + '2:' + src + ',"select ' + src + ', count(' + src + ') where ' + src + ' <> \'\' group by ' + src + ' order by count(' + src + ') desc label count(' + src + ') \'\'",0),"")');
   d.getRange(1, 4, 2, 1).setValues([['BY CAMPAIGN'], ['']]);
   d.getRange(2, 4).setFormula('=IFERROR(QUERY(' + LEADS_TAB + '!' + camp + '2:' + camp + ',"select ' + camp + ', count(' + camp + ') where ' + camp + ' <> \'\' group by ' + camp + ' order by count(' + camp + ') desc label count(' + camp + ') \'\'",0),"No campaigns yet")');
