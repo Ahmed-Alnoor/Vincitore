@@ -60,7 +60,7 @@ const SETTINGS = {
   // Shown in the welcome email (the placeholders from the website for now)
   website: 'https://ahmed-alnoor.github.io/Vincitore/',
   salesPhone: '+971 4 555 0123',
-  salesWhatsApp: '+971 50 555 0123'
+  salesWhatsApp: '+971 56 118 5206'
 };
 
 /* =====================================================================
@@ -113,7 +113,8 @@ const COLUMNS = [
   { key: 'fbclid', label: 'Facebook click ID', width: 130 },
   { key: 'gclid', label: 'Google click ID', width: 130 },
   { key: 'page_url', label: 'Page', width: 220 },
-  { key: 'consent', label: 'Consent', width: 80 }
+  { key: 'consent', label: 'Consent', width: 80 },
+  { key: 'visit_date', label: 'Visit date', width: 130 }
 ];
 
 // Column number (1, 2, 3...) and letter_ (A, B, C...) of a field
@@ -193,6 +194,7 @@ function saveLead_(data) {
   lead.timestamp = new Date();
   lead.lead_id = nextLeadId_();
   lead.repeat = findRepeat_(sheet, lead.phone, lead.email);
+  lead.visit_date = visitDate_(lead.visit_date);
 
   const row = COLUMNS.map(function (c) {
     if (c.key === 'timestamp') return lead.timestamp;
@@ -236,6 +238,15 @@ function findRepeat_(sheet, phone, email) {
   return '';
 }
 
+/* 2026-12-28 -> Mon 28 Dec 2026. Anything that is not a date from the form is dropped */
+function visitDate_(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+  if (!m) return '';
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (isNaN(d)) return '';
+  return Utilities.formatDate(d, 'UTC', 'EEE d MMM yyyy');
+}
+
 function digits_(v) { return String(v || '').replace(/\D/g, ''); }
 
 /* 0501234567 -> 971501234567, +971 50... -> 97150..., 00971... -> 971... */
@@ -268,7 +279,7 @@ function sendLeadEmail_(lead) {
   if (!to) throw new Error('No email address to send to. Fill in SETTINGS.notifyEmails.');
 
   const tag = lead.repeat ? 'Returning lead' : 'New lead';
-  const subject = tag + ': ' + lead.full_name + ' · ' + (lead.unit_interest || 'Any home') + ' · ' + lead.buyer_type;
+  const subject = tag + ': ' + lead.full_name + ' · ' + (lead.unit_interest || 'Any home') + ' · ' + lead.buyer_type + (lead.visit_date ? ' · Visit ' + lead.visit_date : '');
   const when = Utilities.formatDate(lead.timestamp, 'Asia/Dubai', "EEE d MMM yyyy, HH:mm 'Dubai time'");
 
   const rows = [
@@ -278,6 +289,7 @@ function sendLeadEmail_(lead) {
     ['I am', lead.buyer_type],
     ['Agency / RERA BRN', lead.agency],
     ['Interested in', lead.unit_interest],
+    ['Visit date', lead.visit_date],
     ['Repeat lead', lead.repeat],
     ['Form', lead.form_location],
     ['Source', [lead.utm_source, lead.utm_medium].filter(String).join(' / ') || 'Direct (no campaign)'],
@@ -396,6 +408,7 @@ function sendWelcomeEmail_(lead) {
     '<div style="font:30px/1.15 Georgia,serif;color:#141826;margin-bottom:18px">Thank you for your interest in AURORA.</div>' +
     '<p style="margin:0 0 14px">AURORA is an Italian palazzo of 180 residences in Arjan, Dubai: cream travertine, arcaded cafés on the boulevard and a resort courtyard inside its walls.</p>' +
     '<p style="margin:0 0 18px"><b>' + esc_(interest) + '.</b>' + (broker ? ' Our broker desk will contact you about allocation and commission.' : ' A private advisor will contact you on WhatsApp within one working day.') + '</p>' +
+    (lead.visit_date ? '<p style="margin:0 0 18px">You asked to visit on <b>' + esc_(lead.visit_date) + '</b>. Your advisor will confirm the time with you before the day.</p>' : '') +
     brochureBlock +
     '</td></tr>' +
     // facts
@@ -420,6 +433,7 @@ function sendWelcomeEmail_(lead) {
   const text =
     'Benvenuti, ' + first + '.\n\nThank you for your interest in AURORA, an Italian palazzo of 180 residences in Arjan, Dubai.\n\n' +
     interest + '.\n' + (broker ? 'Our broker desk will contact you about allocation and commission.' : 'A private advisor will contact you on WhatsApp within one working day.') + '\n\n' +
+    (lead.visit_date ? 'You asked to visit on ' + lead.visit_date + '. Your advisor will confirm the time with you before the day.\n\n' : '') +
     (brochureLink ? 'Brochure: ' + brochureLink + '\n' : attachments.length ? 'Your brochure is attached.\n' : 'Your advisor will send the brochure, floor plans and launch prices shortly.\n') +
     'Floor plans: ' + site + '#case\n\nFrom AED 720,000 · Payment plan 20/40/40 · Handover Q4 2028 · Freehold\n\n' +
     'AURORA Sales Gallery, Arjan, Al Barsha South, Dubai\nTelephone ' + SETTINGS.salesPhone + ' · WhatsApp ' + SETTINGS.salesWhatsApp + '\n\nReference ' + lead.lead_id;
@@ -508,6 +522,11 @@ function getLeadsSheet_(ss) {
   if (!sheet) sheet = ss.insertSheet(LEADS_TAB, 0);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(COLUMNS.map(function (c) { return c.label; }));
+    styleLeadsSheet_(sheet);
+  } else if (sheet.getLastColumn() < COLUMNS.length) {
+    // A column was added to COLUMNS since the sheet was made: add its heading and widen the filter
+    const filter = sheet.getFilter();
+    if (filter) filter.remove();
     styleLeadsSheet_(sheet);
   }
   return sheet;
