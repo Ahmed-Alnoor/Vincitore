@@ -438,6 +438,15 @@ select.field option{color:#111}
 .seg input:checked+span{background:var(--navy);color:var(--ivory)}
 .seg input:focus-visible+span{outline:1px solid var(--gold);outline-offset:2px}
 .f-agency[hidden]{display:none}
+.f > span i{font-style:normal;font-weight:500;letter-spacing:.12em;color:#9a9ba4;margin-left:6px}
+.f > span.date-in{position:relative;display:block;margin:0;font:inherit;letter-spacing:0;text-transform:none;color:inherit}
+.date-in .field{display:block;min-height:49px;padding-right:30px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23B79A5B' stroke-width='1'%3E%3Crect x='1.5' y='3' width='13' height='11.5'/%3E%3Cpath d='M1.5 6.5h13M5 1v4M11 1v4'/%3E%3C/svg%3E") right 2px center/15px no-repeat;text-align:left}
+.date-in .field::-webkit-date-and-time-value{text-align:left}
+.date-in .field::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0;cursor:pointer}
+.date-in .field.empty:not(:focus){color:transparent}
+.date-in .field.empty:not(:focus)::-webkit-datetime-edit{color:transparent}
+.date-in .ph{position:absolute;left:0;top:50%;transform:translateY(-50%);font:300 16px/1.4 var(--font);color:#9a9ba4;pointer-events:none}
+.date-in .field:not(.empty)+.ph,.date-in .field:focus+.ph{display:none}
 .consent{display:grid;grid-template-columns:20px 1fr;gap:12px;align-items:start;margin:22px 0 24px;font-size:12.5px;line-height:1.55;color:var(--muted);cursor:pointer}
 .consent input{width:18px;height:18px;margin-top:2px;accent-color:var(--gold)}
 .consent.bad{color:#b4503c}
@@ -1233,6 +1242,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
         <option value="2 Bedroom">2 Bedroom</option>
         <option value="All home types">All home types</option>
       </select><em class="msg">Please choose a home type</em></label>
+    <label class="f f-date"><span>Preferred visit date <i>Optional</i></span><span class="date-in"><input class="field empty" name="visit_date" type="date"><b class="ph" aria-hidden="true">Choose a day to visit</b></span><em class="msg">Please choose a date from today onwards</em></label>
     <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>I agree to be contacted about AURORA by phone, WhatsApp and email. I can opt out at any time.</span></label>
     <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term"><input type="hidden" name="fbclid"><input type="hidden" name="gclid"><input type="hidden" name="page_url"><input type="hidden" name="form_location">
     <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -1362,6 +1372,11 @@ const PLACES = [
     // Brokers also give their agency; the field is switched off for everyone else
     $$("[name=buyer_type]", form).forEach(r => r.addEventListener("change", () => setWho(form)));
     setWho(form);
+    // Visit date: from today (Dubai) up to six months ahead
+    const vd = form.elements.visit_date, day = d => new Date(d.getTime() + 4 * 3600e3).toISOString().slice(0, 10);
+    vd.min = day(new Date()); vd.max = day(new Date(Date.now() + 183 * 864e5));
+    const mark = () => vd.classList.toggle("empty", !vd.value);
+    vd.addEventListener("input", mark); vd.addEventListener("change", mark); vd.addEventListener("blur", mark);
   });
   function setWho(form) {
     const broker = form.elements.buyer_type.value === "Broker", ag = $(".f-agency", form);
@@ -2043,7 +2058,7 @@ addEventListener("load", function () {
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261219c").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261221a").catch(function () {}); });
 }
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/115211781" style="position:absolute;left:-9999px" alt=""></div></noscript>
