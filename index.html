@@ -1244,7 +1244,7 @@ html.js:not(.still) .rv{opacity:0;transform:translateY(28px)}
       </select><em class="msg">Please choose a home type</em></label>
     <label class="f f-date"><span>Preferred visit date <i>Optional</i></span><span class="date-in"><input class="field empty" name="visit_date" type="date"><b class="ph" aria-hidden="true">Choose a day to visit</b></span><em class="msg">Please choose a date from today onwards</em></label>
     <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>I agree to be contacted about AURORA by phone, WhatsApp and email. I can opt out at any time.</span></label>
-    <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term"><input type="hidden" name="fbclid"><input type="hidden" name="gclid"><input type="hidden" name="page_url"><input type="hidden" name="form_location">
+    <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term"><input type="hidden" name="fbclid"><input type="hidden" name="gclid"><input type="hidden" name="referrer"><input type="hidden" name="page_url"><input type="hidden" name="form_location">
     <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn btn-block" type="submit">Send enquiry<svg class="arr"><use href="#arr"/></svg></button>
     <p class="form-msg" role="status" aria-live="polite"></p>
@@ -1360,10 +1360,28 @@ const PLACES = [
   const tpl = $("#leadTpl");
   const params = new URLSearchParams(location.search);
   const TRACK = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid"];
+  /* Where the visitor came from: the UTM values of the link, or the site that sent them.
+     The last real source is kept for 30 days, so a visitor who comes back later by typing
+     the address is still credited to the ad or post that first brought them. */
+  const SRC = (() => {
+    const KEY = "aurora_src", now = Date.now();
+    const fromLink = {};
+    TRACK.forEach(n => { const v = params.get(n); if (v) fromLink[n] = v.slice(0, 200); });
+    let ref = "";
+    try { const r = new URL(document.referrer); if (r.host && r.host !== location.host) ref = (r.origin + r.pathname).slice(0, 200); } catch (e) {}
+    if (Object.keys(fromLink).length || ref) {
+      const cur = { p: fromLink, r: ref, t: now };
+      try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {}
+      return cur;
+    }
+    try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved && now - saved.t < 30 * 864e5) return saved; } catch (e) {}
+    return { p: {}, r: "" };
+  })();
   $$("[data-form-slot]").forEach(slot => {
     slot.appendChild(tpl.content.cloneNode(true));
     const form = $("form", slot);
-    TRACK.forEach(n => form.elements[n].value = params.get(n) || "");
+    TRACK.forEach(n => form.elements[n].value = SRC.p[n] || "");
+    form.elements.referrer.value = SRC.r || "";
     form.elements.page_url.value = location.href.split("#")[0];
     form.elements.form_location.value = slot.dataset.formSlot;
     form.addEventListener("submit", e => { e.preventDefault(); send(form); });
@@ -2058,7 +2076,7 @@ addEventListener("load", function () {
 /* Repeat visits: pictures, fonts and scripts come from this device at once (the page itself is always fresh).
    Change BUILD whenever files are replaced under the same name, so every visitor gets the new ones. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261221a").catch(function () {}); });
+  addEventListener("load", function () { navigator.serviceWorker.register("sw.js?b=" + "20261221b").catch(function () {}); });
 }
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/115211781" style="position:absolute;left:-9999px" alt=""></div></noscript>
